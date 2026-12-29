@@ -2,6 +2,7 @@
 (function(){
 const lite=(c,k)=>{let h=c.length==4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c;const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16),m=v=>Math.round(v+(255-v)*k);return 'rgb('+m(r)+','+m(g)+','+m(b)+')'};
 const rgb=c=>{let h=c.length==4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c;return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]};
+const NF=()=>{const ph=(T/240)%1;return ph>.5&&ph<=.6?(ph-.5)*10:ph>.6&&ph<=.9?1:ph>.9?(1-ph)*10:0};
 const PJC={};
 function pj(style,col,sz){const key=style+'|'+col+'|'+sz;if(PJC[key])return PJC[key];const S0=2*Math.ceil(sz+7)+1,c=document.createElement('canvas');c.width=c.height=S0;const g=c.getContext('2d'),m=(S0-1)/2;
  const R=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(Math.round(m+x),Math.round(m+y),w,h)},L='#0a0610',C=col,W=lite(col,.75),M=lite(col,.35);
@@ -35,16 +36,16 @@ const fr23=fire;fire=function(){const n=pb.length;fr23();if(pb.length>n&&FXW.len
 const ak23=atkE;atkE=function(e,d,a){const n=eb.length;ak23(e,d,a);if(eb.length>n&&!e.tt)e.atkT=.2};
 const AMB=[];let AT=0;
 const up23=upd;upd=function(dt){if(P&&scene=='play'){for(const e of en)if(e.atkT>0)e.atkT-=dt;for(let i=FXW.length-1;i>=0;i--){FXW[i].t-=dt;if(FXW[i].t<=0)FXW.splice(i,1)}
-  if(mode=='realm'){const b=bioAt(P.x,P.y);AT-=dt;const want=b==14?60:b==15?35:b==16?30:b==2?14:(b==3||b==4)?22:b==6?24:10;
+  if(mode=='realm'){const b=bioAt(P.x,P.y);AT-=dt;const want=b==14?60:b==15?35:b==16?30:b==2?14:(b==3||b==4)?10+Math.round(16*NF()):b==6?24:10;
    if(AT<=0&&AMB.length<want){AT=.06;const hw=W/Z/2+16,hh=H/Z/2+16,x=P.x+(Math.random()*2-1)*hw,y=P.y+(Math.random()*2-1)*hh,bb=bioAt(x,y);
     if(bb==14)AMB.push({k:'snow',x,y:P.y-hh,vx:-8+Math.random()*10,vy:14+Math.random()*14,l:7});
     else if(bb==15)AMB.push({k:'ember',x,y:y+hh*.5,vx:Math.random()*10-5,vy:-14-Math.random()*16,l:3+Math.random()*2});
     else if(bb==16)AMB.push({k:'spore',x,y,vx:Math.random()*6-3,vy:-3-Math.random()*4,l:5+Math.random()*3});
     else if(bb==2)AMB.push({k:'dust',x:P.x-hw,y,vx:22+Math.random()*10,vy:Math.random()*4-2,l:(hw*2)/26});
     else if(bb==6)AMB.push({k:'mote',x,y,vx:Math.random()*8-4,vy:-8-Math.random()*8,l:4});
-    else if(bb==3||bb==4)AMB.push(Math.random()<.5?{k:'fly',x,y,vx:0,vy:0,l:7+Math.random()*4,ph:Math.random()*9}:{k:'bfly',x,y,vx:Math.random()*10-5,vy:Math.random()*10-5,l:8,ph:Math.random()*9,c:['#ffb84a','#ff7aa8','#7ac0ff','#fff08a'][Math.random()*4|0]})}}
+    else if(bb==3||bb==4){const nt=NF();if(Math.random()<nt)AMB.push({k:'fly',x,y,vx:0,vy:0,l:7+Math.random()*4,ph:Math.random()*9});else if(nt<.5)AMB.push({k:'bfly',x,y,vx:Math.random()*10-5,vy:Math.random()*10-5,l:8,ph:Math.random()*9,c:['#ffb84a','#ff7aa8','#7ac0ff','#fff08a'][Math.random()*4|0]})}}}
   for(let i=AMB.length-1;i>=0;i--){const p=AMB[i];p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k=='fly'||p.k=='bfly'){p.vx+=(Math.random()-.5)*60*dt;p.vy+=(Math.random()-.5)*60*dt;p.vx*=.97;p.vy*=.97}else if(p.k=='snow')p.vx+=Math.sin(T+p.y*.05)*6*dt;
-   if(p.l<=0||Math.abs(p.x-P.x)>W/Z/2+60||Math.abs(p.y-P.y)>H/Z/2+60||mode!='realm')AMB.splice(i,1)}}
+   if(p.k=='bfly'&&NF()>.6)p.l-=dt*4;if(p.k=='fly'&&NF()<.15)p.l-=dt*4;if(p.l<=0||Math.abs(p.x-P.x)>W/Z/2+60||Math.abs(p.y-P.y)>H/Z/2+60||mode!='realm')AMB.splice(i,1)}}
  up23(dt)};
 const dw23=drawWeapon;
 drawWeapon=function(){dw23();if(RP)for(const b of RP)drawB(b,false);if(RE)for(const b of RE)drawB(b,true);
