@@ -6,11 +6,11 @@ const store=()=>localStorage.setItem('mld2',JSON.stringify(save));
 let scene='menu',mode='realm',P,pb=[],eb=[],en=[],dr=[],pt=[],ft=[],fxr=[],T=0,spT=0,msg='',gain=0,shake=0,keys={},mouse={x:0,y:0,d:0},btns=[],ui=null,pan=null,sellMode=false,NP=[],stock=[],nexArm=0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const tr=s=>P.eq[s]?P.eq[s].tier:0;
-const mhp=()=>P.c.hp*(1+.07*(P.L-1))+P.b.h*6+P.b.l*8+tr('ring')*8, mmp=()=>100+4*(P.L-1)+P.b.m*5, dmgP=()=>P.c.dmg*(1+.05*(P.L-1))*(1+.06*P.b.a)*(1+.14*(tr('weapon')-1)), defP=()=>P.b.d+P.L/5+tr('armor')*3, spdP=()=>70*P.c.spd*(1+.02*P.b.s), apP=()=>1+.12*(tr('ability')-1);
+const eff=(i,s)=>P.c.st[i]*(.35+.45*(P.L-1)/19+.2*Math.min(1,P.b[s]/10)), mhp=()=>eff(0,'l')*.3+tr('ring')*8, mmp=()=>40+eff(1,'m')*.4, dmgP=()=>P.c.wd*(.5+eff(2,'a')/50)*(1+.14*(tr('weapon')-1)), defP=()=>eff(3,'d')*.35+tr('armor')*3, spdP=()=>52+.62*eff(4,'s'), rateP=()=>(1.5+6.5*eff(5,'x')/75)*P.c.wr, regenP=()=>.6+.05*eff(6,'h'), mregP=()=>1.5+.12*eff(7,'w'), apP=()=>1+.12*(tr('ability')-1);
 QS.push({id:'d1',t:'Clear a dungeon',s:'dungeons',g:1,fame:40,gold:300},{id:'d5',t:'Clear 5 dungeons',s:'dungeons',g:5,fame:150,gold:1000},{id:'m1',t:'Max a stat',s:'maxed',g:1,fame:40,gold:300},{id:'m8',t:'Reach 8/8',s:'maxed',g:8,fame:300,gold:2000},{id:'rc',t:'Close a realm',s:'realms',g:1,fame:120,gold:800},{id:'st',t:'Earn a class star',s:'stars',g:1,fame:50,gold:300});
 const RM={score:0,stage:0,need:1800};let DG={},RET={x:0,y:0},goDun=-1,FB=[],newStar=false;
 const CAPS={goblin:{s:14,x:14,d:6},skeleton:{x:13,w:12,d:6},minotaur:{d:14,a:12,s:6,w:6},medusa:{w:14,m:14,d:6},banshee:{a:12,w:14,d:6},kitsune:{s:14,x:14,h:6},anubis:{d:12,w:12,a:12},shaman:{a:14,w:14,d:6},dryad:{w:14,h:12,a:6},dragonkin:{d:14,a:14,s:6,x:6}};
-const cap=s=>(CAPS[P.c.id]||{})[s]||10;
+const cap=s=>10;
 const STATS=[['a','Attack'],['d','Defense'],['s','Speed'],['h','Vitality'],['x','Dexterity'],['w','Wisdom'],['l','Life'],['m','Mana']];
 const NAMES={a:'ATTACK',d:'DEFENSE',s:'SPEED',h:'VITALITY',x:'DEXTERITY',w:'WISDOM',l:'LIFE',m:'MANA'};
 const maxed=s=>P.b[s]>=cap(s),count8=()=>STATS.filter(q=>maxed(q[0])).length;
@@ -21,7 +21,7 @@ function spawnEvent(){const B=EVB[RM.stage];for(let k=0;k<20;k++){const bx=P.x+M
 function bossDeath(e){if(mode=='realm'){if(e.ev)dr.push({x:e.x,y:e.y-16,t:'dport',k:Math.random()*4|0,l:150});if(e.fin){P.realms++;save.st.realms++;RM.score=0;RM.stage=0;note('REALM CLEARED!')}}
  else if(mode=='dungeon'&&e.dun){DG.d.pots.forEach((s,i)=>dr.push({x:e.x+i*10-5,y:e.y+14,t:'pot',s,l:120}));P.dun++;save.st.dungeons++;note('DUNGEON CLEARED!')}}
 function start(c){P={c,x:0,y:0,L:1,xp:0,hp:1,mp:100,cd:0,k:0,boss:0,dash:0,hf:0,hit:0,pots:2,b:{a:0,d:0,s:0,h:0,x:0,w:0,l:0,m:0},dun:0,realms:0,inv:new Array(8+(save.pack?8:0)).fill(null),
- eq:{weapon:{slot:'weapon',tier:1,nm:c.wn},ability:{slot:'ability',tier:1,nm:'Novice '+c.ab.n},armor:{slot:'armor',tier:1},ring:{slot:'ring',tier:1}},ax:1,ay:0,mx:0,my:0,face:1,mv:0,shoot:0};P.hp=mhp();
+ eq:{weapon:{slot:'weapon',tier:1,nm:c.wn},ability:{slot:'ability',tier:1,nm:'Novice '+c.ab.n},armor:{slot:'armor',tier:1},ring:{slot:'ring',tier:1}},ax:1,ay:0,mx:0,my:0,face:1,mv:0,shoot:0};P.hp=mhp();P.mp=mmp();
  save.best[c.id]=Math.max(save.best[c.id]||0,1);enterNexus();scene='play'}
 function clearAll(){pb=[];eb=[];en=[];dr=[];pt=[];ft=[];fxr=[];shake=0;ui=null;sellMode=false}
 function enterNexus(){restoreBC();clearAll();useWorld(NX);mode='nexus';P.x=SX;P.y=SY;P.hp=mhp();P.mp=mmp();store();
@@ -29,7 +29,7 @@ function enterNexus(){restoreBC();clearAll();useWorld(NX);mode='nexus';P.x=SX;P.
  NP=[{id:'npc_alch',n:'Alchemist',x:13*TS+8,y:18*TS+6,ui:'alch'},{id:'npc_smith',n:'Armorer',x:34*TS+8,y:18*TS+6,ui:'arm'},{id:'npc_pack',n:'Packmaster',x:13*TS+8,y:30*TS+6,ui:'pack'},{id:'npc_quest',n:'Quest Giver',x:34*TS+8,y:30*TS+6,ui:'quest'},{id:'bag_blue',n:'Vault',x:26*TS+8,y:34*TS+2,ui:'vault',hid:1}]}
 function enterRealm(){clearAll();useWorld(R);mode='realm';P.x=SX;P.y=SY;NP=[];RM.score=0;RM.stage=0;note('Entered the Realm')}
 function bul(L,x,y,a,v,d,o){L.push(Object.assign({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,d,life:(o.rg||300)/v,hit:[],a},o))}
-function fire(){const s=P.c.sh,a=Math.atan2(P.ay,P.ax);for(let i=0;i<s.n;i++)bul(pb,P.x,P.y,a+(i-(s.n-1)/2)*s.sp,s.v,dmgP(),{rg:s.rg,col:s.col,sz:s.sz,pi:s.pi,fx:s.fx})}
+function fire(){const s=P.c.sh,a=Math.atan2(P.ay,P.ax);for(let i=0;i<s.n;i++)bul(pb,P.x,P.y,a+(i-(s.n-1)/2)*s.sp,s.v,dmgP(),{rg:s.rg,col:s.col,sz:s.sz,pi:s.pi,fx:s.fx,wv:s.wv,wp:i*3.14})}
 function ring(r){fxr.push({x:P.x,y:P.y,r,l:.3})}
 function ability(){if(mode=='nexus')return;const k=P.c.ab,m=Math.round(k.mp*(1-.025*P.b.w));if(P.mp<m)return;P.mp-=m;const a=Math.atan2(P.ay,P.ax),D=dmgP()*apP();
  switch(k.k){case'dash':P.dash=.3;P.dx=P.ax;P.dy=P.ay;break;
@@ -108,11 +108,11 @@ function upd(dt){T+=dt;shake=Math.max(0,shake-dt);if(P.hf>0)P.hf-=dt;
  mv(P,mx*sp*dt,my*sp*dt,4);
  if(mouse.d){const a=Math.atan2(mouse.y-H/2,mouse.x-W/2);P.ax=Math.cos(a);P.ay=Math.sin(a);P.shoot=1}
  if(P.shoot&&Math.abs(P.ax)>.1)P.face=P.ax<0?-1:1;
- P.mp=Math.min(mmp(),P.mp+7*(1+.08*P.b.w)*dt);P.hp=Math.min(mhp(),P.hp+(1+P.b.h*.1)*dt);
+ P.mp=Math.min(mmp(),P.mp+mregP()*dt);P.hp=Math.min(mhp(),P.hp+regenP()*dt);
  if(mode=='nexus'){P.hp=mhp();if(bioAt(P.x,P.y)==9)enterRealm();pt=pt.filter(p=>p.l>0);return}
  if(mode=='dungeon'&&bioAt(P.x,P.y)==9){exitDungeon();return}
  if(bioAt(P.x,P.y)==6)save.st.god=1;
- P.cd-=dt;if(P.shoot&&P.cd<=0){fire();P.cd=1/(P.c.rate*(1+.05*P.b.x))}
+ P.cd-=dt;if(P.shoot&&P.cd<=0){fire();P.cd=1/rateP()}
  spT-=dt;if(mode=='realm'&&spT<=0&&en.length<70){spawn();spT=.5}
  pb.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   for(const e of en){if(e.dead||b.hit.includes(e)||Math.hypot(e.x-b.x,e.y-b.y)>e.r+b.sz)continue;
