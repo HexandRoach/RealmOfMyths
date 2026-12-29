@@ -1,4 +1,4 @@
-// world2.js v13: landmark props (huts, oaks, towers, wells), villages, dirt roads, soft biome edges, day/night, fireflies
+// world2.js v14: landmark props (huts, oaks, towers, wells), soft biome edges, dirt roads, day/night, fireflies
 function cv2(w,h,fn){const c=document.createElement('canvas');c.width=w+2;c.height=h+2;const g=c.getContext('2d');g.translate(1,1);fn(g,w,h);
  const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const q=o.getContext('2d');
  [[-1,0],[1,0],[0,-1],[0,1]].forEach(d=>q.drawImage(c,d[0],d[1]));q.globalCompositeOperation='source-in';q.fillStyle='#14100c';q.fillRect(0,0,o.width,o.height);q.globalCompositeOperation='source-over';q.drawImage(c,0,0);return o}
@@ -20,19 +20,7 @@ const spr13=spr;
 spr=function(id,x,y,k,flip,bob,flash,fr,dir,atk){const o=OFS[id];if(o){x+=o[0];y+=o[1]}return spr13(id,x,y,k,flip,bob,flash,fr,dir,atk)};
 const gr13=ground;
 ground=function(id,x,by,h,b){if(BSH[id]){const w=BSH[id];ctx.fillStyle='rgba(10,12,6,.33)';ctx.beginPath();ctx.ellipse(x,by-1,w,w*.3,0,0,7);ctx.fill();if(id=='oak'){ctx.fillStyle='#3a7a2c';for(let i=0;i<5;i++)ctx.fillRect(x-12+((h*97+i*7.3)%24|0),by-2,1,2)}return}gr13(id,x,by,h,b)};
-const PATH=new Uint8Array(160000),VIL=[];
-(function build(){const g=400,o=R.obs,k=R.blk,b=R.bio,sx=R.SX/TS|0,sy=R.SY/TS|0,landOK=(x,y)=>x>3&&y>3&&x<g-4&&y<g-4&&(b[y*g+x]==3||b[y*g+x]==4||b[y*g+x]==2);
- const clr=(cx,cy,r)=>{for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(x>0&&y>0&&x<g-1&&y<g-1){o[y*g+x]=0;k[y*g+x]=0}};
- const big=(id,tx,ty,fw)=>{for(let i=0;i<fw;i++){if(!landOK(tx+i,ty)||o[ty*g+tx+i]&&OB[o[ty*g+tx+i]] in BIGS)return false}for(let i=0;i<fw;i++){o[ty*g+tx+i]=0;k[ty*g+tx+i]=1}o[ty*g+tx]=OBN[id];return true};
- for(let i=0;i<40&&VIL.length<16;i++){const cx=24+(hash2(i,1,1301)*352|0),cy=24+(hash2(i,2,1301)*352|0);if(Math.hypot(cx-sx,cy-sy)<18||!landOK(cx,cy)||R.zone[cy*g+cx]>1)continue;if(VIL.some(v=>Math.hypot(v[0]-cx,v[1]-cy)<30))continue;
-  let okc=0;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++)if(landOK(cx+dx,cy+dy))okc++;if(okc<70)continue;
-  clr(cx,cy,6);VIL.push([cx,cy]);const hs=[[-4,-2],[2,-3],[-4,3],[3,3],[0,-5]],n=3+(hash2(i,3,1301)*3|0);for(let j=0;j<n;j++)big('hut',cx+hs[j][0],cy+hs[j][1],2);
-  big('well',cx,cy,1);if(landOK(cx+1,cy+1)){o[(cy+1)*g+cx+1]=OBN.campfire;k[(cy+1)*g+cx+1]=1}}
- const pts=[[sx,sy]].concat(VIL),done=[0];const link=(a,b2)=>{const n=Math.max(2,Math.hypot(b2[0]-a[0],b2[1]-a[1])*1.2|0);let ox=0;for(let s=0;s<=n;s++){const t=s/n,wob=Math.sin(t*9+a[0])*1.6*Math.sin(t*3.14);let x=Math.round(a[0]+(b2[0]-a[0])*t+wob),y=Math.round(a[1]+(b2[1]-a[1])*t+wob*.6);
-   for(const d of[[0,0],[1,0],[0,1]]){const xx=x+d[0],yy=y+d[1];if(xx<1||yy<1||xx>=g-1||yy>=g-1)continue;const i=yy*g+xx;if((b[i]==3||b[i]==4||b[i]==2)&&!(o[i]&&OB[o[i]] in BIGS)&&!(k[i]&&!o[i])){PATH[i]=1;if(o[i]&&OB[o[i]]!='campfire'&&OB[o[i]]!='well'){o[i]=0;k[i]=0}}}}};
- const used=new Set([0]);while(used.size<pts.length){let bd=1e9,bi=-1,bj=-1;used.forEach(i=>{for(let j=0;j<pts.length;j++)if(!used.has(j)){const d=Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]);if(d<bd){bd=d;bi=i;bj=j}}});if(bj<0)break;link(pts[bi],pts[bj]);used.add(bj)}
- for(let i=0;i<60;i++){const cx=14+(hash2(i,1,1401)*372|0),cy=14+(hash2(i,2,1401)*372|0);if(b[cy*g+cx]!=4||Math.hypot(cx-sx,cy-sy)<12)continue;const n=5+(hash2(i,3,1401)*5|0);for(let j=0;j<n;j++){const x=cx+Math.round((hash2(i,j,1402)-.5)*9),y=cy+Math.round((hash2(i,j,1403)-.5)*9);if(b[y*g+x]==4&&!PATH[y*g+x]&&!o[y*g+x]||(b[y*g+x]==4&&OB[o[y*g+x]]&&!(OB[o[y*g+x]] in BIGS)&&!PATH[y*g+x])){o[y*g+x]=OBN.oak;k[y*g+x]=1}}}
- for(let i=0;i<30;i++){const cx=14+(hash2(i,1,1501)*372|0),cy=14+(hash2(i,2,1501)*372|0);if(R.zone[cy*g+cx]<1||!landOK(cx,cy)||PATH[cy*g+cx]||Math.hypot(cx-sx,cy-sy)<20)continue;clr(cx,cy,3);if(big('tower',cx,cy,2)){[[-3,1],[3,1],[-2,3],[3,-2]].forEach((d,j)=>{const x=cx+d[0],y=cy+d[1];if(landOK(x,y)){o[y*g+x]=j%2?OBN.boulder:OBN.ruin;k[y*g+x]=1}});if(landOK(cx+1,cy+3)){o[(cy+3)*g+cx+1]=OBN.chestp;k[(cy+3)*g+cx+1]=1}}}})();
+let PATH=new Uint8Array(1);const VIL=[];
 const EDG={};
 function edgeTex(nb,side){const key=nb*4+side;if(EDG[key])return EDG[key];const c=document.createElement('canvas');c.width=c.height=TS;const q=c.getContext('2d');q.fillStyle=BC[nb][0];
  for(let a=0;a<TS;a++)for(let d=0;d<4;d++){const lim=d==0?1:d==1?.66:d==2?.4:.18;if(hash2(a*7+nb,d*13+side,77)<lim&&((a+d)&1)==0){const px=side==0?d:side==1?TS-1-d:a,py=side==2?d:side==3?TS-1-d:a;q.fillRect(px,py,1,1)}}return EDG[key]=c}
