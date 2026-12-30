@@ -6,7 +6,7 @@ const store=()=>localStorage.setItem('mld2',JSON.stringify(save));
 let scene='menu',mode='realm',P,pb=[],eb=[],en=[],dr=[],pt=[],ft=[],fxr=[],T=0,spT=0,msg='',gain=0,shake=0,keys={},mouse={x:0,y:0,d:0},btns=[],ui=null,pan=null,sellMode=false,NP=[],stock=[],nexArm=0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const tr=s=>P.eq[s]?P.eq[s].tier:0;
-const eff=(i,s)=>P.c.st[i]*(.35+.45*(P.L-1)/19+.2*Math.min(1,P.b[s]/10)), mhp=()=>eff(0,'l')*.3+tr('ring')*8, mmp=()=>40+eff(1,'m')*.4, dmgP=()=>P.c.wd*(.5+eff(2,'a')/50)*(1+.14*(tr('weapon')-1)), defP=()=>eff(3,'d')*.35+tr('armor')*3, spdP=()=>52+.62*eff(4,'s'), rateP=()=>(1.5+6.5*eff(5,'x')/75)*P.c.wr, regenP=()=>.6+.05*eff(6,'h'), mregP=()=>1.5+.12*eff(7,'w'), apP=()=>1+.12*(tr('ability')-1);
+const eff=(i,s)=>P.c.st[i]*(.35+.45*(P.L-1)/19+.2*Math.min(1,P.b[s]/10)), mhp=()=>(eff(0,'l')*.3+tr('ring')*8)*startAdj(0), mmp=()=>(40+eff(1,'m')*.4)*startAdj(1), dmgP=()=>P.c.wd*(.5+eff(2,'a')/50)*(1+.14*(tr('weapon')-1)), defP=()=>eff(3,'d')*.35+tr('armor')*3, spdP=()=>52+.62*eff(4,'s'), rateP=()=>(1.5+6.5*eff(5,'x')/75)*P.c.wr, regenP=()=>.6+.05*eff(6,'h'), mregP=()=>1.5+.12*eff(7,'w'), apP=()=>1+.12*(tr('ability')-1);
 QS.push({id:'d1',t:'Clear a dungeon',s:'dungeons',g:1,fame:40,gold:300},{id:'d5',t:'Clear 5 dungeons',s:'dungeons',g:5,fame:150,gold:1000},{id:'m1',t:'Max a stat',s:'maxed',g:1,fame:40,gold:300},{id:'m8',t:'Reach 8/8',s:'maxed',g:8,fame:300,gold:2000},{id:'rc',t:'Close a realm',s:'realms',g:1,fame:120,gold:800},{id:'st',t:'Earn a class star',s:'stars',g:1,fame:50,gold:300});
 const RM={score:0,stage:0,need:1800};let DG={},RET={x:0,y:0},goDun=-1,FB=[],newStar=false;
 const CAPS={goblin:{s:14,x:14,d:6},skeleton:{x:13,w:12,d:6},minotaur:{d:14,a:12,s:6,w:6},medusa:{w:14,m:14,d:6},banshee:{a:12,w:14,d:6},kitsune:{s:14,x:14,h:6},anubis:{d:12,w:12,a:12},shaman:{a:14,w:14,d:6},dryad:{w:14,h:12,a:6},dragonkin:{d:14,a:14,s:6,x:6}};
@@ -41,7 +41,10 @@ function ability(){if(mode=='nexus')return;const k=P.c.ab,m=Math.round(k.mp*(1-.
  case'tp':for(let d=140;d>0;d-=20)if(canMove(P.x+P.ax*d,P.y+P.ay*d,4)){P.x+=P.ax*d;P.y+=P.ay*d;break}break;
  case'breath':for(let i=0;i<10;i++)bul(pb,P.x,P.y,a+(i-4.5)*.1,260,D*1.5,{rg:130,col:'#fa3',sz:4,pi:1,fx:'burn'});break}}
 function usePot(){if(P.pots>0&&P.hp<mhp()){P.pots--;P.hp=Math.min(mhp(),P.hp+100);ft.push({x:P.x,y:P.y-14,s:'+100',c:'#f66',l:.8})}}
-function rollTier(base){const r=Math.random();return Math.max(1,Math.min(8,base+(r<.04?2:r<.2?1:r<.6?0:r<.88?-1:-2)))}
+function rollTier(base){const r=Math.random();
+ if(base<=6){const u=Math.random();if(u<.32)return 1;if(u<.64)return 2;return Math.max(3,Math.min(8,base+(r<.04?2:r<.2?1:r<.6?0:r<.88?-1:-2)))}
+ return Math.max(1,Math.min(8,base+(r<.04?2:r<.2?1:r<.6?0:r<.88?-1:-2)))}
+function startAdj(k){const t=globalThis.BAL&&P&&P.c&&BAL[P.c.id];if(!t)return 1;const fade=Math.max(0,1-(P.L-1)/14);return 1-(1-t[k])*fade}
 function bagCol(items){const m=Math.max(...items.map(i=>i.tier));return m>=8?'white':m>=6?'blue':m>=4?'purple':'brown'}
 function mkBag(x,y,base,n){const items=[];for(let i=0;i<n;i++)items.push({slot:SLOT[Math.random()*4|0],tier:rollTier(base)});return{x,y,t:'bag',items,col:bagCol(items),l:60}}
 function potion(x,y){return{x,y,t:'pot',s:'adshxwlm'[Math.random()*8|0],l:90}}

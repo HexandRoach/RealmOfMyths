@@ -21,7 +21,10 @@ function draw(){btns.length=0;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0b2a
  fxr.forEach(f=>{ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.stroke()});
  ctx.font='bold 8px monospace';ctx.textAlign='center';ft.forEach(f=>{ctx.fillStyle='#000';ctx.fillText(f.s,f.x+.5,f.y+.5);ctx.fillStyle=f.c;ctx.fillText(f.s,f.x,f.y)});
  if(mode=='nexus')nexusFx();ctx.setTransform(1,0,0,1,0,0);hud()}
-const bar=(x,y,w,h,v,c,t)=>{ctx.fillStyle='#000';ctx.fillRect(x-2,y-2,w+4,h+4);ctx.fillStyle='#333';ctx.fillRect(x,y,w,h);ctx.fillStyle=c;ctx.fillRect(x,y,w*Math.max(0,Math.min(1,v)),h);if(t)txt(t,x+w/2,y+h-2,Math.max(9,h-1),'#fff','center')};
+const shade=(c,f)=>{let h=c.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16),m=v=>Math.max(0,Math.min(255,Math.round(v*f)));return 'rgb('+m(n>>16)+','+m(n>>8&255)+','+m(n&255)+')'};
+const bar=(x,y,w,h,v,c,t)=>{v=Math.max(0,Math.min(1,v||0));const fw=Math.round((w-2)*v),low=c==='#e33'&&v<.3&&v>0;ctx.save();ctx.fillStyle='#07050c';ctx.fillRect(x-2,y-2,w+4,h+4);ctx.fillStyle='#4a405a';ctx.fillRect(x-1,y-1,w+2,h+2);ctx.fillStyle='#14101c';ctx.fillRect(x,y,w,h);
+ if(fw>0){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,shade(c,1.35));g.addColorStop(.5,shade(c,1));g.addColorStop(1,shade(c,.55));ctx.fillStyle=g;ctx.fillRect(x+1,y+1,fw,h-2);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x+1,y+1,fw,Math.max(1,Math.floor(h/4)));ctx.fillStyle='rgba(255,255,255,.55)';if(fw>2)ctx.fillRect(x+fw,y+1,1,h-2);if(low){ctx.globalAlpha=.25+.2*Math.sin(Date.now()/130);ctx.fillStyle='#fff';ctx.fillRect(x+1,y+1,fw,h-2);ctx.globalAlpha=1}}
+ ctx.fillStyle='rgba(0,0,0,.35)';for(let k=1;k<4;k++)ctx.fillRect(x+Math.round(w*k/4),y+1,1,h-2);ctx.restore();if(t)txt(t,x+w/2,y+h-2,Math.max(9,h-3),'#fff','center')};
 function txt(s,x,y,sz,col,al){ctx.font='bold '+sz+'px monospace';ctx.textAlign=al||'left';ctx.fillStyle='#000';ctx.fillText(s,x+1,y+1);ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y)}
 function btn(x,y,w,h,fn){btns.push({x,y,w,h,fn})}
 function button(x,y,w,h,label,fn,col,tc){ctx.fillStyle=col||'#3a2a52';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#a6f';ctx.strokeRect(x,y,w,h);txt(label,x+w/2,y+h/2+4,Math.min(11,h-6),tc||'#fff','center');btn(x,y,w,h,fn)}
