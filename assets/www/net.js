@@ -10,13 +10,14 @@ function ask(label,init,cb){const old=document.getElementById('nq');if(old)old.r
 function worldHash(){if(!R||!R.bio)return 'x';let h=0;for(let i=0;i<R.bio.length;i+=997)h=(h*31+R.bio[i])|0;return (h>>>0).toString(36)}
 const area=()=>mode=='nexus'?'nexus':mode=='realm'?'realm:'+worldHash():'solo:'+(N.me?N.me.id:0);
 function connect(){if(N.ws)disconnect();const a=SN().addr;let w;try{w=new WebSocket(a)}catch(e){N.msg='Bad address';return}N.ws=w;N.st='connecting';N.msg='Connecting...';
- w.onopen=()=>{send({t:'hi',name:SN().name||('Hero'+(Math.random()*900+100|0)),hero:P?P.c.id:''});for(const n of SN().blocked)send({t:'blk',n,on:1})};
+ w.onopen=()=>{send({t:'hi',name:SN().name||('Hero'+(Math.random()*900+100|0)),hero:P?P.c.id:'',key:SN().key||''});for(const n of SN().blocked)send({t:'blk',n,on:1})};
  w.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}onMsg(m)};
  w.onclose=()=>{if(N.ws===w){N.ws=null;N.st='off';N.R={};N.party=null;N.me=null;if(N.trade)closeTrade('Connection lost',true);N.msg='Disconnected'}};w.onerror=()=>{N.msg='Could not reach server'}}
-globalThis.NETX={connect:()=>connect(),disconnect:()=>disconnect()};
+globalThis.NETX={connect:()=>connect(),disconnect:()=>disconnect(),gate:()=>gate()};
 function disconnect(){if(N.ws){const w=N.ws;N.ws=null;try{w.close()}catch(e){}}N.st='off';N.R={};N.party=null;N.me=null;N.reqs.length=0}
 function onMsg(m){switch(m.t){
- case'hi':N.me={id:m.id,name:m.name};N.st='on';N.msg='Online as '+m.name;SN().name=m.name;store();askOnline();break;
+ case'deny':SN().ok=0;N.gate=0;N.msg=m.m||'Denied';note('Your tester key was not accepted. Tap ONLINE to enter it again.');if(globalThis.ONLINE)ONLINE.stop();break;
+ case'hi':SN().ok=1;if(N.gate){N.gate=0;ui='online'}N.me={id:m.id,name:m.name};N.st='on';N.msg='Online as '+m.name;SN().name=m.name;store();askOnline();break;
  case'ps':{const seen={};for(const p of m.l){seen[p.i]=1;let r=N.R[p.i];if(!r){r=N.R[p.i]={x:p.x,y:p.y}}Object.assign(r,{id:p.i,n:p.n,h:p.h,s:p.s,L:p.L,hp:p.hp,f:p.f,p:p.p,tx:p.x,ty:p.y})}for(const k in N.R)if(!seen[k]){delete N.R[k];if(N.menu==k)N.menu=0;if(N.lock==k)N.lock=0}break}
  case'req':if(isBl(m.from.n))break;N.reqs.push({k:m.k,from:m.from,t:Date.now()});break;
  case'frok':if(!isFr(m.n))SN().friends.push(m.n);store();note(m.n+' is now your friend');askOnline();break;
@@ -30,6 +31,7 @@ function onMsg(m){switch(m.t){
  case'tgo':doGo();break;
  case'tdone':finishTrade(m.items);break;
  case'tabort':closeTrade(m.m||'Trade cancelled',true);break}}
+function gate(){const go=()=>{N.gate=1;connect()};ask('Tester key',SN().key||'',k=>{SN().key=k.replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);store();if(globalThis.ONLINE&&ONLINE.OFFICIAL.addr){N.gate=1;ONLINE.join()}else if(SN().custom)go();else ask('Server address (ws://ip:8787)',SN().addr,v=>{SN().addr=v.startsWith('ws')?v:'ws://'+v;SN().custom=1;store();go()})})}
 function askOnline(){send({t:'ol',names:SN().friends})}
 function closeTrade(msg,fromServer){const t=N.trade;if(!t)return;if(t.ph=='sent')for(const r of t.removed)if(!P.inv[r.i])P.inv[r.i]=r.it;N.trade=null;if(ui=='trade')ui=null;if(!fromServer)send({t:'tx'});if(msg)note(msg);store()}
 function doGo(){const t=N.trade;if(!t)return;t.removed=[];let ok=true;for(const o of t.mine){if(JSON.stringify(P.inv[o.i])!==JSON.stringify(o.it)){ok=false;break}}
@@ -66,7 +68,7 @@ drawWeapon=function(){dw60();if(N.st!='on'||!P||scene!='play')return;const list=
 const req_t={fr:'be friends',pi:'party up',tr:'trade'};
 const hud60=hud;
 hud=function(){hud60();if(!P||scene!='play')return;
- if(!ui||ui=='online')button(10,86,76,16,N.st=='on'?'ONLINE ('+(Object.keys(N.R).length+1)+')':'ONLINE',()=>{ui=ui=='online'?null:'online';if(N.st=='on')askOnline()},N.st=='on'?'#2a6a3a':'#3a2a52');
+ if(!ui||ui=='online')button(10,86,76,16,N.st=='on'?'ONLINE ('+(Object.keys(N.R).length+1)+')':'ONLINE',()=>{if(!SN().ok&&N.st!='on'&&ui!='online'){gate();return}ui=ui=='online'?null:'online';if(N.st=='on')askOnline()},N.st=='on'?'#2a6a3a':'#3a2a52');
  if(N.st=='on'&&N.party){let y=116;txt('PARTY',10,y,9,'#6f6');for(const m of N.party.members){y+=12;const r=N.R[m.id],me=N.me&&m.id==N.me.id,hp=me?P.hp/mhp():r?r.hp:0;txt((N.party.leader==m.id?'* ':'')+m.n,10,y,9,me?'#fff':r?'#cfc':'#888');ctx.fillStyle='#000';ctx.fillRect(86,y-8,40,6);ctx.fillStyle='#3d3';ctx.fillRect(87,y-7,38*Math.max(0,Math.min(1,hp)),4)}}
  if(N.lockOn){const r=N.lockOn,dx=r.x-P.x,dy=r.y-P.y,sx=W/2+dx*Z,sy=H/2+dy*Z;if(sx<10||sx>W-10||sy<10||sy>H-10){const a=Math.atan2(dy,dx),ex=W/2+Math.cos(a)*Math.min(W/2-20,H/2-20),ey=H/2+Math.sin(a)*(H/2-20);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='#f55';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-6,-6);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.restore();txt(r.n+' '+Math.round(Math.hypot(dx,dy)/16)+'t',ex,ey+16,8,'#f88','center')}}
  const rq=N.reqs[0];if(rq&&ui!='trade'){const w=Math.min(W-20,340),x=(W-w)/2,y=6;ctx.fillStyle='rgba(10,8,18,.95)';ctx.fillRect(x,y,w,34);ctx.strokeStyle='#fd3';ctx.strokeRect(x,y,w,34);txt(rq.from.n+' wants to '+req_t[rq.k],x+8,y+14,10,'#fd3');txt('('+Math.max(0,25-Math.floor((Date.now()-rq.t)/1000))+'s)',x+8,y+27,8,'#999');

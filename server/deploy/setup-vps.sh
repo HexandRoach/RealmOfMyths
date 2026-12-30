@@ -22,6 +22,7 @@ Wants=network-online.target
 [Service]
 User=realm
 Environment=PORT=$PORT
+Environment=KEYS_FILE=/home/realm/realm-keys.txt
 ExecStart=/usr/bin/node $APP/server/server.js
 Restart=always
 RestartSec=3
@@ -29,6 +30,7 @@ RestartSec=3
 [Install]
 WantedBy=multi-user.target
 UNIT
+touch /home/realm/realm-keys.txt; chown realm:realm /home/realm/realm-keys.txt; chmod 600 /home/realm/realm-keys.txt
 systemctl daemon-reload
 systemctl enable realm-of-myths
 systemctl restart realm-of-myths

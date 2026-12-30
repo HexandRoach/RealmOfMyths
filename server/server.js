@@ -2,6 +2,8 @@
 // Run:  node server.js        (optional: PORT=9000 node server.js)
 const http=require('http'),crypto=require('crypto');
 const PROTO=1;
+const KEYS_FILE=process.env.KEYS_FILE||'';
+function keyLabel(k){if(!KEYS_FILE)return'';k=String(k||'');if(k.length<8)return null;try{for(const ln of require('fs').readFileSync(KEYS_FILE,'utf8').split('\n')){const p=ln.trim().split(/\s+/);if(p[0]&&p[0][0]!=='#'&&p[0]===k)return p.slice(1).join(' ').slice(0,24)||'tester'}}catch(e){}return null}
 const PORT=+process.env.PORT||8787,GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 let nid=1;const C=new Map(),pty=new Map();let pid=1;
 const frame=(s,op=1)=>{const b=Buffer.from(s),n=b.length;let h;if(n<126)h=Buffer.from([0x80|op,n]);else if(n<65536){h=Buffer.alloc(4);h[0]=0x80|op;h[1]=126;h.writeUInt16BE(n,2)}else{h=Buffer.alloc(10);h[0]=0x80|op;h[1]=127;h.writeBigUInt64BE(BigInt(n),2)}return Buffer.concat([h,b])};
@@ -13,7 +15,7 @@ const blocked=(a,b)=>a.blk.has(b.name.toLowerCase())||b.blk.has(a.name.toLowerCa
 function partyUpdate(p){const m=[...p.m].map(i=>C.get(i)).filter(Boolean);for(const c of m)c.send({t:'party',leader:p.leader,members:m.map(x=>({id:x.id,n:x.name}))})}
 function leaveParty(c){const p=pty.get(c.party);c.party=0;if(c.s&&!c.s.destroyed)c.send({t:'party',leader:0,members:[]});if(!p)return;p.m.delete(c.id);if(p.m.size<2){for(const i of p.m){const o=C.get(i);if(o){o.party=0;o.send({t:'party',leader:0,members:[]})}}pty.delete(c.party||p.id)}else{if(p.leader==c.id)p.leader=[...p.m][0];partyUpdate(p)}}
 function endTrade(c,msg){const s=c.tr;if(!s)return;for(const id of [s.a,s.b]){const o=C.get(id);if(o){o.tr=null;if(msg&&o!==c)o.send({t:'tabort',m:msg})}}c.tr=null}
-function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){let n=clean(m.name)||'Hero';let k=n,i=1;const used=new Set([...C.values()].filter(x=>x!==c&&x.hi).map(x=>x.name.toLowerCase()));while(used.has(k.toLowerCase()))k=n.slice(0,12)+'#'+(++i);c.name=k;c.hero=String(m.hero||'').slice(0,24);c.hi=true;c.send({t:'hi',id:c.id,name:c.name});c.send({t:'rsrv',v:1});console.log('+',c.name,'('+C.size+' online)');return}
+function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){const lab=keyLabel(m.key);if(lab===null){c.send({t:'deny',m:'Tester key needed'});setTimeout(()=>{try{c.s.destroy()}catch(e){}},300);return}for(const o of C.values())if(o!==c&&o.key&&o.key===String(m.key)){o.hi=false;o.key='';try{o.s.destroy()}catch(e){}}c.key=String(m.key||'');if(lab)console.log('tester key:',lab);let n=clean(m.name)||'Hero';let k=n,i=1;const used=new Set([...C.values()].filter(x=>x!==c&&x.hi).map(x=>x.name.toLowerCase()));while(used.has(k.toLowerCase()))k=n.slice(0,12)+'#'+(++i);c.name=k;c.hero=String(m.hero||'').slice(0,24);c.hi=true;c.send({t:'hi',id:c.id,name:c.name});c.send({t:'rsrv',v:1});console.log('+',c.name,'('+C.size+' online)');return}
  if(!c.hi)return;
  if(m.t==='ver'){c.ver=String(m.v||'').slice(0,16);c.send({t:'ver',ok:+m.p===PROTO,proto:PROTO});return}
  if(REALM.msg(c,m))return;
