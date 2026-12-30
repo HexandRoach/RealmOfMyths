@@ -1,4 +1,4 @@
-// extras.js v33: animated pets with 16 forms and a pet index, pet eggs as rare inventory loot from gods, Titans and high tier dungeon bosses, affix gear, unique relics
+// extras.js v34: inventory drag and drop, nexus services directory, controller talk;  v33: animated pets with 16 forms and a pet index, pet eggs as rare inventory loot from gods, Titans and high tier dungeon bosses, affix gear, unique relics
 (function(){
 // ---------- pet forms (cosmetic species per role), animated sprites, pet index
 const PKDx=typeof PKD!='undefined'?PKD:[];
@@ -53,6 +53,37 @@ const iv0=invTap;invTap=function(i){const it=P.inv[i];if(it&&it.egg!==undefined)
  if(mode=='nexus'){if(save.pets.eggs.length>=12){note('Pet Yard is full');return}P.inv[i]=null;ae0(it.egg,'INCUBATING:');store()}else note('Bring the egg to the Nexus to incubate it');return}iv0(i)};
 const EI={};const ic0=typeof itemIcon=='function'?itemIcon:null;
 if(ic0)try{itemIcon=function(it){if(!it||it.egg===undefined)return ic0(it);const k=it.egg;if(EI[k])return EI[k];const c=document.createElement('canvas');c.width=c.height=18;const g=c.getContext('2d');g.fillStyle='#000';g.beginPath();g.ellipse(9,10,6,7.5,0,0,7);g.fill();g.fillStyle=PR[k].c;g.beginPath();g.ellipse(9,10,5,6.5,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.4)';g.fillRect(6,5,2,3);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(8,11,3,2);g.fillRect(11,8,1,1);return EI[k]=c}}catch(x){}
+// ---------- inventory: drag and drop with the mouse (hover tooltips come from pc.js)
+const CELLS=[];const cl0=cell;cell=function(x,y,w,h,it,fn,lab){cl0(x,y,w,h,it,fn,lab);CELLS.push({x,y,w,h,it,lab})};
+const DRG={on:null,moved:false,x0:0,y0:0};
+const cellAt=(x,y)=>{for(let i=CELLS.length-1;i>=0;i--){const c=CELLS[i];if(x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h)return i}return -1};
+const cellRef=k=>k<SLOT.length?{t:'eq',s:SLOT[k]}:{t:'inv',i:k-SLOT.length};
+cv.addEventListener('mousedown',ev=>{if(ev.button!==0||ui!=='inv'||scene!=='play')return;const k=cellAt(ev.clientX,ev.clientY);if(k<0||!CELLS[k].it)return;
+ DRG.on={k,ref:cellRef(k),it:CELLS[k].it};DRG.moved=false;DRG.x0=ev.clientX;DRG.y0=ev.clientY;ev.stopImmediatePropagation();ev.preventDefault()},true);
+addEventListener('mousemove',ev=>{if(DRG.on&&!DRG.moved&&Math.hypot(ev.clientX/(save.set.ui||1)-DRG.x0,ev.clientY/(save.set.ui||1)-DRG.y0)>6)DRG.moved=true});
+addEventListener('mouseup',ev=>{const d=DRG.on;if(!d)return;DRG.on=null;if(ui!=='inv'||!P)return;const mx=mouse.x,my=mouse.y;
+ if(!DRG.moved){tap(mx,my);return}
+ const k=cellAt(mx,my),r=d.ref,it=d.it;
+ if(k<0){if(!(pan&&mx>=pan.x&&mx<=pan.x+pan.w&&my>=pan.y&&my<=pan.y+pan.h)){if(r.t=='inv')PCX.dropInv(r.i);else PCX.dropEq(r.s)}return}
+ const t=cellRef(k);if(t.t==r.t&&(t.i===r.i&&t.s===r.s))return;
+ if(r.t=='inv'&&t.t=='inv'){const a=P.inv[r.i];P.inv[r.i]=P.inv[t.i];P.inv[t.i]=a;return}
+ if(r.t=='inv'&&t.t=='eq'){if(it.egg!==undefined)return;if(it.slot!==t.s){note('That does not fit the '+t.s+' slot');return}invTap(r.i);return}
+ if(r.t=='eq'&&t.t=='inv'){const f=P.inv.indexOf(null);if(P.inv[t.i]===null){unequip(r.s);const n=P.inv.findIndex(q=>q===it);if(n>=0&&n!==t.i){P.inv[n]=null;P.inv[t.i]=it}}else unequip(r.s)}});
+const dr2=draw;draw=function(){CELLS.length=0;dr2();if(DRG.on&&DRG.moved&&ui==='inv'){ctx.setTransform(1,0,0,1,0,0);const k=cellAt(mouse.x,mouse.y);if(k>=0){const c=CELLS[k];ctx.strokeStyle='#ff4';ctx.lineWidth=2;ctx.strokeRect(c.x-1,c.y-1,c.w+2,c.h+2);ctx.lineWidth=1}
+ try{const ic=itemIcon(DRG.on.it);ctx.globalAlpha=.9;ctx.imageSmoothingEnabled=false;ctx.drawImage(ic,mouse.x-18,mouse.y-18,36,36);ctx.globalAlpha=1}catch(x){}}};
+// ---------- nexus services directory (grouped shops, quick travel, controller friendly) and talking with the controller / E key
+const DIST=[['MARKET',[['Alchemist','Potions'],['Armorer','Gear'],['Packmaster','Backpack'],['Bazaar Broker','Daily wares']]],
+ ['COLLECTIONS',[['Vault','Storage'],['Treasurer','Gold'],['Dye Mistress','Outfits'],['Pet Keeper','Pets']]],
+ ['HALL OF GLORY',[['Quest Giver','Quests'],['Board Keeper','Daily board'],['Hall Warden','Valor'],['Exalted Scribe','Exalt']]]];
+function goNPC(n){const q=NP.find(a=>a.n==n);if(!q)return;P.x=q.x;P.y=q.y+26;P.dash=0;ui=null;note(n)}
+function dirUI(){const p=panel('NEXUS SERVICES'),cw=(p.w-24)/3;
+ DIST.forEach((d,i)=>{const x=p.x+12+i*cw;txt(d[0],x+(cw-8)/2,p.y+50,10,'#fd3','center');d[1].forEach((s,j)=>button(x,p.y+60+j*(Math.min(46,(p.h-120)/4)+6),cw-8,Math.min(46,(p.h-120)/4),s[0]+'  -  '+s[1],()=>goNPC(s[0]),'#3a2a52'))});
+ txt('Pick a service to travel straight to it.',p.x+14,p.y+p.h-14,10,'#889')}
+const su1=shopUI;shopUI=function(){if(ui=='dir')return;su1()};
+const hd1=hud;hud=function(){hd1();if(!P||scene!=='play'||mode!=='nexus')return;if(ui==='dir')dirUI();else if(!ui)button(W-94,34,84,18,'SERVICES',()=>{ui='dir'},'#3a2a52')};
+function talkNear(){if(scene!=='play'||ui||mode!=='nexus')return false;const n=NP.find(q=>dist(q,P)<36);if(!n)return false;ui=n.ui;return true}
+addEventListener('keydown',ev=>{if((ev.key==='e'||ev.key==='E'||ev.key==='Enter')&&document.activeElement===document.body)talkNear()});
+let gA=false;(function gp(){requestAnimationFrame(gp);const L=(navigator.getGamepads&&navigator.getGamepads())||[];let p=null;for(const q of L)if(q&&q.connected){p=q;break}if(!p||!save.set.pad){gA=false;return}const a=!!(p.buttons[0]&&p.buttons[0].pressed);if(a&&!gA)talkNear();gA=a})();
 // ---------- gear with different stat profiles (affix gear)
 const AF=[['Berserker',t=>({a:t+1,x:t})],['Bulwark',t=>({d:t+1,l:t*5})],['Gale',t=>({s:t+1,x:t})],['Mender',t=>({h:t+1,w:t})],['Arcane',t=>({w:t+1,m:t*5})],['Titan\'s',t=>({l:t*7,a:t})],
  ['Warden\'s',t=>({d:t,h:t})],['Hunter\'s',t=>({x:t+1,s:t})],['Sage\'s',t=>({w:t,h:t,m:t*3})],['Vampiric',t=>({a:Math.max(1,t-1),zl:2+(t>=6?2:0)})],['Thorned',t=>({d:t,zt:20+t*3})],['Fortune\'s',t=>({x:t,zg:1+(t>=6?1:0)})]];
@@ -89,5 +120,5 @@ const hu0=hurt;hurt=function(e,d){const was=e.dead;hu0(e,d);if(was||RF||!P||scen
   else if(e.tt){if(Math.random()<.3)dropRelic(e.x,e.y,3)}
   else if(mode=='realm'&&e.boss&&z5(e.x,e.y)>=3&&Math.random()<.06)dropRelic(e.x,e.y,2)}};
 const hp0=hitP;hitP=function(d){const F=fxs();if(F.zw)d*=1-F.zw/100;hp0(d);if(F.zt&&!RF&&P){let o=null,bd=48;for(const q of en)if(!q.dead){const k=dist(q,P);if(k<bd){bd=k;o=q}}if(o){RF=1;try{hu0(o,d*F.zt/100)}finally{RF=0}}}};
-globalThis.EXTRAS={RL,mkRelic,dropRelic,fxs,dropEggBag,affix,AF,petFrame,FORMS,rollForm,formOf,dex,eggItem};
+globalThis.EXTRAS={DRG,CELLS,cellAt,DIST,goNPC,talkNear,RL,mkRelic,dropRelic,fxs,dropEggBag,affix,AF,petFrame,FORMS,rollForm,formOf,dex,eggItem};
 })();
