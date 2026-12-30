@@ -1,6 +1,7 @@
 // Realm of Myths multiplayer server. No dependencies: needs only Node.js 16+ (Linux, Windows, macOS, Termux).
 // Run:  node server.js        (optional: PORT=9000 node server.js)
 const http=require('http'),crypto=require('crypto');
+const PROTO=1;
 const PORT=+process.env.PORT||8787,GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 let nid=1;const C=new Map(),pty=new Map();let pid=1;
 const frame=(s,op=1)=>{const b=Buffer.from(s),n=b.length;let h;if(n<126)h=Buffer.from([0x80|op,n]);else if(n<65536){h=Buffer.alloc(4);h[0]=0x80|op;h[1]=126;h.writeUInt16BE(n,2)}else{h=Buffer.alloc(10);h[0]=0x80|op;h[1]=127;h.writeBigUInt64BE(BigInt(n),2)}return Buffer.concat([h,b])};
@@ -14,6 +15,7 @@ function leaveParty(c){const p=pty.get(c.party);c.party=0;if(c.s&&!c.s.destroyed
 function endTrade(c,msg){const s=c.tr;if(!s)return;for(const id of [s.a,s.b]){const o=C.get(id);if(o){o.tr=null;if(msg&&o!==c)o.send({t:'tabort',m:msg})}}c.tr=null}
 function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){let n=clean(m.name)||'Hero';let k=n,i=1;const used=new Set([...C.values()].filter(x=>x!==c&&x.hi).map(x=>x.name.toLowerCase()));while(used.has(k.toLowerCase()))k=n.slice(0,12)+'#'+(++i);c.name=k;c.hero=String(m.hero||'').slice(0,24);c.hi=true;c.send({t:'hi',id:c.id,name:c.name});c.send({t:'rsrv',v:1});console.log('+',c.name,'('+C.size+' online)');return}
  if(!c.hi)return;
+ if(m.t==='ver'){c.ver=String(m.v||'').slice(0,16);c.send({t:'ver',ok:+m.p===PROTO,proto:PROTO});return}
  if(REALM.msg(c,m))return;
  if(socialMsg(c,m))return;
  switch(m.t){

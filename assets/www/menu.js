@@ -116,7 +116,7 @@ function titleUI(){ctx.setTransform(1,0,0,1,0,0);const g=ctx.createLinearGradien
  const t=Date.now()/1000;for(let i=0;i<70;i++){const x=(i*137.5)%W,y=(i*71.3)%(H*.75),a=.35+.35*sin0(t*1.5+i);ctx.fillStyle='rgba(255,240,200,'+a.toFixed(2)+')';ctx.fillRect(x|0,y|0,i%5?1:2,i%5?1:2)}
  const ts=clamp(Math.floor(W/17),22,46),ty=Math.max(40,Math.round(H*.2));
  txt('REALM OF MYTHS',W/2,ty,ts,'#fd3','center');txt('Fame, myths and a world that fights back',W/2,ty+18,11,'#cbf','center');
- const items=[['PLAY',()=>{TITLE=false;MN.open=null;NAV.on=false},'#2a6a3a'],['PLAY ONLINE',()=>{TITLE=false;MN.open=null;NAV.on=false;if(globalThis.ONLINE)ONLINE.want()},'#2a4a8a'],['OPTIONS',()=>{MN.open='t';MN.page='opts';MN.from='title'}],[PC?'KEYBOARD & MOUSE':'TOUCH CONTROLS',()=>{MN.open='t';MN.page='keys';MN.from='title'}],['CONTROLLER',()=>{MN.open='t';MN.page='pad';MN.from='title'}],['HOW TO PLAY',()=>{MN.open='t';MN.page='help';MN.from='title'}]];
+ const items=[['PLAY OFFLINE',()=>{TITLE=false;MN.open=null;NAV.on=false},'#2a6a3a'],['PLAY ONLINE',()=>{TITLE=false;MN.open=null;NAV.on=false;if(globalThis.ONLINE)ONLINE.want()},'#2a4a8a'],['OPTIONS',()=>{MN.open='t';MN.page='opts';MN.from='title'}],[PC?'KEYBOARD & MOUSE':'TOUCH CONTROLS',()=>{MN.open='t';MN.page='keys';MN.from='title'}],['CONTROLLER',()=>{MN.open='t';MN.page='pad';MN.from='title'}],['HOW TO PLAY',()=>{MN.open='t';MN.page='help';MN.from='title'}]];
  if(PC)items.push(['FULLSCREEN',toggleFS]);
  const bw=Math.min(220,W-40),bh=Math.min(30,Math.floor((H-ty-60)/Math.ceil(items.length/(H<360?2:1))-6)),two=H<360;
  const x0=two?W/2-bw-4:(W-bw)/2,y0=ty+34;
