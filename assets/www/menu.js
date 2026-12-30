@@ -85,7 +85,8 @@ function optsPage(){const U=UIOPT.filter(uiOK),ui_=S().ui||1,ci=Math.max(0,U.ind
  ['Controller',onoff(S().pad),()=>{S().pad=S().pad?0:1;store()},()=>{S().pad=S().pad?0:1;store()}],
  ['Stick deadzone',S().dz+'%',()=>{S().dz=clamp(S().dz-5,5,45);store()},()=>{S().dz=clamp(S().dz+5,5,45);store()}]];
  if(PC){R.splice(3,0,['Mouse-wheel zoom',onoff(S().mwheel),()=>{S().mwheel=S().mwheel?0:1;store()},()=>{S().mwheel=S().mwheel?0:1;store()}],['Crosshair',onoff(S().cross),()=>{S().cross=S().cross?0:1;store()},()=>{S().cross=S().cross?0:1;store()}]);R.push(['Fullscreen',onoff(!!document.fullscreenElement),toggleFS,toggleFS])}
- const cols=(H<430||W>=760)?2:1,per=Math.ceil(R.length/cols),rh=24,pw=cols==2?Math.min(W-12,660):380,ph=Math.min(H-12,per*rh+96);
+ if(globalThis.OPTX)OPTX.rows(R);
+ const cols=(H<430||W>=760)?2:1,per=Math.ceil(R.length/cols),rh=R.length>14?22:24,pw=cols==2?Math.min(W-12,660):380,ph=Math.min(H-12,per*rh+96);
  const p=mpanel('OPTIONS',pw,ph),cw=(p.w-24)/cols;
  R.forEach((r,i)=>{const c=(i/per)|0,j=i%per;orow(p.x+12+c*cw+(c?8:0),p.y+40+j*rh,cw-(c?8:0)-(cols==2?8:0),r[0],r[1],r[2],r[3],r[4])});
  button(p.x+12,p.y+p.h-32,90,22,'BACK',()=>back(),'#3a2a52');
