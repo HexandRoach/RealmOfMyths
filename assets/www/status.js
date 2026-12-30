@@ -59,23 +59,25 @@ function durMul(id){if(DEF[id].good)return 1;let m=1-.06*ringT('clarity')-.08*pe
 function has(id){return S.list.find(e=>e.id===id)}
 function add(id,dur,src){if(!DEF[id]||!P||scene!=='play'||mode==='nexus')return false;
  if(!DEF[id].good&&(id==='poison'||id==='burn')&&ringT('purity')>=6)return false;
- if(DEF[id].good)dur*=1+.06*perkT('ability','lasting');dur*=durMul(id);
+ if(DEF[id].good){dur*=1+.06*perkT('ability','lasting');if(globalThis.LOOT)dur*=LOOT.mulk('dur')}dur*=durMul(id);
  let e=has(id);if(e){e.t=Math.max(e.t,dur);e.dur=Math.max(e.dur,dur);e.fresh=1}else{S.list.push({id,t:dur,dur,fresh:1});S.list.sort((a,b)=>DEF[b.id].good-DEF[a.id].good)}
  return true}
 function clear(){S.list.length=0;S.elx.length=0;S.lvl=null}
 function mul(k){let m=1;for(const e of S.list){const f=EFF[e.id];if(f&&f[k])m*=f[k]}
  if(!P||!P.eq)return m;
  if(k==='spd')m*=1+.025*ringT('haste')+.03*perkT('armor','swiftstep');
- if(k==='dmg')m*=1+.03*ringT('fury');
+ if(k==='dmg')m*=(1+.03*ringT('fury'))*(S.tmpDmg||1);
  if(k==='taken')m*=Math.max(.35,1-.025*ringT('ward')-.03*perkT('armor','ward'));
  if(k==='rate')m*=1+.03*ringT('swift');
  if(k==='mreg')m*=1+.06*ringT('focus');
  if(k==='mcost')m*=Math.max(.4,1-.05*perkT('ability','cheap'));
+ if(globalThis.LOOT)m*=LOOT.mulk(k);
  return m}
 function plus(k){if(!P||!P.eq)return 0;let v=0;
  if(k==='hp')v=10*ringT('vigor')+6*perkT('armor','vital');
  if(k==='def')v=1.5*ringT('bulwark');
  if(k==='hpreg'){v=.4*ringT('mender');if(has('regen'))v+=2.5+mhp()*.03}
+ if(globalThis.LOOT)v+=LOOT.plusk(k);
  return v}
 function onHit(src,x){if(!src||!P||P.dash>0)return;const id=src.id||src.src,tab=ENEMY[id]||(src.boss?[['curse',5],['weak',5],['burn',4]]:null);if(!tab)return;
  const key=id||'x',now=T;if(S.cd[key]>now)return;if(Math.random()>(src.boss?.6:.38))return;S.cd[key]=now+1.2;const pick=tab[Math.random()*tab.length|0];if(add(pick[0],pick[1])){note(DEF[pick[0]].n+'!');}
@@ -149,6 +151,7 @@ const hud0=hud;hud=function(){hud0.apply(this,arguments);if(!P||scene!=='play'||
 // ---------- inventory
 const inv0=invUI;invUI=function(){inv0.apply(this,arguments);const p=pan;if(!p)return;const rx=p.x+10+4*60+10,lim=p.y+p.h-18;
  const it=SELI;let y=it?p.y+232:p.y+190;
+ if(it&&globalThis.LOOT){for(const l of LOOT.lines(it)){if(y+10<lim){txt(l[0],rx,y,8,l[1]);y+=11}}}
  if(it&&(it.rt||it.perk)){const info=it.rt?RING[it.rt]:(PERKS[it.slot]&&PERKS[it.slot][it.perk]);if(info&&y+22<lim){txt((it.rt?'Ring: ':'Perk: ')+info[0],rx,y,10,'#fc6');txt(info[1],rx,y+11,8,'#cba');y+=25}}
  if(y+16>lim)return;txt('STATUS',rx,y+4,10,'#fd3');y+=16;
  if(!S.list.length){txt('No buffs or debuffs',rx,y,8,'#889');return}
