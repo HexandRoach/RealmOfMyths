@@ -57,6 +57,20 @@ jobs:
           mkdir -p build/windows
           godot --headless --path godot --export-release "Windows" ../build/windows/RealmOfMyths.exe 2>&1 | tee logs/export_windows.log || true
           test -f build/windows/RealmOfMyths.exe
+      - name: Package downloads
+        run: |
+          tar -C build/linux -czf RealmOfMyths-Linux.tar.gz .
+          (cd build/windows && zip -qr ../../RealmOfMyths-Windows.zip .)
+      - name: Publish to the godot-latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: godot-latest
+          name: Godot build (latest)
+          prerelease: true
+          body: Latest automatic build of the Godot version. Linux .tar.gz, Windows .zip, Android debug .apk.
+          files: |
+            RealmOfMyths-Linux.tar.gz
+            RealmOfMyths-Windows.zip
       - uses: actions/upload-artifact@v4
         with:
           name: realm-of-myths-linux
@@ -125,6 +139,13 @@ jobs:
           mkdir -p build/android
           godot --headless --path godot --export-debug "Android" ../build/android/RealmOfMyths-debug.apk 2>&1 | tee logs/export_android.log || true
           test -f build/android/RealmOfMyths-debug.apk
+      - name: Publish APK to the godot-latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: godot-latest
+          name: Godot build (latest)
+          prerelease: true
+          files: build/android/RealmOfMyths-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: realm-of-myths-android
