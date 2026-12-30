@@ -26,6 +26,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Read desktop version
+        id: version
+        shell: bash
+        run: node -e "console.log('version=' + require('./desktop/package.json').version)" >> "$GITHUB_OUTPUT"
       - name: Prepare game files
         shell: bash
         run: |
@@ -46,12 +50,18 @@ jobs:
             desktop/dist/*.AppImage
             desktop/dist/*.deb
             desktop/dist/*.dmg
-      - name: Attach to release
+      - name: Attach to versioned release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'desktop-latest' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Desktop apps (latest)' }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('desktop-v{0}', steps.version.outputs.version) }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('Desktop apps {0}', steps.version.outputs.version) }}
           prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          body: |
+            Desktop boss-art update.
+            - 24 uploaded boss sprites with idle motion and hit flashes.
+            - Original art retained for Regent, Horror, Gearwright, Titan and Elder Treant.
+            Built from commit ${{ github.sha }}.
           files: |
             desktop/dist/*.exe
             desktop/dist/*.AppImage
