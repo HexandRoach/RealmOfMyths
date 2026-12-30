@@ -1,4 +1,4 @@
-// extras.js v31: animated pets, hibernating eggs hidden in the realm, unique relic items with special effects
+// extras.js v32: animated pets, pet eggs as rare loot, affix gear with different stat profiles, unique relics
 (function(){
 // ---------- animated pets (redraws the shared pet sprites every few frames)
 const PKDx=typeof PKD!='undefined'?PKD:[];
@@ -10,20 +10,16 @@ function petFrame(id,f,g,c,c2){const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRec
 let pf=-1;
 function animPets(){if(typeof PSP=='undefined')return;const f=Math.floor(T*7)%4;if(f===pf)return;pf=f;for(const k of PKDx){const cv_=PSP[k.id];if(cv_&&cv_.getContext)petFrame(k.id,f,cv_.getContext('2d'),k.c,k.c2)}}
 const dr0=draw;draw=function(){animPets();dr0()};
-// ---------- hibernating eggs hidden around the realm
-let EGGS=[];
-const EW=z=>z<=1?[75,22,3,0]:z==2?[55,35,9,1]:z==3?[40,40,17,3]:[25,40,28,7];
-function genEggs(){EGGS=[];let n=0;while(EGGS.length<10&&n++<800){const x=60+Math.random()*(WS-120),y=60+Math.random()*(WS-120);if(!canMove(x,y,5)||bioAt(x,y)<3||dist({x,y},P)<150)continue;const z=z5(x,y);EGGS.push({x,y,r:eggRoll(EW(z)),ph:Math.random()*6})}}
-const er0=enterRealm;enterRealm=function(){er0.apply(this,arguments);try{genEggs()}catch(e){EGGS=[]}};
-function drawEgg(e){const c=PR[e.r].c,t=T+e.ph,bob=Math.sin(t*1.6)*.6;ctx.save();
- ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(e.x,e.y+5,5,2,0,0,7);ctx.fill();
- ctx.fillStyle='#3a2a1a';ctx.beginPath();ctx.ellipse(e.x,e.y+4,7,3,0,0,7);ctx.fill();
- ctx.globalAlpha=.22+.1*Math.sin(t*2);ctx.fillStyle=c;ctx.beginPath();ctx.arc(e.x,e.y-1,9,0,7);ctx.fill();ctx.globalAlpha=1;
- ctx.fillStyle='#1a1224';ctx.beginPath();ctx.ellipse(e.x,e.y+bob,4.6,5.8,0,0,7);ctx.fill();
- ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(e.x,e.y+bob,3.8,5,0,0,7);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(e.x-2,e.y-3+bob,1,2);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(e.x-1,e.y+1+bob,2,1);ctx.fillRect(e.x+1,e.y-2+bob,1,1);
- const zz=(t*.9)%1;ctx.globalAlpha=1-zz;ctx.fillStyle='#e8e0ff';ctx.font='bold 4px monospace';ctx.textAlign='left';ctx.fillText('z',e.x+5+zz*3,e.y-5-zz*6);ctx.fillText('Z',e.x+7+zz*4,e.y-8-zz*8);ctx.restore()}
-const dw0=drawWeapon;drawWeapon=function(){dw0();if(mode!=='realm'||!P)return;const hx=W/2/Z+24,hy=H/2/Z+24;for(const e of EGGS)if(Math.abs(e.x-P.x)<hx&&Math.abs(e.y-P.y)<hy)drawEgg(e)};
+// ---------- pet eggs are rare loot: drops land in a bag, pick one up to add it to your egg stash
+function dropEggBag(x,y,r){const it={slot:'egg',egg:r,tier:[4,5,6,8][r]||4,nm:PR[r].n+' Pet Egg'};dr.push({x:x+10,y:y+8,t:'bag',items:[it],col:bagCol([it]),l:150});note('A PET EGG DROPPED!');sfx('rare')}
+const ae0=addEgg;addEgg=function(r,why){if(why&&/FOUND|BOSS DROP|TITAN DROP/.test(why)&&P&&scene==='play'){dropEggBag(P.x,P.y,r);return}ae0(r,why)};
+const tk0=takeItem;takeItem=function(nb,i){const it=nb.items[i];if(it&&it.egg!==undefined){if(save.pets.eggs.length>=12){note('Egg stash full - hatch some at the Pet Yard');return}nb.items.splice(i,1);ae0(it.egg,'PET EGG:');if(!nb.items.length){const k=dr.indexOf(nb);if(k>=0)dr.splice(k,1)}else nb.col=bagCol(nb.items);return}tk0(nb,i)};
+// ---------- gear with different stat profiles (affix gear)
+const AF=[['Berserker',t=>({a:t+1,x:t})],['Bulwark',t=>({d:t+1,l:t*5})],['Gale',t=>({s:t+1,x:t})],['Mender',t=>({h:t+1,w:t})],['Arcane',t=>({w:t+1,m:t*5})],['Titan\'s',t=>({l:t*7,a:t})],
+ ['Warden\'s',t=>({d:t,h:t})],['Hunter\'s',t=>({x:t+1,s:t})],['Sage\'s',t=>({w:t,h:t,m:t*3})],['Vampiric',t=>({a:Math.max(1,t-1),zl:2+(t>=6?2:0)})],['Thorned',t=>({d:t,zt:20+t*3})],['Fortune\'s',t=>({x:t,zg:1+(t>=6?1:0)})]];
+const ringNm=['','','Band','Band','Loop','Signet','Seal','Coil','Crest'];
+function affix(it){const t=Math.max(1,Math.round(it.tier*.55)),f=AF[Math.random()*AF.length|0];const base=it.nm||(it.slot=='ring'?(ringNm[it.tier]||'Ring'):it.slot);it.nm=f[0]+' '+base;it.bon=f[1](t);it.fxi=1;return it}
+const mb0=mkBag;mkBag=function(x,y,base,n){const b=mb0(x,y,base,n);for(const it of b.items)if(it.tier>=3&&!it.ut&&!it.sb&&it.slot!='egg'&&Math.random()<.35)affix(it);return b};
 // ---------- unique relics
 const RB={zl:'% Lifesteal',zm:' MP on hit',zc:'% Crit chance',zh:'% Chain bolt',zr:'% HP on kill',zg:' Gold on kill',zw:'% Ward',zt:'% Thorns'};
 if(typeof BT!='undefined')Object.assign(BT,RB);
@@ -37,7 +33,7 @@ const RL=[
  ['Quetzal Spire-Plume','armor',3,{s:5,d:3,zw:10}],['Talos Foundry Cog','ring',3,{x:5,a:3,zc:10}],['Tartarus Chain-Eye','weapon',3,{a:6,zl:6,zc:8}],
  ['Gate Conclave Sigil','ring',3,{w:4,zr:6,zg:3}],['Trial-Pit Laurel','ring',3,{h:4,l:20,zw:8}],['Cinder Crossroads Ember','ability',3,{a:4,zh:35,zm:2}],
  ['Blind Deep Eye','weapon',3,{a:6,x:3,zl:5}],['Gearwright Mainspring','armor',3,{d:6,zt:60,zw:8}]];
-const fxs=()=>{const o={};if(!P)return o;for(const s of SLOT){const it=P.eq[s];if(it&&it.ut&&it.bon)for(const k in RB)if(it.bon[k])o[k]=(o[k]||0)+it.bon[k]}return o};
+const fxs=()=>{const o={};if(!P)return o;for(const s of SLOT){const it=P.eq[s];if(it&&(it.ut||it.fxi)&&it.bon)for(const k in RB)if(it.bon[k])o[k]=(o[k]||0)+it.bon[k]}return o};
 function mkRelic(z){const pool=RL.filter(r=>r[2]<=z);const r=pool[Math.random()*pool.length|0],g=(typeof DG!='undefined'&&DG&&DG.g)||1,tier=Math.min(8,5+r[2]+(g>=3?1:0)),it={slot:r[1],tier};
  if(it.slot!='ring')decorate(it,P.c.id);it.nm=r[0]+' *';it.bon=Object.assign({},r[3]);it.ut=1;return it}
 function dropRelic(x,y,z){const it=mkRelic(z);dr.push({x:x+14,y:y+10,t:'bag',items:[it],col:'white',l:140});note('A RELIC DROPPED!');sfx('rare')}
@@ -54,7 +50,5 @@ const hu0=hurt;hurt=function(e,d){const was=e.dead;hu0(e,d);if(was||RF||!P||scen
   else if(e.tt){if(Math.random()<.3)dropRelic(e.x,e.y,3)}
   else if(mode=='realm'&&e.boss&&z5(e.x,e.y)>=3&&Math.random()<.06)dropRelic(e.x,e.y,2)}};
 const hp0=hitP;hitP=function(d){const F=fxs();if(F.zw)d*=1-F.zw/100;hp0(d);if(F.zt&&!RF&&P){let o=null,bd=48;for(const q of en)if(!q.dead){const k=dist(q,P);if(k<bd){bd=k;o=q}}if(o){RF=1;try{hu0(o,d*F.zt/100)}finally{RF=0}}}};
-// upd: pick up eggs
-const up0=upd;upd=function(dt){up0(dt);if(mode!=='realm'||scene!=='play'||!P||ui)return;for(let i=EGGS.length-1;i>=0;i--){const e=EGGS[i];if(dist(e,P)<14){if(save.pets.eggs.length>=12){if(!e.warn){e.warn=1;note('Egg stash full - hatch some at the Pet Yard')}continue}addEgg(e.r,'HIBERNATING EGG:');burst(e.x,e.y,PR[e.r].c,14,70,2);sfx('rare');EGGS.splice(i,1)}}};
-globalThis.EXTRAS={RL,mkRelic,dropRelic,fxs,genEggs,eggs:()=>EGGS,petFrame};
+globalThis.EXTRAS={RL,mkRelic,dropRelic,fxs,dropEggBag,affix,AF,petFrame};
 })();
