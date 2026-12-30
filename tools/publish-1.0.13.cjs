@@ -1,0 +1,7 @@
+const fs=require('fs');
+const edits=[["assets/www/menu.js", "['PLAY',()=>{TITLE=false;MN.open=null;NAV.on=false},'#2a6a3a'],", "['PLAY OFFLINE',()=>{TITLE=false;MN.open=null;NAV.on=false},'#2a6a3a'],"], ["server/server.js", "const PORT=+process.env.PORT||8787,", "const PROTO=1;\nconst PORT=+process.env.PORT||8787,"], ["server/server.js", " if(REALM.msg(c,m))return;", " if(m.t==='ver'){c.ver=String(m.v||'').slice(0,16);c.send({t:'ver',ok:+m.p===PROTO,proto:PROTO});return}\n if(REALM.msg(c,m))return;"], ["assets/www/index.html", "<script src='online.js'></script>", "<script src='online.js'></script><script src='netver.js'></script>"], ["desktop/package.json", "\"version\": \"1.0.12\"", "\"version\": \"1.0.13\""]];
+const cache={};
+for(const [f,a,b] of edits){const t=cache[f]!==undefined?cache[f]:fs.readFileSync(f,'utf8');if(t.split(a).length!==2)throw Error('Expected text not found exactly once in '+f+': '+a.slice(0,50));cache[f]=t.replace(a,()=>b)}
+for(const f of Object.keys(cache))fs.writeFileSync(f,cache[f]);
+fs.writeFileSync('CHANGELOG_1.0.13.md','# Desktop 1.0.13\n\n- The title screen now has PLAY OFFLINE (single player, nothing is sent anywhere) and PLAY ONLINE.\n- Online version check: if a server needs a different game version, the game tells you to update.\n- Draft legal documents and a public launch checklist in the legal folder.\n');
+console.log('Applied '+(Object.keys(cache).length+1)+' files for desktop 1.0.13');
