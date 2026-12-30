@@ -93,6 +93,7 @@ const oldUpdate=upd;upd=function(dt){attach();if(Q.open){if(scene!=='play')close
 for(const name of ['useMana','usePot','ability']){const old=({useMana,usePot,ability})[name],f=function(){if(!Q.open)return old.apply(this,arguments)};if(name==='useMana')useMana=f;else if(name==='usePot')usePot=f;else ability=f}
 const oldMenu=menu;menu=function(){root.hidden=true;if(Q.open)closeChat();return oldMenu.apply(this,arguments)};
 const oldDraw=draw;draw=function(){if(scene!=='play'&&Q.open)closeChat();root.hidden=scene!=='play';return oldDraw.apply(this,arguments)};
+const oldDeco=drawDeco;drawDeco=function(o){if(o&&o.dc==='portal')return;return oldDeco.apply(this,arguments)};
 const oldNote=note;note=function(){wake();return oldNote.apply(this,arguments)};
 const oldTile=drawTile;drawTile=function(tx,ty,i,list){if(bio[i]===9){bio[i]=7;try{return oldTile.call(this,tx,ty,i,list)}finally{bio[i]=9}}return oldTile.call(this,tx,ty,i,list)};
 wake();

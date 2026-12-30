@@ -107,7 +107,7 @@ function atkE(e,d,a){const v=120,m=e.dmg;if(e.atk=='none'||d>300)return;
 function upd(dt){T+=dt;shake=Math.max(0,shake-dt);if(P.hf>0)P.hf-=dt;
  let mx=(keys.d?1:0)-(keys.a?1:0)+P.mx,my=(keys.s?1:0)-(keys.w?1:0)+P.my;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
  P.mv=ml>.1;if(Math.abs(mx)>.2)P.face=mx<0?-1:1;
- let sp=spdP()*(bioAt(P.x,P.y)==1?.6:1);if(P.dash>0){P.dash-=dt;sp*=3.5;mx=P.dx;my=P.dy}
+ let sp=spdP()*(bioAt(P.x,P.y)==1?.6:1);if(P.dash>0){P.dash-=dt;sp*=3.5;mx=P.dx;my=P.dy;P.sx=mx;P.sy=my}else{if(P.sx===undefined)P.sx=P.sy=0;const k=1-Math.exp(-dt*(ml>.1?15:22));P.sx+=(mx-P.sx)*k;P.sy+=(my-P.sy)*k;if(ml<=.1&&Math.hypot(P.sx,P.sy)<.03)P.sx=P.sy=0;mx=P.sx;my=P.sy}
  mv(P,mx*sp*dt,my*sp*dt,4);
  if(mouse.d){const a=Math.atan2(mouse.y-H/2,mouse.x-W/2);P.ax=Math.cos(a);P.ay=Math.sin(a);P.shoot=1}
  if(P.shoot&&Math.abs(P.ax)>.1)P.face=P.ax<0?-1:1;
