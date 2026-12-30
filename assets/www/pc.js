@@ -1,4 +1,4 @@
-// pc.js v29: PC controls (mouse aim, right-click ability, rebindable keys, 1-8 slots, E to loot, X / right-click to DROP items), settings menu with pause, item tooltips, drop mode for touch
+// pc.js v30 (menu.js hook in onKey; pause screen now drawn by menu.js) / v29: PC controls (mouse aim, right-click ability, rebindable keys, 1-8 slots, E to loot, X / right-click to DROP items), settings menu with pause, item tooltips, drop mode for touch
 (function(){
 const DEF={ability:' ',potion:'h',inv:'i',loot:'e',drop:'x',online:'o'},LBL={ability:'Ability',potion:'HP potion',inv:'Inventory',loot:'Loot bag',drop:'Drop item',online:'Online'};
 save.set=Object.assign({vol:70,zoom:0,shake:1,cross:1,fps:0},save.set||{});save.set.keys=Object.assign({},DEF,save.set.keys||{});
@@ -32,6 +32,7 @@ function act(a){
  else if(a=='drop'){if(!dropHover())note('Hover an item in your inventory, then press '+kl(K().drop))}
  else if(a=='online')ui=ui=='online'?null:'online'}
 function onKey(e){if(typeof document!='undefined'&&document.getElementById&&document.getElementById('nq')===document.activeElement)return;const k=kn(e);
+ if(globalThis.MENUX&&MENUX.key(e,k))return;
  if(REB){e.preventDefault&&e.preventDefault();e.stopImmediatePropagation&&e.stopImmediatePropagation();if(k!='Escape'&&!/^[wasd]$/.test(k)&&!/^Arrow/.test(k)){for(const a in K())if(K()[a]==k)K()[a]=K()[REB];K()[REB]=k;store()}REB=null;return}
  if(scene!='play')return;
  if(k==' '||k=='i'||k=='h')e.stopImmediatePropagation&&e.stopImmediatePropagation();
@@ -93,3 +94,4 @@ function settingsUI(){const p=panel('SETTINGS'),x=p.x+14,rx=p.x+p.w/2+8;let y=p.
  const by=p.y+p.h-30;button(x,by,100,22,'RESUME',()=>{ui=null},'#2a6a3a');button(x+108,by,120,22,'RESET CONTROLS',()=>{save.set.keys=Object.assign({},DEF);REB=null;store()},'#6a4a1a');button(x+236,by,100,22,NET&&NET.st=='on'?'ONLINE (ON)':'ONLINE',()=>{ui='online'},'#2a4a7a')}
 globalThis.PCX={onKey,onKeyUp,dropInv,dropEq,lootNearby,act,hov:()=>HOV,setHov:h=>{HOV=h},drop:dropHover};
 })();
+
