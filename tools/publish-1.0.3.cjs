@@ -1,0 +1,20 @@
+// One-time, base-checked installer for the reviewed desktop 1.0.3 update.
+const fs=require('fs'),path=require('path'),z=require('zlib'),crypto=require('crypto');
+const payload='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';
+const update=JSON.parse(z.brotliDecompressSync(Buffer.from(payload,'base64')).toString('utf8'));
+const allowed=new Set(["CHANGELOG_1.0.3.md", "assets/www/balance.js", "assets/www/core.js", "assets/www/index.html", "assets/www/social.js", "assets/www/ui.js", "desktop/package.json"]);
+const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+const prepared=[];
+for(const [name,u] of Object.entries(update)){
+ if(!allowed.has(name))throw Error('Unexpected path: '+name);
+ let result;
+ if(u.new!==undefined){if(fs.existsSync(name))throw Error('New file already exists: '+name);result=Buffer.from(u.new)}
+ else{let b=fs.readFileSync(name);if(hash(b)!==u.base)throw Error('Base changed; refusing overwrite: '+name);
+  for(const [a,end,text] of [...u.edits].reverse())b=Buffer.concat([b.subarray(0,a),Buffer.from(text),b.subarray(end)]);
+  result=b;
+ }
+ if(hash(result)!==u.result)throw Error('Result mismatch: '+name);
+ prepared.push([name,result]);
+}
+for(const [name,data] of prepared){fs.mkdirSync(path.dirname(name),{recursive:true});fs.writeFileSync(name,data)}
+console.log('Applied '+prepared.length+' verified files for desktop 1.0.3');
