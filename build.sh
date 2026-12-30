@@ -7,7 +7,9 @@ JAR=${ANDROID_JAR:-}
 [ -f "$JAR" ] || { echo "android.jar not found. Set ANDROID_JAR=/path/to/android.jar"; exit 1; }
 rm -rf build && mkdir -p build/classes build/gen
 echo "1/6 aapt2 link"
-aapt2 link -I "$JAR" --manifest AndroidManifest.xml -A assets --java build/gen \
+RES=""
+if [ -d res ]; then aapt2 compile --dir res -o build/res.zip && RES=build/res.zip; fi
+aapt2 link -I "$JAR" --manifest AndroidManifest.xml -A assets $RES --java build/gen \
   --min-sdk-version 24 --target-sdk-version 34 -o build/base.apk
 echo "2/6 javac"
 javac --release 8 -d build/classes -cp "$JAR" src/com/mythic/realm/*.java $(find build/gen -name R.java) 2>&1 | grep -v "^Note\|warning" || true

@@ -26,7 +26,7 @@ function hostServer() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 720, minWidth: 640, minHeight: 360,
-    backgroundColor: '#000000', title: 'Realm of Myths', autoHideMenuBar: true,
+    backgroundColor: '#000000', title: 'Realm of Myths', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
     webPreferences: { contextIsolation: true, sandbox: true }
   });
   win.loadFile(path.join(__dirname, 'game', 'index.html'));
