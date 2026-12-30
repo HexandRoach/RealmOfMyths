@@ -100,12 +100,12 @@ function keysPage(){const p=mpanel(PC?'KEYBOARD & MOUSE':'TOUCH CONTROLS',PC?460
  button(p.x+12,p.y+p.h-32,90,22,'BACK',()=>back(),'#3a2a52')}
 function padPage(){const p=mpanel('CONTROLLER',440,300);const on=GP.pad;
  txt(on?'Connected: '+String(on.id).slice(0,40):'No controller found. Press any button on it.',p.x+14,p.y+40,10,on?'#8f8':'#fc6');
- const L=['Left stick: move','Right stick: aim and shoot (RT also shoots)','A or LT: ability     X: HP potion','Y: inventory       RB: loot nearby bag','D-pad up / down: zoom   Back: online','Start: pause menu','In menus: D-pad / stick moves, A selects, B goes back'];
+ const L=['Left stick: move','Right stick: aim and shoot (RT also shoots)','A: interact / ability   LT: ability   X: HP potion','Y: inventory       RB: loot nearby bag','D-pad up / down: zoom   Back: chat','Start: pause menu','In menus: D-pad / stick moves, A selects, B goes back'];
  L.forEach((l,i)=>txt(l,p.x+16,p.y+66+i*18,11,'#ddd'));
  orow(p.x+16,p.y+p.h-62,p.w-32,'Controller',onoff(S().pad),()=>{S().pad=S().pad?0:1;store()},()=>{S().pad=S().pad?0:1;store()});
  button(p.x+12,p.y+p.h-32,90,22,'BACK',()=>back(),'#3a2a52')}
 function helpPage(){const p=mpanel('HOW TO PLAY',480,300);
- ['Pick a hero, enter the Nexus, then step into the glowing portal.','Fight monsters, pick up loot bags, and grow stronger.','Higher tier gear only drops in tougher zones and dungeons.','Heroes cover each other: bring friends online.','If you die, your gear is lost but your fame is banked.','Fame unlocks new heroes. Gold buys potions and gear.','Press MENU / Esc / Start any time to pause.'].forEach((l,i)=>txt(l,p.x+16,p.y+44+i*20,11,'#ddd'));
+ ['Pick a hero, enter the Nexus, then interact with the glowing portal.','Fight monsters, pick up loot bags, and grow stronger.','Higher tier gear only drops in tougher zones and dungeons.','Heroes cover each other: bring friends online.','If you die, your gear is lost but your fame is banked.','Fame unlocks new heroes. Gold buys potions and gear.','Press MENU / Esc / Start any time to pause.'].forEach((l,i)=>txt(l,p.x+16,p.y+44+i*20,11,'#ddd'));
  button(p.x+12,p.y+p.h-32,90,22,'BACK',()=>back(),'#3a2a52')}
 function confPage(){const c=MN.conf,p=mpanel(c.t,360,150);txt(c.s,p.x+p.w/2,p.y+60,10,'#ccc','center');
  button(p.x+30,p.y+p.h-46,120,28,'YES',()=>{const f=c.y;MN.conf=null;f()},'#6a2a2a');button(p.x+p.w-150,p.y+p.h-46,120,28,'NO',()=>{MN.conf=null},'#3a2a52')}
@@ -165,6 +165,7 @@ const dzf=(v,d)=>{const a=Math.abs(v);return a<d?0:Math.sign(v)*(a-d)/(1-d)};
 function padTick(now){requestAnimationFrame(padTick);
  const L=(navigator.getGamepads&&navigator.getGamepads())||[];let p=null;for(const q of L)if(q&&q.connected){p=q;break}GP.pad=p;
  if(!p||!S().pad){GP.lx=GP.ly=GP.rx=GP.ry=GP.rmag=GP.rt=0;return}
+ if(globalThis.SOCIAL&&SOCIAL.pad(p,now)){GP.lx=GP.ly=GP.rx=GP.ry=GP.rmag=GP.rt=0;for(let i=0;i<p.buttons.length;i++)GP.prev[i]=!!p.buttons[i].pressed;return}
  const b=i=>!!(p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.5)),dn=i=>b(i)&&!GP.prev[i],D=S().dz/100;
  GP.lx=dzf(p.axes[0]||0,D);GP.ly=dzf(p.axes[1]||0,D);GP.rx=dzf(p.axes[2]||0,D);GP.ry=dzf(p.axes[3]||0,D);GP.rmag=Math.hypot(GP.rx,GP.ry);GP.rt=b(7)?1:0;
  const any=[...p.buttons].some(x=>x.pressed)||Math.hypot(GP.lx,GP.ly)>.3;

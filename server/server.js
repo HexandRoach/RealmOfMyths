@@ -14,6 +14,7 @@ function leaveParty(c){const p=pty.get(c.party);c.party=0;if(c.s&&!c.s.destroyed
 function endTrade(c,msg){const s=c.tr;if(!s)return;for(const id of [s.a,s.b]){const o=C.get(id);if(o){o.tr=null;if(msg&&o!==c)o.send({t:'tabort',m:msg})}}c.tr=null}
 function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){let n=clean(m.name)||'Hero';let k=n,i=1;const used=new Set([...C.values()].filter(x=>x!==c&&x.hi).map(x=>x.name.toLowerCase()));while(used.has(k.toLowerCase()))k=n.slice(0,12)+'#'+(++i);c.name=k;c.hero=String(m.hero||'').slice(0,24);c.hi=true;c.send({t:'hi',id:c.id,name:c.name});console.log('+',c.name,'('+C.size+' online)');return}
  if(!c.hi)return;
+ if(socialMsg(c,m))return;
  switch(m.t){
  case'pos':c.x=num(m.x);c.y=num(m.y);c.f=m.f<0?-1:1;c.area=String(m.a||'').slice(0,40);c.hero=String(m.h||c.hero).slice(0,24);c.L=num(m.L)|0;c.hp=Math.max(0,Math.min(1,num(m.hp)));if(m.eq&&JSON.stringify(m.eq).length<400)c.eq=m.eq;break;
  case'blk':{const n=clean(m.n).toLowerCase();if(!n)break;if(m.on)c.blk.add(n);else c.blk.delete(n);break}
@@ -51,3 +52,24 @@ setInterval(()=>{const by=new Map();for(const c of C.values())if(c.hi&&c.area){i
   l.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y));c.send({t:'ps',l:l.slice(0,40)})}
  for(const c of C.values())if(c.hi&&!c.area)c.send({t:'ps',l:[]})},100);
 srv.listen(PORT,()=>console.log('Realm of Myths server listening on port '+PORT+'\nPlayers connect with  ws://<this-computer-ip>:'+PORT));
+
+// World chat is server-relayed; player identity never comes from chat packets.
+const SOCIAL_DUNGEONS=["Redcap Warren", "Duat Catacombs", "Muspel Forge", "Drowned Atlantis", "Yomi Hollow", "Tartarus Pits", "Frostgrave", "Xibalba Depths", "Knossos Labyrinth", "Hecate's Crossroads", "Sphinx Sanctum", "Kraken's Maw", "Fenrir's Den", "Baba Yaga's Grove", "Anansi's Loom", "Quetzal Spire", "Talos Foundry", "Castle of the Unmade King", "Spiral Sanctum", "Skybridge Archipelago", "Colosseum of Echoes", "Conclave of Gates", "Wyrm's Run", "Pit of Trials", "Cinder Crossroads", "The Blind Deep", "Gearwright Gantry"];
+let socialId=1;
+function socialText(s){return typeof s==='string'?Array.from(s.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim()).slice(0,160).join(''):''}
+function socialBudget(c,key,capacity,refill){const now=Date.now(),b=c[key]||(c[key]={n:capacity,at:now});b.n=Math.min(capacity,b.n+(now-b.at)/1000*refill);b.at=now;if(b.n<1)return false;b.n--;return true}
+function socialBroadcast(c,m){for(const o of C.values())if(o.hi&&!blocked(c,o))o.send(m)}
+function socialMsg(c,m){
+ if(m.t==='socialHello'){c.send({t:'socialReady',v:1});return true}
+ if(m.t==='chat'){
+  const text=socialText(m.text);if(!text)return true;
+  if(!socialBudget(c,'chatBudget',3,1)){c.send({t:'chaterror',text:'Please wait before sending another message.'});return true}
+  socialBroadcast(c,{t:'chat',id:c.id,n:c.name,text,at:Date.now(),a:c.area});return true;
+ }
+ if(m.t==='dungeon'){
+  if(!c.area.startsWith('realm:')||!Number.isInteger(m.k)||m.k<0||m.k>=SOCIAL_DUNGEONS.length||!Number.isInteger(m.g)||m.g<1||m.g>5)return true;
+  if(!socialBudget(c,'dungeonBudget',2,.1))return true;
+  socialBroadcast(c,{t:'dungeon',id:'d'+socialId++,k:m.k,g:m.g,name:SOCIAL_DUNGEONS[m.k],n:c.name,at:Date.now(),a:c.area});return true;
+ }
+ return false;
+}

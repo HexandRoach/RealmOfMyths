@@ -109,8 +109,8 @@ function upd(dt){T+=dt;shake=Math.max(0,shake-dt);if(P.hf>0)P.hf-=dt;
  if(mouse.d){const a=Math.atan2(mouse.y-H/2,mouse.x-W/2);P.ax=Math.cos(a);P.ay=Math.sin(a);P.shoot=1}
  if(P.shoot&&Math.abs(P.ax)>.1)P.face=P.ax<0?-1:1;
  P.mp=Math.min(mmp(),P.mp+mregP()*dt);P.hp=Math.min(mhp(),P.hp+regenP()*dt);
- if(mode=='nexus'){P.hp=mhp();if(bioAt(P.x,P.y)==9)enterRealm();pt=pt.filter(p=>p.l>0);return}
- if(mode=='dungeon'&&bioAt(P.x,P.y)==9){exitDungeon();return}
+ if(mode=='nexus'){P.hp=mhp();if(bioAt(P.x,P.y)==9&&!globalThis.SOCIAL)enterRealm();pt=pt.filter(p=>p.l>0);return}
+ if(mode=='dungeon'&&bioAt(P.x,P.y)==9&&!globalThis.SOCIAL){exitDungeon();return}
  if(bioAt(P.x,P.y)==6)save.st.god=1;
  P.cd-=dt;if(P.shoot&&P.cd<=0){fire();P.cd=1/rateP()}
  spT-=dt;if(mode=='realm'&&spT<=0&&en.length<70){spawn();spT=.5}
@@ -127,7 +127,7 @@ function upd(dt){T+=dt;shake=Math.max(0,shake-dt);if(P.hf>0)P.hf-=dt;
   e.cd-=dt;atkE(e,d,a)});
  eb.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(P.dash<=0&&Math.hypot(P.x-b.x,P.y-b.y)<b.sz+5){hitP(b.d);b.life=0}});
  dr=dr.filter(d=>{d.l-=dt;if(d.l<=0)return false;
-  if(d.t=='dport'){if(dist(d,P)<12){goDun=d.k;return false}return true}
+  if(d.t=='dport'){if(!globalThis.SOCIAL&&dist(d,P)<12){goDun=d.k;return false}return true}
   if(d.t!='bag'&&dist(d,P)<14){if(d.t=='hp'){if(P.pots<6)P.pots++;else P.hp=Math.min(mhp(),P.hp+50)}else if(P.b[d.s]<cap(d.s)){P.b[d.s]++;note('+1 '+NAMES[d.s]);chkMax()}return false}return true});
  if(goDun>=0){const k=goDun;goDun=-1;enterDungeon(k);return}
  pt.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt});pt=pt.filter(p=>p.l>0);

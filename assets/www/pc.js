@@ -32,6 +32,7 @@ function act(a){
  else if(a=='drop'){if(!dropHover())note('Hover an item in your inventory, then press '+kl(K().drop))}
  else if(a=='online')ui=ui=='online'?null:'online'}
 function onKey(e){if(typeof document!='undefined'&&document.getElementById&&document.getElementById('nq')===document.activeElement)return;const k=kn(e);
+ if(globalThis.SOCIAL&&SOCIAL.key(e,k))return;
  if(globalThis.MENUX&&MENUX.key(e,k))return;
  if(REB){e.preventDefault&&e.preventDefault();e.stopImmediatePropagation&&e.stopImmediatePropagation();if(k!='Escape'&&!/^[wasd]$/.test(k)&&!/^Arrow/.test(k)){for(const a in K())if(K()[a]==k)K()[a]=K()[REB];K()[REB]=k;store()}REB=null;return}
  if(scene!='play')return;

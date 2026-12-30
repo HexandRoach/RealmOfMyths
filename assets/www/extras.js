@@ -53,24 +53,9 @@ const iv0=invTap;invTap=function(i){const it=P.inv[i];if(it&&it.egg!==undefined)
  if(mode=='nexus'){if(save.pets.eggs.length>=12){note('Pet Yard is full');return}P.inv[i]=null;ae0(it.egg,'INCUBATING:');store()}else note('Bring the egg to the Nexus to incubate it');return}iv0(i)};
 const EI={};const ic0=typeof itemIcon=='function'?itemIcon:null;
 if(ic0)try{itemIcon=function(it){if(!it||it.egg===undefined)return ic0(it);const k=it.egg;if(EI[k])return EI[k];const c=document.createElement('canvas');c.width=c.height=18;const g=c.getContext('2d');g.fillStyle='#000';g.beginPath();g.ellipse(9,10,6,7.5,0,0,7);g.fill();g.fillStyle=PR[k].c;g.beginPath();g.ellipse(9,10,5,6.5,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.4)';g.fillRect(6,5,2,3);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(8,11,3,2);g.fillRect(11,8,1,1);return EI[k]=c}}catch(x){}
-// ---------- inventory: drag and drop with the mouse (hover tooltips come from pc.js)
-const CELLS=[];const cl0=cell;cell=function(x,y,w,h,it,fn,lab){cl0(x,y,w,h,it,fn,lab);CELLS.push({x,y,w,h,it,lab})};
-const DRG={on:null,moved:false,x0:0,y0:0};
+// ---------- inventory pointer handling is provided by inventory.js.
+const CELLS=[],DRG={on:null,moved:false,x0:0,y0:0};
 const cellAt=(x,y)=>{for(let i=CELLS.length-1;i>=0;i--){const c=CELLS[i];if(x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h)return i}return -1};
-const cellRef=k=>k<SLOT.length?{t:'eq',s:SLOT[k]}:{t:'inv',i:k-SLOT.length};
-cv.addEventListener('mousedown',ev=>{if(ev.button!==0||ui!=='inv'||scene!=='play')return;const k=cellAt(ev.clientX,ev.clientY);if(k<0||!CELLS[k].it)return;
- DRG.on={k,ref:cellRef(k),it:CELLS[k].it};DRG.moved=false;DRG.x0=ev.clientX;DRG.y0=ev.clientY;ev.stopImmediatePropagation();ev.preventDefault()},true);
-addEventListener('mousemove',ev=>{if(DRG.on&&!DRG.moved&&Math.hypot(ev.clientX/(save.set.ui||1)-DRG.x0,ev.clientY/(save.set.ui||1)-DRG.y0)>6)DRG.moved=true});
-addEventListener('mouseup',ev=>{const d=DRG.on;if(!d)return;DRG.on=null;if(ui!=='inv'||!P)return;const mx=mouse.x,my=mouse.y;
- if(!DRG.moved){tap(mx,my);return}
- const k=cellAt(mx,my),r=d.ref,it=d.it;
- if(k<0){if(!(pan&&mx>=pan.x&&mx<=pan.x+pan.w&&my>=pan.y&&my<=pan.y+pan.h)){if(r.t=='inv')PCX.dropInv(r.i);else PCX.dropEq(r.s)}return}
- const t=cellRef(k);if(t.t==r.t&&(t.i===r.i&&t.s===r.s))return;
- if(r.t=='inv'&&t.t=='inv'){const a=P.inv[r.i];P.inv[r.i]=P.inv[t.i];P.inv[t.i]=a;return}
- if(r.t=='inv'&&t.t=='eq'){if(it.egg!==undefined)return;if(it.slot!==t.s){note('That does not fit the '+t.s+' slot');return}invTap(r.i);return}
- if(r.t=='eq'&&t.t=='inv'){const f=P.inv.indexOf(null);if(P.inv[t.i]===null){unequip(r.s);const n=P.inv.findIndex(q=>q===it);if(n>=0&&n!==t.i){P.inv[n]=null;P.inv[t.i]=it}}else unequip(r.s)}});
-const dr2=draw;draw=function(){CELLS.length=0;dr2();if(DRG.on&&DRG.moved&&ui==='inv'){ctx.setTransform(1,0,0,1,0,0);const k=cellAt(mouse.x,mouse.y);if(k>=0){const c=CELLS[k];ctx.strokeStyle='#ff4';ctx.lineWidth=2;ctx.strokeRect(c.x-1,c.y-1,c.w+2,c.h+2);ctx.lineWidth=1}
- try{const ic=itemIcon(DRG.on.it);ctx.globalAlpha=.9;ctx.imageSmoothingEnabled=false;ctx.drawImage(ic,mouse.x-18,mouse.y-18,36,36);ctx.globalAlpha=1}catch(x){}}};
 // ---------- nexus services directory (grouped shops, quick travel, controller friendly) and talking with the controller / E key
 const DIST=[['MARKET',[['Alchemist','Potions'],['Armorer','Gear'],['Packmaster','Backpack'],['Bazaar Broker','Daily wares']]],
  ['COLLECTIONS',[['Vault','Storage'],['Treasurer','Gold'],['Dye Mistress','Outfits'],['Pet Keeper','Pets']]],

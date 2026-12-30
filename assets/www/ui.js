@@ -65,7 +65,7 @@ function hud(){bar(10,10,W/3,14,P.hp/mhp(),'#e33',Math.ceil(P.hp)+'/'+Math.ceil(
  if(mode=='realm'){mini();arrow();realmBar();nexusBtn(124)}else if(mode=='dungeon'){arrow();nexusBtn(34)}
  if(msg)txt(msg,W/2,70,18,'#fd3','center');
  for(let i=0;i<4;i++){const x=W/2-66+i*34,y=H-40,it=P.eq[SLOT[i]];ctx.fillStyle='#000';ctx.fillRect(x-1,y-1,32,32);ctx.fillStyle='#2a2438';ctx.fillRect(x,y,30,30);
-  txt(SL[i],x+3,y+11,9,'#778');if(it){ctx.fillStyle=TC[it.tier];ctx.fillRect(x+7,y+8,16,14);ctx.strokeStyle='#000';ctx.strokeRect(x+7,y+8,16,14);txt('T'+it.tier,x+15,y+28,9,TC[it.tier],'center')}btn(x,y,30,30,()=>{ui=ui=='inv'?null:'inv'})}
+  if(globalThis.PACKUI)PACKUI.hotbarSlot(it,x,y,SLOT[i]);else{txt(SL[i],x+3,y+11,9,'#778');if(it){ctx.fillStyle=TC[it.tier];ctx.fillRect(x+7,y+8,16,14);ctx.strokeStyle='#000';ctx.strokeRect(x+7,y+8,16,14);txt('T'+it.tier,x+15,y+28,9,TC[it.tier],'center')}}btn(x,y,30,30,()=>{ui=ui=='inv'?null:'inv'})}
  button(W-150,H-50,44,32,'BAG',()=>{ui=ui=='inv'?null:'inv'},'#3a2a52');
  ctx.beginPath();ctx.arc(W-60,H-125,22,0,7);ctx.fillStyle='rgba(200,40,40,.6)';ctx.fill();txt('HP x'+P.pots,W-60,H-121,10,'#fff','center');btn(W-82,H-147,44,44,usePot);
  const nb=nearBag();if(nb&&!ui)nb.items.forEach((it,i)=>{const bw=100,b={x:W/2-nb.items.length*bw/2+i*bw+2,y:H-96,w:bw-4,h:42},cur=P.eq[it.slot],better=!cur||it.tier>cur.tier;ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle=TC[it.tier];ctx.lineWidth=2;ctx.strokeRect(b.x,b.y,b.w,b.h);ctx.lineWidth=1;
