@@ -1,0 +1,146 @@
+{
+  "hydra": {
+    "source": "1000012983.png",
+    "width": 80,
+    "height": 75,
+    "sha256": "e40cda7b87f906f40941801b7279c4fdc6e3cfeab3f5d2b4dd3bcf17f9f8c177"
+  },
+  "redcap": {
+    "source": "1000012984.png",
+    "width": 80,
+    "height": 80,
+    "sha256": "9cc5152080b26b2e442838eafe5693a05cb2ccc283ff473bef5f134c7c2d50e0"
+  },
+  "warden": {
+    "source": "1000012985.png",
+    "width": 59,
+    "height": 80,
+    "sha256": "6ef7a10f928cec127b2f916ff2a5e9d243e0ad230d6fca4eb4751e0daf62863c"
+  },
+  "jarl": {
+    "source": "1000012986.png",
+    "width": 80,
+    "height": 77,
+    "sha256": "1a2f68da84974180487b91ab0a2272571b48d70bb6db82ba4f1e6664b39a9722"
+  },
+  "leviathan": {
+    "source": "1000012987.png",
+    "width": 78,
+    "height": 80,
+    "sha256": "009d426061fba2f258565dbaf7c8aafead0a8d27270dc8b5ac0e7327f68a6800"
+  },
+  "oni": {
+    "source": "1000012988.png",
+    "width": 80,
+    "height": 77,
+    "sha256": "5dc8525c91c84b5810c82ce05eff2ad02a639964627a0c540ea82423f40df55a"
+  },
+  "jotun": {
+    "source": "1000012989.png",
+    "width": 80,
+    "height": 79,
+    "sha256": "2b3d8242074df01718c4914349a1733db38cf9dcc6862d4f5975960f78799f75"
+  },
+  "camazotz": {
+    "source": "1000012990.png",
+    "width": 80,
+    "height": 47,
+    "sha256": "e161dd21dd83bbcd3d846962222bc92e46820a3f9bd33b92fc41e5b8aec75899"
+  },
+  "minoking": {
+    "source": "1000012991.png",
+    "width": 80,
+    "height": 75,
+    "sha256": "b68306cc9f484a3c1a1be49605c60d04e96f9abe67cb3364ade683cd9abb75ad"
+  },
+  "hecate": {
+    "source": "1000012992.png",
+    "width": 80,
+    "height": 76,
+    "sha256": "5fd9af7b49a8b920cdba8f8e8baf6fd863e5166b8f5907c1bbafe5c54d6d0c77"
+  },
+  "sphinx": {
+    "source": "1000012993.png",
+    "width": 80,
+    "height": 70,
+    "sha256": "911a6ef61b20f6cd90a8101ab3e02869534d8146b8f5dae1892d485c258d58cf"
+  },
+  "kraken": {
+    "source": "1000012994.png",
+    "width": 80,
+    "height": 74,
+    "sha256": "d3a80bf6ddab29287d51ffe0fbb981e120de4ac8dca33f812e2e0e96dd852f11"
+  },
+  "fenrir": {
+    "source": "1000012995.png",
+    "width": 80,
+    "height": 55,
+    "sha256": "54a77735b49cb600e457e9e7787f1bfb398c1e6040738c24e2500ee3a9d02dd4"
+  },
+  "yaga": {
+    "source": "1000012996.png",
+    "width": 80,
+    "height": 79,
+    "sha256": "a0ca4029d8ee5eeb1e1076b857a4ccf71fd6351b374dea4e2d80743655d1a798"
+  },
+  "anansi": {
+    "source": "1000012997.png",
+    "width": 80,
+    "height": 79,
+    "sha256": "cdd262832a3522cc316279dff69ef8abf715807f62864210515a0f2aa2a15076"
+  },
+  "quetz": {
+    "source": "1000012998.png",
+    "width": 80,
+    "height": 80,
+    "sha256": "e1786eb8397b34712b0b2067d9194dfe5f65855f35956dc4a2c0f83cb6f7a3ed"
+  },
+  "talos": {
+    "source": "1000012999.png",
+    "width": 80,
+    "height": 77,
+    "sha256": "6ba6b3cd63e8fb4722ffb91c6666559efc2ef6034fe121280011da847b5fdf6c"
+  },
+  "archon": {
+    "source": "1000013000.png",
+    "width": 75,
+    "height": 80,
+    "sha256": "496931dabacf2302d9a307c1e582696742e5bdabcbc675c7584c14b8d2742c4c"
+  },
+  "helix": {
+    "source": "1000013001.png",
+    "width": 49,
+    "height": 80,
+    "sha256": "fbf0b4d26e053c2c3475c80e5b52b274861b4df9b928dc96804b281925eb08e0"
+  },
+  "roc": {
+    "source": "1000013002.png",
+    "width": 80,
+    "height": 73,
+    "sha256": "ae76a251c150ec04f3bbe2d914c7695faddd8d12bf22ad8ed1d0f6dd4c191ee7"
+  },
+  "gladiator": {
+    "source": "1000013003.png",
+    "width": 71,
+    "height": 80,
+    "sha256": "edfe117af6380e9ae641f2ce867e3e76ade8a77e99df8d41393cf490331827e5"
+  },
+  "lich": {
+    "source": "1000013004.png",
+    "width": 79,
+    "height": 80,
+    "sha256": "6061928b1dca0cefce405352f926eea253e070775417e5b5cc80a27d94e8bec9"
+  },
+  "wyrm": {
+    "source": "1000013005.png",
+    "width": 80,
+    "height": 80,
+    "sha256": "12733d1c5e6ab64c53886f11267d1e01ab4c16ac6e45bd790f165fcff31e776e"
+  },
+  "champ": {
+    "source": "1000013006.png",
+    "width": 79,
+    "height": 80,
+    "sha256": "a00e36e58dcc60df62c21f72cd01d8c48c19c1893886b903978bcb06a9a9407c"
+  }
+}
