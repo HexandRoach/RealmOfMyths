@@ -13,6 +13,7 @@ function connect(){if(N.ws)disconnect();const a=SN().addr;let w;try{w=new WebSoc
  w.onopen=()=>{send({t:'hi',name:SN().name||('Hero'+(Math.random()*900+100|0)),hero:P?P.c.id:''});for(const n of SN().blocked)send({t:'blk',n,on:1})};
  w.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}onMsg(m)};
  w.onclose=()=>{if(N.ws===w){N.ws=null;N.st='off';N.R={};N.party=null;N.me=null;if(N.trade)closeTrade('Connection lost',true);N.msg='Disconnected'}};w.onerror=()=>{N.msg='Could not reach server'}}
+globalThis.NETX={connect:()=>connect(),disconnect:()=>disconnect()};
 function disconnect(){if(N.ws){const w=N.ws;N.ws=null;try{w.close()}catch(e){}}N.st='off';N.R={};N.party=null;N.me=null;N.reqs.length=0}
 function onMsg(m){switch(m.t){
  case'hi':N.me={id:m.id,name:m.name};N.st='on';N.msg='Online as '+m.name;SN().name=m.name;store();askOnline();break;
