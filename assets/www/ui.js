@@ -22,16 +22,18 @@ function draw(){btns.length=0;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0b2a
  ctx.font='bold 8px monospace';ctx.textAlign='center';ft.forEach(f=>{ctx.fillStyle='#000';ctx.fillText(f.s,f.x+.5,f.y+.5);ctx.fillStyle=f.c;ctx.fillText(f.s,f.x,f.y)});
  if(mode=='nexus')nexusFx();ctx.setTransform(1,0,0,1,0,0);hud()}
 const shade=(c,f)=>{let h=c.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16),m=v=>Math.max(0,Math.min(255,Math.round(v*f)));return 'rgb('+m(n>>16)+','+m(n>>8&255)+','+m(n&255)+')'};
+const hpColor=v=>{const S=[[0,[224,36,36]],[.2,[234,58,34]],[.4,[240,138,30]],[.62,[230,207,44]],[.85,[86,207,62]],[1,[52,214,90]]];v=Math.max(0,Math.min(1,v));for(let i=1;i<S.length;i++)if(v<=S[i][0]){const a=S[i-1],b=S[i],t=(v-a[0])/(b[0]-a[0]||1),m=j=>Math.round(a[1][j]+(b[1][j]-a[1][j])*t);return '#'+[m(0),m(1),m(2)].map(n=>n.toString(16).padStart(2,'0')).join('')}return '#34d65a'};
 const BARG=new Map();
 const barPath=(x,y,w,h,c)=>{ctx.beginPath();ctx.moveTo(x+c,y);ctx.lineTo(x+w-c,y);ctx.lineTo(x+w,y+c);ctx.lineTo(x+w,y+h-c);ctx.lineTo(x+w-c,y+h);ctx.lineTo(x+c,y+h);ctx.lineTo(x,y+h-c);ctx.lineTo(x,y+c);ctx.closePath()};
 const barIcon=(kind,x,y)=>{const R=(a,b,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x+a,y+b,w,h)};
  if(kind==='hp'){R(0,1,2,2,'#ffd6d6');R(3,1,2,2,'#ffd6d6');R(0,2,5,2,'#fff');R(1,4,3,1,'#fff');R(2,5,1,1,'#fff')}
  else{R(2,0,1,1,'#d8f0ff');R(1,1,3,1,'#fff');R(0,2,5,2,'#fff');R(1,4,3,1,'#cfeaff')}};
-const bar=(x,y,w,h,v,c,t)=>{v=Math.max(0,Math.min(1,v||0));const key=x+','+y+','+c,now=performance.now();let s=BARG.get(key);if(!s){s={g:v,t:now};BARG.set(key,s)}
+const bar=(x,y,w,h,v,c,t)=>{v=Math.max(0,Math.min(1,v||0));const key=x+','+y,now=performance.now();let s=BARG.get(key);if(!s){s={g:v,t:now};BARG.set(key,s)}
  const dt=Math.min(.1,(now-s.t)/1000);s.t=now;s.g=v>=s.g?v:Math.max(v,s.g-dt*.32);
- const thin=h<10,hp=c==='#e33',mp=c==='#38f',fw=Math.round((w-2)*v),gw=Math.round((w-2)*s.g),low=hp&&v<.3&&v>0,pulse=.5+.5*Math.sin(now/170);
+ const thin=h<10,hp=c==='#e33',mp=c==='#38f';if(hp)c=hpColor(v);const fw=Math.round((w-2)*v),gw=Math.round((w-2)*s.g),low=hp&&v<.3&&v>0,pulse=.5+.5*Math.sin(now/170);
  ctx.save();
  if(low){ctx.shadowColor='rgba(255,40,40,'+(.35+.4*pulse)+')';ctx.shadowBlur=8}
+ if(!low&&!thin&&fw>0){ctx.shadowColor=shade(c,1).replace('rgb(','rgba(').replace(')',',.5)');ctx.shadowBlur=7}
  barPath(x-2,y-2,w+4,h+4,thin?1:2);ctx.fillStyle='#05030a';ctx.fill();ctx.shadowBlur=0;ctx.shadowColor='transparent';
  const fg=ctx.createLinearGradient(0,y-2,0,y+h+2);fg.addColorStop(0,'#8a77a8');fg.addColorStop(.5,'#4b3d63');fg.addColorStop(1,'#241c33');barPath(x-1,y-1,w+2,h+2,thin?1:2);ctx.fillStyle=fg;ctx.fill();
  const bg=ctx.createLinearGradient(0,y,0,y+h);bg.addColorStop(0,'#05030a');bg.addColorStop(1,'#171123');ctx.fillStyle=bg;ctx.fillRect(x+1,y+1,w-2,h-2);
@@ -40,7 +42,7 @@ const bar=(x,y,w,h,v,c,t)=>{v=Math.max(0,Math.min(1,v||0));const key=x+','+y+','
  if(fw>0){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,shade(c,1.5));g.addColorStop(.45,shade(c,1.05));g.addColorStop(1,shade(c,.5));ctx.fillStyle=g;ctx.fillRect(x+1,y+1,fw,h-2);
   ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(x+1,y+1,fw,Math.max(1,Math.floor((h-2)/3)));ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x+1,y+h-3,fw,2);
   if(!thin){const sh=((now/1400)%1)*(w+40)-20;ctx.save();ctx.beginPath();ctx.rect(x+1,y+1,fw,h-2);ctx.clip();ctx.fillStyle='rgba(255,255,255,'+(mp?.2:.12)+')';ctx.beginPath();ctx.moveTo(x+sh,y+h);ctx.lineTo(x+sh+8,y);ctx.lineTo(x+sh+14,y);ctx.lineTo(x+sh+6,y+h);ctx.closePath();ctx.fill();ctx.restore()}
-  ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(x+fw,y+1,1,h-2)}
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(x+fw,y+1,1,h-2);if(!thin){ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(x+1,y+Math.floor(h/2),fw,1)}}
  if(!thin){ctx.fillStyle='rgba(5,3,10,.45)';for(let k=1;k<4;k++)ctx.fillRect(x+Math.round(w*k/4),y+1,1,h-2)}
  ctx.restore();
  if(h>=11&&(hp||mp))barIcon(hp?'hp':'mp',x+5,y+Math.floor((h-6)/2));
