@@ -1,0 +1,7 @@
+const fs=require('fs');
+const edits=[["assets/www/menu.js", "['PLAY',()=>{TITLE=false;MN.open=null;NAV.on=false},'#2a6a3a'],", "['PLAY',()=>{TITLE=false;MN.open=null;NAV.on=false},'#2a6a3a'],['PLAY ONLINE',()=>{TITLE=false;MN.open=null;NAV.on=false;if(globalThis.ONLINE)ONLINE.want()},'#2a4a8a'],"], ["assets/www/net.js", "function disconnect(){if(N.ws){const w=N.ws;", "globalThis.NETX={connect:()=>connect(),disconnect:()=>disconnect()};\nfunction disconnect(){if(N.ws){const w=N.ws;"], ["assets/www/index.html", "<script src='coop.js'></script>", "<script src='coop.js'></script><script src='online.js'></script>"], ["desktop/package.json", "\"version\": \"1.0.11\"", "\"version\": \"1.0.12\""]];
+const cache={};
+for(const [f,a,b] of edits){const t=cache[f]!==undefined?cache[f]:fs.readFileSync(f,'utf8');if(t.split(a).length!==2)throw Error('Expected text not found exactly once in '+f+': '+a.slice(0,50));cache[f]=t.replace(a,()=>b)}
+for(const f of Object.keys(cache))fs.writeFileSync(f,cache[f]);
+fs.writeFileSync('CHANGELOG_1.0.12.md','# Desktop 1.0.12\n\n- PLAY ONLINE button on the title screen: joins the official server automatically and reconnects if the connection drops. Until the official server address is set, it tells you the server is not open yet.\n- Server setup script and guide for running the server 24/7 (server/deploy).\n');
+console.log('Applied '+(Object.keys(cache).length+1)+' files for desktop 1.0.12');
