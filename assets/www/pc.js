@@ -72,12 +72,7 @@ function drawExtras(){ctx.setTransform(1,0,0,1,0,0);if(cv.style)cv.style.cursor=
 const hud70=hud;
 hud=function(){hud70();if(!P||scene!='play')return;
  if(!ui)button(90,86,50,16,'MENU',()=>{ui='settings'},'#3a2a52');
- if(ui=='inv'){const w=Math.min(W-16,540),h=Math.min(H-16,340),x=(W-w)/2,y=(H-h)/2,rx=x+10+4*60+10,by=y+h-52;
-  const sel=typeof SELI!='undefined'&&SELI&&(P.inv.includes(SELI)||SLOT.some(s=>P.eq[s]===SELI));
-  ctx.globalAlpha=sel?1:.4;button(rx,by,132,22,'DROP SELECTED',()=>{if(!sel)return;let i=P.inv.indexOf(SELI);if(i>=0)dropInv(i);else{const s=SLOT.find(s=>P.eq[s]===SELI);if(s)dropEq(s)}SELI=null},'#6a2a2a');ctx.globalAlpha=1;
-  button(rx+140,by,128,22,dropMode?'DROP MODE: ON':'DROP MODE',()=>{dropMode=!dropMode;if(dropMode)sellMode=false},dropMode?'#8a2a2a':'#3a2a52');
-  if(dropMode)txt('Tap any pack item to drop it',rx,by-6,9,'#f88')}
- else dropMode=false;
+ dropMode=false;
  if(ui==='settings')settingsUI()};
 function row(p,x,y,label,txtv,fn,w){txt(label,x,y+13,10,'#ccc');button(x+(w||120),y,92,18,txtv,fn,'#3a2a52')}
 function settingsUI(){const p=panel('SETTINGS'),x=p.x+14,rx=p.x+p.w/2+8;let y=p.y+40;const s=S();

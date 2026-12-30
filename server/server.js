@@ -71,5 +71,12 @@ function socialMsg(c,m){
   if(!socialBudget(c,'dungeonBudget',2,.1))return true;
   socialBroadcast(c,{t:'dungeon',id:'d'+socialId++,k:m.k,g:m.g,name:SOCIAL_DUNGEONS[m.k],n:c.name,at:Date.now(),a:c.area});return true;
  }
+ if(m.t==='buff'){
+  const OK=['haste','might','ward','regen','focus','swift'];
+  if(!OK.includes(m.id)||!c.party||!Array.isArray(m.to)||!socialBudget(c,'buffBudget',3,.5))return true;
+  const dur=Math.max(3,Math.min(20,+m.dur||8));
+  for(const id of m.to.slice(0,5)){const o=C.get(+id);if(!o||o===c||!o.hi||o.party!==c.party||o.area!==c.area||blocked(c,o))continue;if(Math.hypot(o.x-c.x,o.y-c.y)>300)continue;o.send({t:'buff',id:m.id,dur,from:c.name})}
+  return true;
+ }
  return false;
 }

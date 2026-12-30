@@ -6,7 +6,7 @@ const store=()=>localStorage.setItem('mld2',JSON.stringify(save));
 let scene='menu',mode='realm',P,pb=[],eb=[],en=[],dr=[],pt=[],ft=[],fxr=[],T=0,spT=0,msg='',gain=0,shake=0,keys={},mouse={x:0,y:0,d:0},btns=[],ui=null,pan=null,sellMode=false,NP=[],stock=[],nexArm=0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const tr=s=>P.eq[s]?P.eq[s].tier:0;
-const eff=(i,s)=>P.c.st[i]*(.35+.45*(P.L-1)/19+.2*Math.min(1,P.b[s]/10)), mhp=()=>(eff(0,'l')*.3+tr('ring')*8)*startAdj(0), mmp=()=>(40+eff(1,'m')*.4)*startAdj(1), dmgP=()=>P.c.wd*(.5+eff(2,'a')/50)*(1+.14*(tr('weapon')-1)), defP=()=>eff(3,'d')*.35+tr('armor')*3, spdP=()=>52+.62*eff(4,'s'), rateP=()=>(1.5+6.5*eff(5,'x')/75)*P.c.wr, regenP=()=>.6+.05*eff(6,'h'), mregP=()=>1.5+.12*eff(7,'w'), apP=()=>1+.12*(tr('ability')-1);
+const eff=(i,s)=>P.c.st[i]*(.35+.45*(P.L-1)/19+.2*Math.min(1,P.b[s]/10)), mhp=()=>(eff(0,'l')*.3+tr('ring')*8)*startAdj(0)+FXa('hp'), mmp=()=>(40+eff(1,'m')*.4)*startAdj(1), dmgP=()=>P.c.wd*(.5+eff(2,'a')/50)*(1+.14*(tr('weapon')-1))*FXm('dmg'), defP=()=>eff(3,'d')*.35+tr('armor')*3+FXa('def'), spdP=()=>(52+.62*eff(4,'s'))*FXm('spd'), rateP=()=>(1.5+6.5*eff(5,'x')/75)*P.c.wr*FXm('rate'), regenP=()=>.6+.05*eff(6,'h')+FXa('hpreg'), mregP=()=>(1.5+.12*eff(7,'w'))*FXm('mreg'), apP=()=>1+.12*(tr('ability')-1);
 QS.push({id:'d1',t:'Clear a dungeon',s:'dungeons',g:1,fame:40,gold:300},{id:'d5',t:'Clear 5 dungeons',s:'dungeons',g:5,fame:150,gold:1000},{id:'m1',t:'Max a stat',s:'maxed',g:1,fame:40,gold:300},{id:'m8',t:'Reach 8/8',s:'maxed',g:8,fame:300,gold:2000},{id:'rc',t:'Close a realm',s:'realms',g:1,fame:120,gold:800},{id:'st',t:'Earn a class star',s:'stars',g:1,fame:50,gold:300});
 const RM={score:0,stage:0,need:1800};let DG={},RET={x:0,y:0},goDun=-1,FB=[],newStar=false;
 const CAPS={goblin:{s:14,x:14,d:6},skeleton:{x:13,w:12,d:6},minotaur:{d:14,a:12,s:6,w:6},medusa:{w:14,m:14,d:6},banshee:{a:12,w:14,d:6},kitsune:{s:14,x:14,h:6},anubis:{d:12,w:12,a:12},shaman:{a:14,w:14,d:6},dryad:{w:14,h:12,a:6},dragonkin:{d:14,a:14,s:6,x:6}};
@@ -31,7 +31,7 @@ function enterRealm(){clearAll();useWorld(R);mode='realm';P.x=SX;P.y=SY;NP=[];RM
 function bul(L,x,y,a,v,d,o){L.push(Object.assign({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,d,life:(o.rg||300)/v,hit:[],a},o))}
 function fire(){const s=P.c.sh,a=Math.atan2(P.ay,P.ax);for(let i=0;i<s.n;i++)bul(pb,P.x,P.y,a+(i-(s.n-1)/2)*s.sp,s.v,dmgP(),{rg:s.rg,col:s.col,sz:s.sz,pi:s.pi,fx:s.fx,wv:s.wv,wp:i*3.14})}
 function ring(r){fxr.push({x:P.x,y:P.y,r,l:.3})}
-function ability(){if(mode=='nexus')return;const k=P.c.ab,m=Math.round(k.mp*(1-.025*P.b.w));if(P.mp<m)return;P.mp-=m;const a=Math.atan2(P.ay,P.ax),D=dmgP()*apP();
+function ability(){if(mode=='nexus')return;const k=P.c.ab,m=Math.round(k.mp*(1-.025*P.b.w)*FXm('mcost'));if(P.mp<m)return;P.mp-=m;const a=Math.atan2(P.ay,P.ax),D=dmgP()*apP();
  switch(k.k){case'dash':P.dash=.3;P.dx=P.ax;P.dy=P.ay;break;
  case'nova':for(let i=0;i<18;i++)bul(pb,P.x,P.y,i/18*6.283,220,D*1.6,{rg:140,col:P.c.sh.col,sz:3,pi:1});break;
  case'stomp':en.forEach(e=>{if(dist(e,P)<95){hurt(e,D*3);e.st=1.5}});ring(95);break;
@@ -71,7 +71,7 @@ function die(){FB=[];FB.push(['Level '+P.L+' / '+P.k+' kills / '+P.boss+' bosses
  if(!save.deaths)FB.push(['Ancestor (first death)',20]);
  gain=FB.reduce((a,b)=>a+b[1],0);save.fame+=gain;save.deaths++;
  const old=starsOf(P.c.id);save.bf[P.c.id]=Math.max(save.bf[P.c.id]||0,gain);newStar=starsOf(P.c.id)>old;save.st.stars=Math.max(save.st.stars,CL.reduce((a,c)=>a+starsOf(c.id),0));store();scene='dead'}
-function hitP(d){const x=Math.max(d*.25,d-defP());P.hp-=x;P.hf=.1;ft.push({x:P.x,y:P.y-12,s:Math.round(x),c:'#f44',l:.7})}
+function hitP(d){const src=HITSRC;HITSRC=null;const x=Math.max(d*.25,d-defP())*FXm('taken');P.hp-=x;if(src&&globalThis.STATUS)STATUS.onHit(src,x);P.hf=.1;ft.push({x:P.x,y:P.y-12,s:Math.round(x),c:'#f44',l:.7})}
 function nearBag(){let b=null,bd=26;for(const d of dr)if(d.t=='bag'){const k=dist(d,P);if(k<bd){bd=k;b=d}}return b}
 function takeItem(nb,i){const it=nb.items[i],f=P.inv.indexOf(null);
  if(f>=0){P.inv[f]=it;nb.items.splice(i,1)}else{const cur=P.eq[it.slot];P.eq[it.slot]=it;if(cur)nb.items[i]=cur;else nb.items.splice(i,1)}
@@ -104,6 +104,9 @@ function atkE(e,d,a){const v=120,m=e.dmg;if(e.atk=='none'||d>300)return;
  case'boss':for(let i=0;i<24;i++)bul(eb,e.x,e.y,i*.2618+T*.5,v,m,{rg:350,col:'#fc3',sz:4});for(let i=-2;i<3;i++)bul(eb,e.x,e.y,a+i*.15,v*1.5,m,{rg:350,col:'#f55',sz:3});e.cd=1.2;break;
  case'boss3':for(let i=0;i<6;i++)bul(eb,e.x,e.y,e.sa=(e.sa||0)+.22+i*1.0472,v,m,{rg:380,col:'#f5f',sz:4});e.cd=.2;e.sp3=(e.sp3||0)+.2;if(e.sp3>=3){e.sp3=0;for(let i=0;i<20;i++)bul(eb,e.x,e.y,i*.314,v*1.1,m,{rg:380,col:'#ff3',sz:4})}break;
  case'boss2':for(let i=0;i<4;i++)bul(eb,e.x,e.y,e.sa=(e.sa||0)+.3+i*1.57,v,m,{rg:350,col:'#8f8',sz:4});e.cd=.18;e.sp2=(e.sp2||0)-.18;if(e.sp2<=-6){e.sp2=0;for(let i=0;i<3;i++)add(EN.find(q=>q.id=='spider'),e.x+i*10-10,e.y+14)}break}}
+let HITSRC=null;
+function FXm(k){return globalThis.STATUS?STATUS.mul(k):1}
+function FXa(k){return globalThis.STATUS?STATUS.plus(k):0}
 function upd(dt){T+=dt;shake=Math.max(0,shake-dt);if(P.hf>0)P.hf-=dt;
  let mx=(keys.d?1:0)-(keys.a?1:0)+P.mx,my=(keys.s?1:0)-(keys.w?1:0)+P.my;const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
  P.mv=ml>.1;if(Math.abs(mx)>.2)P.face=mx<0?-1:1;
@@ -126,9 +129,9 @@ function upd(dt){T+=dt;shake=Math.max(0,shake-dt);if(P.hf>0)P.hf-=dt;
    if(!b.pi){b.life=0;break}}});
  en.forEach(e=>{if(e.hf>0)e.hf-=dt;if(e.bn>0){e.bn-=dt;hurt(e,e.bd*dt)}if(e.st>0){e.st-=dt;return}
   const d=dist(e,P),a=Math.atan2(P.y-e.y,P.x-e.x);moveE(e,dt,d,a);
-  if(e.atk=='none'&&d<e.r+7&&P.dash<=0&&e.cs!=1){P.hit-=dt;if(P.hit<=0){hitP(e.dmg);P.hit=.5}}
+  if(e.atk=='none'&&d<e.r+7&&P.dash<=0&&e.cs!=1){P.hit-=dt;if(P.hit<=0){HITSRC=e;hitP(e.dmg);P.hit=.5}}
   e.cd-=dt;atkE(e,d,a)});
- eb.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(P.dash<=0&&Math.hypot(P.x-b.x,P.y-b.y)<b.sz+5){hitP(b.d);b.life=0}});
+ eb.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(P.dash<=0&&Math.hypot(P.x-b.x,P.y-b.y)<b.sz+5){HITSRC=b;hitP(b.d);b.life=0}});
  dr=dr.filter(d=>{d.l-=dt;if(d.l<=0)return false;
   if(d.t=='dport'){if(!globalThis.SOCIAL&&dist(d,P)<12){goDun=d.k;return false}return true}
   if(d.t!='bag'&&dist(d,P)<14){if(d.t=='hp'){if(P.pots<6)P.pots++;else P.hp=Math.min(mhp(),P.hp+50)}else if(P.b[d.s]<cap(d.s)){P.b[d.s]++;note('+1 '+NAMES[d.s]);chkMax()}return false}return true});
