@@ -1,7 +1,7 @@
 {
   "name": "realm-of-myths",
   "productName": "Realm of Myths",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "description": "Realm of Myths - a RotMG-inspired action RPG",
   "main": "main.js",
   "author": "HexandRoach <noreply@users.noreply.github.com>",

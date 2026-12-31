@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 if(typeof save==='undefined'||typeof CL==='undefined'||typeof cardTap==='undefined'||typeof cards==='undefined')return;
-const MUL=3,need=c=>c.cost>0?Math.round(c.cost*MUL/100)*100:0;
+const MUL=1.5,need=c=>c.cost>0?Math.round(c.cost*MUL/50)*50:0;
 if(!save.lg||typeof save.lg.earned!=='number'){let e=save.fame||0;for(const c of CL)if(c.cost>0&&save.un.includes(c.id))e+=c.cost;save.lg={last:save.fame||0,earned:e}}
 let saveT=0;
 setInterval(()=>{const f=save.fame||0,L=save.lg;if(f>L.last){L.earned+=f-L.last;if(Date.now()-saveT>5000){saveT=Date.now();try{store()}catch(e){}}}L.last=f},250);
