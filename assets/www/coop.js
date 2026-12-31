@@ -34,7 +34,7 @@ function onSnapshot(list){if(!C.ready||mode!=='realm')return;
   if(!e){e=Object.assign({},d,{x:q[2],y:q[3],mx:d.hp,hp:d.hp*q[4]/100,cd:99,st:0,bn:0,hf:0,ph:Math.random()*6,mvt:'still',atk:'none',spd:0,net:id,tx:q[2],ty:q[3]});en.push(e);C.mir.set(id,e)}
   else{e.tx=q[2];e.ty=q[3];e.hp=Math.max(1,e.mx*q[4]/100)}}
  for(const [id,e] of C.mir)if(!seen.has(id)){const i=en.indexOf(e);if(i>=0)en.splice(i,1);C.mir.delete(id)}}
-function onKill(m){for(const e of en)if(e.net===m.i){e.net=0;if(m.w){e.hp=1;hurt(e,5)}else{e.dead=1}break}C.mir.delete(m.i)}
+function onKill(m){for(const e of en)if(e.net===m.i){e.net=0;if(m.w===1||m.w===true){e.hp=1;hurt(e,5)}else{e.dead=1}break}C.mir.delete(m.i);if(m.w===3&&globalThis.shareXp)shareXp(m.xp,m.x,m.y)}
 function onBullets(list){if(mode!=='realm')return;for(const b of list)bul(eb,b[0],b[1],b[2],b[3],b[4],{rg:b[5],col:b[6]>=5?'#fb6':'#f77',sz:b[6]||3})}
 function attach(){const w=NET.ws;if(C.sock===w)return;C.sock=w;C.srv=false;resetRealm();if(!w)return;
  w.addEventListener('message',ev=>{if(NET.ws!==w)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}

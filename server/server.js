@@ -80,9 +80,9 @@ module.exports=function(getClients){
   if(m.t==='rhit'){const R=realms.get(c.area);if(!R||!R.ready)return true;
    const b=c.hitB||(c.hitB={n:60,at:Date.now()});const now=Date.now();b.n=Math.min(60,b.n+(now-b.at)/1000*50);b.at=now;if(b.n<1)return true;b.n--;
    const e=R.en.get(+m.i),d=+m.d;if(!e||!(d>0))return true;if(Math.hypot(e.x-c.x,e.y-c.y)>VIEW+150)return true;
-   e.hp-=Math.min(d,3000);e.by.add(c.id);if(e.hp<=0)kill(R,e);return true}
+   e.hp-=Math.min(d,3000);e.by.add(c.id);e.last=c.id;if(e.hp<=0)kill(R,e);return true}
   return false}
- function kill(R,e){R.en.delete(e.id);for(const c of players(R.a)){const d=Math.hypot(e.x-c.x,e.y-c.y);if(d<VIEW+250)c.send({t:'rk',i:e.id,x:Math.round(e.x),y:Math.round(e.y),w:e.by.has(c.id)?1:0})}}
+ function kill(R,e){R.en.delete(e.id);const kid=e.last&&e.by.has(e.last)?e.last:[...e.by][0],kc=getClients().get(kid);for(const c of players(R.a)){const d=Math.hypot(e.x-c.x,e.y-c.y),w=c.id===kid?1:(e.by.has(c.id)?3:(kc&&kc.party&&c.party===kc.party&&d<=600?3:0));if(d<VIEW+250||w>0)c.send({t:'rk',i:e.id,x:Math.round(e.x),y:Math.round(e.y),w,xp:e.def.xp})}}
  function spawnAt(R,px,py){
   const a=rnd()*6.283,r=200+rnd()*100,x=px+Math.cos(a)*r,y=py+Math.sin(a)*r;if(x<30||y<30||x>R.GW*TS-30||y>R.GW*TS-30)return 0;
   const bio=coarse(R,R.bio,x,y),zn=coarse(R,R.zone,x,y);let def=null;const L=R.bmon[bio];
@@ -137,7 +137,7 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/plain'
 srv.on('upgrade',(req,sock)=>{const key=req.headers['sec-websocket-key'];if(!key){sock.destroy();return}
  sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+crypto.createHash('sha1').update(key+GUID).digest('base64')+'\r\n\r\n');
  const c=new Cl(sock);C.set(c.id,c);sock.on('data',d=>onData(c,d));sock.on('error',()=>{});
- sock.on('close',()=>{C.delete(c.id);if(c.hi)console.log('-',c.name,'('+[...C.values()].filter(x=>x.hi).length+' online)');if(c.party)leaveParty(c);if(c.tr)endTrade(c,c.name+' disconnected')})});
+ sock.on('close',()=>{C.delete(c.id);if(c.hi)console.log('-',c.name,'('+[...C.values()].filter(x=>x.hi).length+' online)');if(c.party)leaveParty(c);if(c.tr)endTrade(c,c.name+' disconnected');dunLeave(c)})});
 setInterval(()=>{for(const c of C.values())c.msgs=0},1000);
 setInterval(()=>{const by=new Map();for(const c of C.values())if(c.hi&&c.area){if(!by.has(c.area))by.set(c.area,[]);by.get(c.area).push(c)}
  for(const g of by.values())for(const c of g){const l=[];for(const o of g){if(o===c||blocked(c,o))continue;l.push({i:o.id,n:o.name,h:o.hero,s:o.eq,L:o.L,hp:+o.hp.toFixed(2),x:Math.round(o.x),y:Math.round(o.y),f:o.f,p:o.party,d:o.d||'down',k:o.k||0})}
@@ -145,7 +145,22 @@ setInterval(()=>{const by=new Map();for(const c of C.values())if(c.hi&&c.area){i
  for(const c of C.values())if(c.hi&&!c.area)c.send({t:'ps',l:[]})},100);
 srv.listen(PORT,()=>console.log('Realm of Myths server listening on port '+PORT+'\nPlayers connect with  ws://<this-computer-ip>:'+PORT));
 
-function liveMsg(c,m){
+const DUNI=new Map();
+function dunLeave(c){const i=c.dun;if(!i)return;c.dun=null;const I=DUNI.get(i);if(!I)return;I.members.delete(c.id);if(!I.members.size){DUNI.delete(i);return}if(I.host===c.id){I.host=[...I.members][0];for(const id of I.members){const o=C.get(id);if(o)o.send({t:'dhost',inst:i,host:I.host})}}}
+function dunMsg(c,m){
+ const t=m.t;if(t!=='denter'&&t!=='dexit'&&t!=='ds'&&t!=='db'&&t!=='dh'&&t!=='dk')return false;
+ const sid=s=>String(s||'').replace(/[^A-Za-z0-9_\-]/g,'').slice(0,40);
+ if(t==='denter'){const inst=sid(m.inst);if(!inst||!socialBudget(c,'denBudget',4,.5))return true;dunLeave(c);let I=DUNI.get(inst);if(!I){I={host:c.id,members:new Set()};DUNI.set(inst,I)}if(I.members.size>=8)return true;I.members.add(c.id);c.dun=inst;c.area='dun:'+inst;for(const id of I.members){const o=C.get(id);if(o)o.send({t:'dhost',inst,host:I.host})}return true}
+ if(t==='dexit'){dunLeave(c);return true}
+ const I=c.dun&&DUNI.get(c.dun);if(!I)return true;
+ const members=f=>{for(const id of I.members){const o=C.get(id);if(o&&o.hi)f(o)}};
+ if(t==='ds'){if(I.host!==c.id||!Array.isArray(m.e)||!socialBudget(c,'dsBudget',20,12))return true;const e=m.e.slice(0,130).map(q=>Array.isArray(q)?[q[0]|0,Math.round(num(q[1])),Math.round(num(q[2])),Math.max(1,Math.min(100,q[3]|0)),String(q[4]||'').slice(0,24)]:null).filter(Boolean);members(o=>{if(o!==c)o.send({t:'ds',e})});return true}
+ if(t==='db'){if(I.host!==c.id||!Array.isArray(m.b)||!socialBudget(c,'dbBudget',40,30))return true;const b=m.b.slice(0,200).map(q=>Array.isArray(q)?[Math.round(num(q[0])),Math.round(num(q[1])),+num(q[2]).toFixed(3),Math.round(num(q[3])),Math.round(num(q[4])),Math.round(num(q[5])),Math.max(1,Math.min(10,num(q[6])||3)),String(q[7]||'#f77').slice(0,9)]:null).filter(Boolean);members(o=>{if(o!==c)o.send({t:'db',b})});return true}
+ if(t==='dh'){if(I.host===c.id||!socialBudget(c,'dhBudget',80,60))return true;const h=C.get(I.host);if(h)h.send({t:'dh',i:m.i|0,d:Math.max(0,Math.min(3000,num(m.d))),f:c.id});return true}
+ if(t==='dk'){if(I.host!==c.id)return true;const x=num(m.x),y=num(m.y),k=m.k|0,by=Array.isArray(m.by)?m.by.slice(0,12).map(v=>v|0):[],xp=Math.max(0,Math.min(1e6,num(m.xp))),kc=C.get(k);
+  members(o=>{const d=Math.hypot(o.x-x,o.y-y),w=o.id===k?1:(by.includes(o.id)?3:(kc&&kc.party&&o.party===kc.party&&d<=600?3:0));o.send({t:'dk',i:m.i|0,x:Math.round(x),y:Math.round(y),w,xp})});return true}
+ return true}
+function liveMsg(c,m){if(dunMsg(c,m))return true;
  const same=f=>{for(const o of C.values())if(o!==c&&o.hi&&o.area===c.area&&!blocked(c,o))f(o)},inRealm=typeof c.area==='string'&&c.area.startsWith('realm:'),sid=s=>String(s||'').replace(/[^A-Za-z0-9_\-]/g,'').slice(0,24);
  if(m.t==='sh'){if(!socialBudget(c,'shBudget',40,30))return true;const s={t:'sh',i:c.id,x:Math.round(num(m.x)),y:Math.round(num(m.y)),a:+num(m.a).toFixed(3),v:Math.max(10,Math.min(500,num(m.v))),rg:Math.max(10,Math.min(900,num(m.rg)||300)),col:String(m.col||'#fff').slice(0,9),sz:Math.max(1,Math.min(10,num(m.sz)||3))};same(o=>{if(Math.hypot(o.x-c.x,o.y-c.y)<700)o.send(s)});return true}
  if(m.t==='bg'){if(!inRealm||!socialBudget(c,'bgBudget',10,1))return true;const id=sid(m.id),items=Array.isArray(m.items)?m.items.slice(0,8):[];if(!id||!items.length||JSON.stringify(items).length>3000)return true;const s={t:'bg',id,x:Math.round(num(m.x)),y:Math.round(num(m.y)),col:String(m.col||'brown').slice(0,10),items,l:Math.max(5,Math.min(300,num(m.l)||60))};same(o=>o.send(s));return true}
