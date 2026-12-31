@@ -1,4 +1,4 @@
-// pack2.js (1.0.40): backpack rework. Grid layout, select + details card with compare, sort, filters, item locks, a bigger Large Backpack, controller/keyboard friendly buttons, and a better loot-bag window and ground glow.
+// pack2.js (1.0.41): backpack rework with drag and drop. Grid layout, select + details card with compare, sort, filters, item locks, a bigger Large Backpack, controller/keyboard friendly buttons, and a better loot-bag window and ground glow.
 (function(){
 'use strict';
 if(typeof invUI!=='function'||typeof nearBag!=='function'||typeof takeItem!=='function'||typeof itemIcon!=='function'||typeof itemName!=='function'||typeof itemStat!=='function'||typeof invTap!=='function'||typeof unequip!=='function'||typeof panel!=='function')return;
@@ -53,8 +53,43 @@ function details(x,y,w,h,r){ctx.fillStyle='#14101e';ctx.fillRect(x,y,w,h);ctx.st
  const B=(lab,fn,c,on)=>{ctx.globalAlpha=on===false?.4:1;button(bx,by,bw,bh,lab,()=>{if(on!==false)fn()},c);ctx.globalAlpha=1};
  if(r.kind==='inv'){const egg=isEgg(it);B(egg?'USE':'EQUIP',equipSel,'#2a6a3a');bx+=bw+gap;B(it.lk?'UNLOCK':'LOCK',()=>lockRef(r),it.lk?'#6a4a1a':'#3a2a52');bx=x+6;by+=bh+gap;B('DROP',()=>dropRef(r),'#6a2a3a',!it.lk);bx+=bw+gap;B(mode==='nexus'?'SELL':'-',sellSel,'#7a5a1a',mode==='nexus'&&!it.lk)}
  else{B('UNEQUIP',unequipSel,'#2a4a7a');bx+=bw+gap;B(it.lk?'UNLOCK':'LOCK',()=>lockRef(r),it.lk?'#6a4a1a':'#3a2a52');bx=x+6;by+=bh+gap;B('DROP',()=>dropRef(r),'#6a2a3a',!it.lk)}}
+// ---- drag and drop: move items between cells, equip by dropping on a slot, drop by releasing outside the panel
+const D={on:null,sup:0};
+const fits=(it,ref)=>!it||ref.kind==='inv'||(it.egg===undefined&&it.slot===ref.slot&&(typeof canUse!=='function'||canUse(it)));
+const setRef=(r,it)=>{if(r.kind==='eq')P.eq[r.slot]=it;else P.inv[r.index]=it};
+const stopE=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};
+const dragValid=d=>!!d&&scene==='play'&&ui==='inv'&&!!P&&get(d.ref)===d.it&&!(globalThis.NET&&NET.trade);
+const inBox=(p,b)=>!!b&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
+function pt(e){const r=cv.getBoundingClientRect();return{x:(e.pageX-scrollX-r.left)*cv.width/r.width,y:(e.pageY-scrollY-r.top)*cv.height/r.height}}
+function cellAt(p){for(let i=S.cells.length-1;i>=0;i--){const c=S.cells[i];if(inBox(p,c))return c}return null}
+function cancelDrag(){const d=D.on;D.on=null;if(d){D.sup=performance.now()+350;try{if(cv.hasPointerCapture&&cv.hasPointerCapture(d.id))cv.releasePointerCapture(d.id)}catch(e){}}if(d){try{mouse.d=0;if(P)P.shoot=0}catch(e){}}}
+function startDrag(e){if(scene!=='play'||ui!=='inv'||!P||e.button>0||D.on)return false;const p=pt(e),c=cellAt(p);if(!c||!c.it)return false;
+ if(globalThis.NET&&NET.trade){note('Finish your trade before moving gear');return false}
+ D.on={ref:{...c.ref},it:c.it,id:e.pointerId,x:p.x,y:p.y,sx:e.pageX,sy:e.pageY,moved:false};return true}
+function moveDrag(e){const d=D.on;if(!d||d.id!==e.pointerId)return false;const p=pt(e);d.x=p.x;d.y=p.y;if(Math.hypot(e.pageX-d.sx,e.pageY-d.sy)>6)d.moved=true;if(!dragValid(d))cancelDrag();return true}
+function dropOn(d,t){if(same(d.ref,t.ref))return;const other=get(t.ref)||null;if(!fits(d.it,t.ref)||!fits(other,d.ref)){note('That item cannot go there');return}setRef(t.ref,d.it);setRef(d.ref,other);done();validate()}
+function endDrag(e){const d=D.on;if(!d||d.id!==e.pointerId)return false;moveDrag(e);if(!D.on)return true;const ok=dragValid(d),moved=d.moved,p={x:d.x,y:d.y};cancelDrag();if(!ok)return true;
+ if(!moved){pick(d.ref);return true}
+ const t=cellAt(p);if(t){dropOn(d,t);return true}
+ if(inBox(p,S.panel))return true;
+ dropRef({...d.ref});return true}
+if(typeof PointerEvent!=='undefined'){
+ cv.addEventListener('pointerdown',e=>{if(e.isPrimary===false)return;if(startDrag(e)){try{cv.setPointerCapture(e.pointerId)}catch(x){}stopE(e)}},true);
+ addEventListener('pointermove',e=>{if(moveDrag(e))stopE(e)},{capture:true,passive:false});
+ addEventListener('pointerup',e=>{if(endDrag(e))stopE(e)},true);
+ addEventListener('pointercancel',e=>{if(D.on&&D.on.id===e.pointerId){cancelDrag();stopE(e)}},true);
+ for(const n of['mousedown','mouseup','click','touchstart','touchmove','touchend','touchcancel'])addEventListener(n,e=>{if(e.target===cv&&(D.on||performance.now()<D.sup))stopE(e)},{capture:true,passive:false});
+}
+addEventListener('blur',cancelDrag);addEventListener('keydown',e=>{if(e.key==='Escape')cancelDrag()},true);
+function ghost(){const d=D.on;if(!d||!d.moved||!dragValid(d))return;const t=cellAt(d),out=!!S.panel&&!inBox(d,S.panel),self=!!t&&same(t.ref,d.ref),ok=!!t&&!self&&fits(d.it,t.ref)&&fits(get(t.ref)||null,d.ref);
+ const col=out?'#ff837a':ok?'#95ed9a':'#d5a656',label=out?(d.it.lk?'Locked - cannot drop':'Release to DROP'):ok?'Release to move':'Release to cancel';
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
+ if(t){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.strokeRect(t.x-1,t.y-1,t.w+2,t.h+2)}
+ ctx.globalAlpha=.92;try{ctx.drawImage(itemIcon(d.it),Math.round(d.x)-18,Math.round(d.y)-18,36,36)}catch(e){}ctx.globalAlpha=1;
+ ctx.font='bold 10px monospace';ctx.textAlign='center';const px=Math.max(70,Math.min(W-70,d.x)),py=Math.max(14,Math.min(H-6,d.y+32));ctx.lineWidth=3;ctx.strokeStyle='#100b18';ctx.strokeText(label,px,py);ctx.fillStyle=col;ctx.fillText(label,px,py);ctx.restore()}
+const dr1=draw;draw=function(){dr1.apply(this,arguments);if(D.on&&!dragValid(D.on))cancelDrag();ghost()};
 invUI=function(){
- const p=panel('INVENTORY');S.cells.length=0;validate();
+ const p=panel('INVENTORY');S.cells.length=0;S.panel={x:p.x,y:p.y,w:p.w,h:p.h};validate();
  const top=p.y+30,slots=P.inv.length,cols=slots>16?6:4,rows=Math.ceil(slots/cols);
  const e=Math.max(30,Math.min(46,Math.floor((p.h-46)/4)-4)),x0=p.x+8,detW=Math.min(200,Math.max(140,Math.floor(p.w*.36))),gx=x0+e+10,gridW=p.w-16-(e+10)-detW-8,gy=top+24,gridH=p.y+p.h-8-14-gy;
  const s=Math.max(22,Math.min(44,Math.floor(gridW/cols)-4,Math.floor(gridH/rows)-4));
@@ -66,8 +101,8 @@ invUI=function(){
  details(p.x+p.w-detW-8,top,detW,p.y+p.h-8-top,r&&get(r)?r:S.sel);
  const used=P.inv.filter(Boolean).length,n=nav(),pad=n&&n.on;
  txt('Pack '+used+'/'+slots+(S.f?'   Filter: '+FIL[S.f]:''),gx,p.y+p.h-10,9,used>=slots?'#f88':'#889');
- txt(pad?'A select/equip  X drop  Y lock  LB sort  RB filter':'Tap select, tap again equip  |  R sort  F filter  L lock  Del drop',p.x+p.w-detW-14,p.y+p.h-10,8,'#889','right');
- globalThis.PACKUI&&(PACKUI.cells=S.cells)};
+ txt(pad?'A select/equip  X drop  Y lock  LB sort  RB filter':'Drag to move or drop  R sort  F filter  L lock',p.x+p.w-detW-14,p.y+p.h-10,8,'#889','right');
+};
 if(globalThis.PACKUI){PACKUI.pad=function(b,down){if(scene!=='play'||ui!=='inv'||!P)return;const c=focusCell(),t=c?{kind:c.ref.kind,index:c.ref.index,slot:c.ref.slot,it:c.it}:S.sel;
  if(down(4))sortPack();else if(down(5))cycleF();else if(down(3)&&t&&get(t))lockRef(t);else if(down(2)&&t&&get(t))dropRef(t)}}
 addEventListener('keydown',e=>{if(scene!=='play'||ui!=='inv'||document.activeElement!==document.body||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key,t=S.sel;
@@ -103,5 +138,5 @@ const sh0=shopUI;shopUI=function(){const r=sh0.apply(this,arguments);
  if(ui==='pack'&&typeof pan!=='undefined'&&pan&&typeof row==='function'){const ok=!!save.pack&&!save.pack2&&save.gold>=1500;
   row(pan,1,save.pack2?'Large Backpack (owned: +8 more slots)':save.pack?'Buy Large Backpack (+8 more slots)':'Large Backpack needs the Backpack first',save.pack2?'OWNED':'1500g',()=>{if(ok&&!save.pack2&&save.gold>=1500){save.gold-=1500;save.pack2=1;P.inv.push(...new Array(8).fill(null));try{store()}catch(e){}}},ok)}
  return r};
-globalThis.PACK2={S,sortPack,lockRef,dropRef,equipSel};
+globalThis.PACK2={S,D,sortPack,lockRef,dropRef,equipSel};
 })();
