@@ -13,6 +13,6 @@ for(const s of OUT){const h=s[0];if(!SKB[h])continue;const i=cnt[h]=(cnt[h]||0);
 P4.forEach((p,i)=>{PRICE['sk'+(4+i)]=p;save.cos.own['sk'+(4+i)]=save.cos.own['sk'+(4+i)]||{}});
 const S39=S;
 S=function(id,fr,dir,atk){const sp=HEROW.has(id)?skinSpec(id):null;if(!sp||!sp.art)return S39(id,fr,dir,atk);const oa=ART[id];ART[id]=mir(sp.art);try{return S39(id,fr,dir,atk)}finally{ART[id]=oa}};
-for(const k in SP)delete SP[k];for(const k in FL)delete FL[k];
+for(const k in SP)if(ART[k.split('#')[0]]!==undefined)delete SP[k];for(const k in FL)if(ART[k.split('#')[0]]!==undefined)delete FL[k];
 globalThis.OUTFITS=OUT;
 })();
