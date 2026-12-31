@@ -158,5 +158,5 @@ const inv0=invUI;invUI=function(){inv0.apply(this,arguments);const p=pan;if(!p)r
  const room=Math.max(0,Math.floor((lim-y)/11)),show=S.list.length>room?Math.max(0,room-1):S.list.length;
  for(let i=0;i<show;i++){const e=S.list[i],d=DEF[e.id];ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(iconCanvas(e.id),rx,y-9,10,10);ctx.restore();txt(d.n+' '+e.t.toFixed(1)+'s',rx+14,y,8,d.good?'#8f8':'#f88');txt(d.d,rx+112,y,8,'#bbb');y+=11}
  if(show<S.list.length&&room>0)txt('+'+(S.list.length-show)+' more',rx+14,y,8,'#889')};
-globalThis.STATUS={add,has,mul,plus,list:S.list,state:S,receive,DEF,RING,PERKS,ENEMY,clear,classBuff,onHit,allies};
+globalThis.STATUS={add,has,mul,plus,list:S.list,state:S,receive,DEF,RING,PERKS,ENEMY,clear,classBuff,onHit,allies,iconCanvas};
 })();

@@ -70,7 +70,7 @@ function back(){if(MN.conf){MN.conf=null;return}
  if(MN.page!=='pause')MN.page='pause'}
 function pausePage(){const items=[['RESUME',()=>{ui=null},'#2a6a3a'],['OPTIONS',()=>{MN.page='opts'}],[PC?'KEYBOARD & MOUSE':'TOUCH CONTROLS',()=>{MN.page='keys'}],['CONTROLLER',()=>{MN.page='pad'}],['HOW TO PLAY',()=>{MN.page='help'}],['ONLINE',()=>{ui='online'}]];
  if(mode!=='nexus')items.push(['RETURN TO NEXUS',()=>{MN.conf={t:'Return to the Nexus?',s:'You keep your gear. The realm stays as it is.',y:()=>{ui=null;enterNexus()}}},'#2a2a5a']);
- items.push(['RETIRE HERO',()=>{MN.conf={t:'Retire this hero?',s:'Your items are lost and your fame is banked, like dying.',y:()=>{ui=null;if(mode==='nexus')die();else P.hp=0}}},'#6a2a2a']);
+ if(globalThis.LEAVE)for(const q of LEAVE.items(MN))items.push(q);items.push(['RETIRE HERO',()=>{MN.conf={t:'Retire this hero?',s:'Your items are lost and your fame is banked, like dying.',y:()=>{ui=null;if(mode==='nexus')die();else P.hp=0}}},'#6a2a2a']);
  const two=H<420,bw=two?170:220,bh=26,gap=6,rows=two?Math.ceil(items.length/2):items.length;
  const p=mpanel('PAUSED',two?bw*2+40:bw+60,rows*(bh+gap)+78);
  txt(NET&&NET.st==='on'?'Online: the game keeps running':'Game paused',p.x+p.w/2,p.y+38,10,NET&&NET.st==='on'?'#fc6':'#8cf','center');
@@ -117,7 +117,7 @@ function titleUI(){ctx.setTransform(1,0,0,1,0,0);const g=ctx.createLinearGradien
  const ts=clamp(Math.floor(W/17),22,46),ty=Math.max(40,Math.round(H*.2));
  txt('REALM OF MYTHS',W/2,ty,ts,'#fd3','center');txt('Fame, myths and a world that fights back',W/2,ty+18,11,'#cbf','center');
  const items=[['PLAY OFFLINE',()=>{TITLE=false;MN.open=null;NAV.on=false},'#2a6a3a'],['PLAY ONLINE',()=>{TITLE=false;MN.open=null;NAV.on=false;if(globalThis.ONLINE)ONLINE.want()},'#2a4a8a'],['OPTIONS',()=>{MN.open='t';MN.page='opts';MN.from='title'}],[PC?'KEYBOARD & MOUSE':'TOUCH CONTROLS',()=>{MN.open='t';MN.page='keys';MN.from='title'}],['CONTROLLER',()=>{MN.open='t';MN.page='pad';MN.from='title'}],['HOW TO PLAY',()=>{MN.open='t';MN.page='help';MN.from='title'}]];
- if(PC)items.push(['FULLSCREEN',toggleFS]);
+ if(PC)items.push(['FULLSCREEN',toggleFS]);if(globalThis.LEAVE){if(LEAVE.canQuit())items.push(['QUIT GAME',LEAVE.quit,'#6a2a2a']);if(LEAVE.has())items.unshift(['CONTINUE RUN',LEAVE.resume,'#2a6a3a'])}
  const bw=Math.min(220,W-40),bh=Math.min(30,Math.floor((H-ty-60)/Math.ceil(items.length/(H<360?2:1))-6)),two=H<360;
  const x0=two?W/2-bw-4:(W-bw)/2,y0=ty+34;
  items.forEach((q,i)=>{const c=two?i%2:0,r=two?(i/2|0):i;button(x0+c*(bw+8),y0+r*(bh+6),bw,bh,q[0],q[1],q[2]||'#3a2a52')});

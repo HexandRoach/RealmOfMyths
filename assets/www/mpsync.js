@@ -15,12 +15,12 @@ const take0=takeItem;takeItem=function(nb,i){const r=take0.apply(this,arguments)
 function attach(){const w=NET.ws;if(sock===w)return;sock=w;if(!w)return;
  w.addEventListener('message',ev=>{if(NET.ws!==w)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}
   if(m.t==='sh'){if(rp.length<300)rp.push({x:m.x,y:m.y,a:m.a,vx:Math.cos(m.a)*m.v,vy:Math.sin(m.a)*m.v,life:m.rg/m.v,col:m.col,sz:m.sz})}
-  else if(m.t==='bg'&&mode==='realm'){if(!dr.some(d=>d.net===m.id))dr.push({x:m.x,y:m.y,t:'bag',items:m.items,col:m.col,l:m.l,net:m.id,rem:1})}
+  else if(m.t==='bg'&&(mode==='realm'||mode==='dungeon')){if(!dr.some(d=>d.net===m.id))dr.push({x:m.x,y:m.y,t:'bag',items:m.items,col:m.col,l:m.l,net:m.id,rem:1})}
   else if(m.t==='bs'){const d=dr.find(q=>q.net===m.id&&q.t==='bag');if(d){if(m.items.length){d.items=m.items;d.col=bagCol(m.items)}else d.l=0}}
   else if(m.t==='dp'&&mode==='realm'){if(!dr.some(d=>d.net===m.id))dr.push({x:m.x,y:m.y,t:'dport',k:m.k,g:m.g||undefined,f:m.f?1:undefined,l:m.l,net:m.id,rem:1})}})}
 const u0=upd;upd=function(dt){u0(dt);if(typeof NET==='undefined')return;if(NET.ws!==sock)attach();
  for(let i=rp.length-1;i>=0;i--){const b=rp[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0||(typeof wallAt==='function'&&wallAt(b.x,b.y)))rp.splice(i,1)}
- if(!online()||scene!=='play'||mode!=='realm')return;
+ if(!online()||scene!=='play'||(mode!=='realm'&&!(mode==='dungeon'&&globalThis.DSHARE&&DSHARE.D.on&&DSHARE.D.host)))return;
  for(const d of dr){if(d.net||d.sh)continue;
   if(d.t==='dport'){d.net=newId();send({t:'dp',id:d.net,x:d.x,y:d.y,k:d.k,g:d.g,f:d.f,l:d.l})}
   else if(d.t==='bag'){if(PUB.has(d.col)&&!d.drp){d.net=newId();send({t:'bg',id:d.net,x:d.x,y:d.y,col:d.col,items:d.items,l:d.l})}else d.sh=1}}};

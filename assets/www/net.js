@@ -18,7 +18,7 @@ function disconnect(){if(N.ws){const w=N.ws;N.ws=null;try{w.close()}catch(e){}}N
 function onMsg(m){switch(m.t){
  case'deny':SN().ok=0;N.gate=0;N.msg=m.m||'Denied';note('Your tester key was not accepted. Tap ONLINE to enter it again.');if(globalThis.ONLINE)ONLINE.stop();break;
  case'hi':SN().ok=1;if(N.gate){N.gate=0;ui='online'}N.me={id:m.id,name:m.name};N.st='on';N.msg='Online as '+m.name;SN().name=m.name;store();askOnline();break;
- case'ps':{const seen={};for(const p of m.l){seen[p.i]=1;let r=N.R[p.i];if(!r){r=N.R[p.i]={x:p.x,y:p.y}}Object.assign(r,{id:p.i,n:p.n,h:p.h,s:p.s,L:p.L,hp:p.hp,f:p.f,p:p.p,d:p.d,k:p.k,tx:p.x,ty:p.y})}for(const k in N.R)if(!seen[k]){delete N.R[k];if(N.menu==k)N.menu=0;if(N.lock==k)N.lock=0}break}
+ case'ps':{const seen={};for(const p of m.l){seen[p.i]=1;let r=N.R[p.i];if(!r){r=N.R[p.i]={x:p.x,y:p.y}}Object.assign(r,{id:p.i,n:p.n,h:p.h,s:p.s,L:p.L,hp:p.hp,f:p.f,p:p.p,d:p.d,k:p.k,st:p.st,tx:p.x,ty:p.y})}for(const k in N.R)if(!seen[k]){delete N.R[k];if(N.menu==k)N.menu=0;if(N.lock==k)N.lock=0}break}
  case'req':if(isBl(m.from.n))break;N.reqs.push({k:m.k,from:m.from,t:Date.now()});break;
  case'frok':if(!isFr(m.n))SN().friends.push(m.n);store();note(m.n+' is now your friend');askOnline();break;
  case'party':N.party=m.members.length?m:null;if(N.party)note('Party: '+m.members.map(x=>x.n).join(', '));break;
@@ -47,7 +47,7 @@ genBig=function(n){const it=gb0(n);let s=(Math.floor(Date.now()/864e5)*265443576
 // ---- per-frame
 let tS=0;
 const up60=upd;
-upd=function(dt){up60(dt);if(N.st=='on'&&P&&scene=='play'){tS-=dt;if(tS<=0){tS=.1;send({t:'pos',a:area(),x:P.x,y:P.y,f:P.face<0?-1:1,d:(typeof pdir==='function'?pdir():'down'),k:(P.shoot&&P.cd>.55/rateP()?1:0),h:P.c.id,L:P.L,hp:P.hp/mhp(),eq:save.cos&&save.cos.eq?save.cos.eq[P.c.id]||{}:{}})}
+upd=function(dt){up60(dt);if(N.st=='on'&&P&&scene=='play'){tS-=dt;if(tS<=0){tS=.1;send({t:'pos',a:area(),x:P.x,y:P.y,f:P.face<0?-1:1,d:(typeof pdir==='function'?pdir():'down'),st:(globalThis.STATUS?STATUS.list.map(e=>[e.id,Math.round(e.t*10)/10]).slice(0,8):[]),k:(P.shoot&&P.cd>.55/rateP()?1:0),h:P.c.id,L:P.L,hp:P.hp/mhp(),eq:save.cos&&save.cos.eq?save.cos.eq[P.c.id]||{}:{}})}
   if(!N.friT||Date.now()-N.friT>15000){N.friT=Date.now();askOnline()}}
  for(const k in N.R){const r=N.R[k],q=Math.min(1,dt*12);r.x+=(r.tx-r.x)*q;r.y+=(r.ty-r.y)*q}
  N.reqs=N.reqs.filter(r=>Date.now()-r.t<25000);
@@ -70,11 +70,11 @@ const req_t={fr:'be friends',pi:'party up',tr:'trade'};
 const hud60=hud;
 hud=function(){hud60();if(!P||scene!='play')return;
  if(!ui||ui=='online')button(10,86,76,16,N.st=='on'?'ONLINE ('+(Object.keys(N.R).length+1)+')':'ONLINE',()=>{if(!SN().ok&&N.st!='on'&&ui!='online'){gate();return}ui=ui=='online'?null:'online';if(N.st=='on')askOnline()},N.st=='on'?'#2a6a3a':'#3a2a52');
- if(N.st=='on'&&N.party){let y=116;txt('PARTY',10,y,9,'#6f6');for(const m of N.party.members){y+=12;const r=N.R[m.id],me=N.me&&m.id==N.me.id,hp=me?P.hp/mhp():r?r.hp:0;txt((N.party.leader==m.id?'* ':'')+m.n,10,y,9,me?'#fff':r?'#cfc':'#888');ctx.fillStyle='#000';ctx.fillRect(86,y-8,40,6);ctx.fillStyle='#3d3';ctx.fillRect(87,y-7,38*Math.max(0,Math.min(1,hp)),4)}}
+ if(0&&N.st=='on'&&N.party){let y=116;txt('PARTY',10,y,9,'#6f6');for(const m of N.party.members){y+=12;const r=N.R[m.id],me=N.me&&m.id==N.me.id,hp=me?P.hp/mhp():r?r.hp:0;txt((N.party.leader==m.id?'* ':'')+m.n,10,y,9,me?'#fff':r?'#cfc':'#888');ctx.fillStyle='#000';ctx.fillRect(86,y-8,40,6);ctx.fillStyle='#3d3';ctx.fillRect(87,y-7,38*Math.max(0,Math.min(1,hp)),4)}}
  if(N.lockOn){const r=N.lockOn,dx=r.x-P.x,dy=r.y-P.y,sx=W/2+dx*Z,sy=H/2+dy*Z;if(sx<10||sx>W-10||sy<10||sy>H-10){const a=Math.atan2(dy,dx),ex=W/2+Math.cos(a)*Math.min(W/2-20,H/2-20),ey=H/2+Math.sin(a)*(H/2-20);ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='#f55';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-6,-6);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.restore();txt(r.n+' '+Math.round(Math.hypot(dx,dy)/16)+'t',ex,ey+16,8,'#f88','center')}}
- const rq=N.reqs[0];if(rq&&ui!='trade'){const w=Math.min(W-20,340),x=(W-w)/2,y=6;ctx.fillStyle='rgba(10,8,18,.95)';ctx.fillRect(x,y,w,34);ctx.strokeStyle='#fd3';ctx.strokeRect(x,y,w,34);txt(rq.from.n+' wants to '+req_t[rq.k],x+8,y+14,10,'#fd3');txt('('+Math.max(0,25-Math.floor((Date.now()-rq.t)/1000))+'s)',x+8,y+27,8,'#999');
+ const rq=0;if(rq&&ui!='trade'){const w=Math.min(W-20,340),x=(W-w)/2,y=6;ctx.fillStyle='rgba(10,8,18,.95)';ctx.fillRect(x,y,w,34);ctx.strokeStyle='#fd3';ctx.strokeRect(x,y,w,34);txt(rq.from.n+' wants to '+req_t[rq.k],x+8,y+14,10,'#fd3');txt('('+Math.max(0,25-Math.floor((Date.now()-rq.t)/1000))+'s)',x+8,y+27,8,'#999');
   button(x+w-132,y+6,60,22,'ACCEPT',()=>{send({t:'ans',k:rq.k,to:rq.from.id,ok:1});N.reqs.shift()},'#2a6a3a');button(x+w-68,y+6,60,22,'DECLINE',()=>{send({t:'ans',k:rq.k,to:rq.from.id,ok:0});N.reqs.shift()},'#6a2a3a')}
- if(N.menu&&N.R[N.menu])menuCard(N.R[N.menu]);
+ if(0&&N.menu&&N.R[N.menu])menuCard(N.R[N.menu]);
  if(ui=='online')onlinePanel();else if(ui=='trade'&&N.trade)tradePanel()};
 function menuCard(r){const w=Math.min(W-20,230),h=196,x=(W-w)/2,y=(H-h)/2;ctx.fillStyle='rgba(10,8,18,.96)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#a6f';ctx.strokeRect(x,y,w,h);
  const f=isFr(r.n),inP=N.party&&N.party.members.some(m=>m.id==r.id),lead=N.party&&N.me&&N.party.leader==N.me.id,b=isBl(r.n),lk=N.lock==r.id;
