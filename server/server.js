@@ -24,7 +24,7 @@ function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){const lab=keyLabel(m.ke
  switch(m.t){
  case'pos':c.x=num(m.x);c.y=num(m.y);c.f=m.f<0?-1:1;c.area=String(m.a||'').slice(0,40);c.d=['up','down','side'].includes(m.d)?m.d:'down';c.k=m.k?1:0;c.st=Array.isArray(m.st)?m.st.slice(0,8).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<12).map(q=>[q[0],Math.max(0,Math.min(99,num(q[1])))]):[];c.hero=String(m.h||c.hero).slice(0,24);c.L=num(m.L)|0;c.hp=Math.max(0,Math.min(1,num(m.hp)));if(m.eq&&JSON.stringify(m.eq).length<400)c.eq=m.eq;break;
  case'blk':{const n=clean(m.n).toLowerCase();if(!n)break;if(m.on)c.blk.add(n);else c.blk.delete(n);break}
- case'ol':{const names=Array.isArray(m.names)?m.names.slice(0,60).map(x=>clean(x).toLowerCase()):[],on=[];for(const o of C.values())if(o.hi&&o!==c&&names.includes(o.name.toLowerCase())&&!blocked(c,o))on.push({n:o.name,a:o.area});c.send({t:'ol',on});break}
+ case'ol':{const names=Array.isArray(m.names)?m.names.slice(0,60).map(x=>clean(x).toLowerCase()):[],on=[];for(const o of C.values())if(o.hi&&o!==c&&names.includes(o.name.toLowerCase())&&!blocked(c,o))on.push({n:o.name,a:o.area,i:o.id,h:o.hero,L:o.L,q:(c.party&&o.party===c.party)?1:0});c.send({t:'ol',on});break}
  case'req':{const o=C.get(+m.to);if(!o||o===c||!o.hi||blocked(c,o))break;const k=m.k;if(!['fr','pi','tr'].includes(k))break;
   if(k=='tr'&&(c.tr||o.tr||o.area!==c.area)){c.send({t:'dec',k,n:o.name,m:'busy'});break}
   if(k=='pi'&&o.party&&o.party==c.party)break;
@@ -35,6 +35,7 @@ function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){const lab=keyLabel(m.ke
   else if(m.k=='pi'){if(c.party){r.send({t:'dec',k:'pi',n:c.name,m:'already in a party'});break}let p=pty.get(r.party);if(!p){p={id:pid++,leader:r.id,m:new Set([r.id])};pty.set(p.id,p);r.party=p.id}if(p.m.size>=6){c.send({t:'dec',k:'pi',n:'party',m:'full'});break}p.m.add(c.id);c.party=p.id;partyUpdate(p)}
   else if(m.k=='tr'){if(c.tr||r.tr||c.area!==r.area)break;const s={a:r.id,b:c.id,o:{[r.id]:[],[c.id]:[]},l:{[r.id]:false,[c.id]:false},cf:{[r.id]:false,[c.id]:false},sent:{}};r.tr=s;c.tr=s;r.send({t:'tstart',w:{id:c.id,n:c.name}});c.send({t:'tstart',w:{id:r.id,n:r.name}})}
   break}
+ case'tp':{const o=C.get(+m.to);if(!o||o===c||!o.hi||blocked(c,o))break;if(!c.party||c.party!==o.party){c.send({t:'tpno',m:'You can only teleport to party members'});break}if(!socialBudget(c,'tpBudget',2,.1)){c.send({t:'tpno',m:'Teleport is recharging'});break}const a=String(o.area||'');if(!(a==='nexus'||a.startsWith('realm:'))){c.send({t:'tpno',m:o.name+' is in a dungeon'});break}c.send({t:'tp',a,x:Math.round(o.x),y:Math.round(o.y),n:o.name});break}
  case'pl':if(c.party)leaveParty(c);break;
  case'pk':{const p=pty.get(c.party);if(p&&p.leader==c.id){const o=C.get(+m.to);if(o&&o.party==p.id)leaveParty(o)}break}
  case'to':{const s=c.tr;if(!s||s.go)break;const it=Array.isArray(m.items)?m.items.slice(0,4).filter(x=>x&&JSON.stringify(x).length<600):[];s.o[c.id]=it;const oid=c.id==s.a?s.b:s.a;s.l[s.a]=s.l[s.b]=false;s.cf[s.a]=s.cf[s.b]=false;const o=C.get(oid);c.send({t:'tl',v:false,self:1});if(o){o.send({t:'to',items:it});o.send({t:'tl',v:false})}break}
