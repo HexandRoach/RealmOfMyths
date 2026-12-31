@@ -74,7 +74,7 @@ function receive(m){if(m.t==='socialReady'){Q.ready=m.v===1;return}if(m.t==='cha
 function sendChat(){const text=clean(input.value);if(!text)return false;
  if(NET.st==='on'){if(!Q.ready){line('Chat requires the updated multiplayer server. Update/restart the server and reconnect.',true);return false}NET.ws.send(JSON.stringify({t:'chat',text}))}
  else{line((save.net.name||'You')+' [offline]: '+text,false);Q.bubbles.set('local',{text,until:Date.now()+6500})}closeChat();return true}
-function realmAddress(){let h=0;for(let i=0;i<R.bio.length;i+=997)h=(h*31+R.bio[i])|0;return 'realm:'+(h>>>0).toString(36)}
+function realmAddress(){let h=0;for(let i=0;i<R.bio.length;i+=997)h=(h*31+R.bio[i])|0;return 'realm:'+(h>>>0).toString(36)+'.'+(globalThis.RINST||1)}
 function announce(p,grade){NET.ws.send(JSON.stringify({t:'pos',a:realmAddress(),x:P.x,y:P.y,f:P.face<0?-1:1,h:P.c.id,L:P.L,hp:P.hp/mhp()}));NET.ws.send(JSON.stringify({t:'dungeon',k:p.k,g:grade}))}
 function attach(){const w=NET.ws;if(Q.socket===w)return;Q.socket=w;Q.ready=false;Q.bubbles.clear();if(!w)return;
  const hello=()=>{if(w.readyState===1)w.send(JSON.stringify({t:'socialHello'}))};w.addEventListener('open',hello);

@@ -83,7 +83,7 @@ module.exports=function(getClients){
    const e=R.en.get(+m.i),d=+m.d;if(!e||!(d>0))return true;if(Math.hypot(e.x-c.x,e.y-c.y)>1000||!dmgOK(c,Math.min(d,3000)))return true;
    e.hp-=Math.min(d,3000);e.by.add(c.id);e.last=c.id;if(e.hp<=0)kill(R,e);return true}
   return false}
- function kill(R,e){R.en.delete(e.id);const kid=e.last&&e.by.has(e.last)?e.last:[...e.by][0],kc=getClients().get(kid);for(const c of players(R.a)){const d=Math.hypot(e.x-c.x,e.y-c.y),w=c.id===kid?1:(e.by.has(c.id)?3:(kc&&kc.party&&c.party===kc.party&&d<=600?3:0));if(d<VIEW+250||w>0)c.send({t:'rk',i:e.id,x:Math.round(e.x),y:Math.round(e.y),w,xp:e.def.xp})}}
+ function kill(R,e){R.score=(R.score||0)+(e.def.xp||0);R.en.delete(e.id);const kid=e.last&&e.by.has(e.last)?e.last:[...e.by][0],kc=getClients().get(kid);for(const c of players(R.a)){const d=Math.hypot(e.x-c.x,e.y-c.y),w=c.id===kid?1:(e.by.has(c.id)?3:(kc&&kc.party&&c.party===kc.party&&d<=600?3:0));if(d<VIEW+250||w>0)c.send({t:'rk',i:e.id,x:Math.round(e.x),y:Math.round(e.y),w,xp:e.def.xp})}}
  function spawnAt(R,px,py){
   const a=rnd()*6.283,r=650+rnd()*300,x=px+Math.cos(a)*r,y=py+Math.sin(a)*r;if(x<30||y<30||x>R.GW*TS-30||y>R.GW*TS-30)return 0;
   const bio=coarse(R,R.bio,x,y),zn=coarse(R,R.zone,x,y);let def=null;const L=R.bmon[bio];
@@ -150,7 +150,7 @@ const GRAVES=new Map(),GFILE=process.env.GRAVES_FILE||require('path').join(__dir
 try{const j=JSON.parse(require('fs').readFileSync(GFILE,'utf8')),now=Date.now();for(const a in j){const l=(Array.isArray(j[a])?j[a]:[]).filter(g=>g&&now-g.t<36*36e5);if(l.length)GRAVES.set(a,l)}}catch(e){}
 function gSave(){clearTimeout(gT);gT=setTimeout(()=>{try{const o={};for(const [a,l] of GRAVES)o[a]=l;require('fs').writeFileSync(GFILE,JSON.stringify(o))}catch(e){}},2000)}
 function graveMsg(c,m){
- if(m.t==='grave'){const a=String(m.a||'').slice(0,40);if(!/^realm:[a-z0-9]+$/.test(a)||!socialBudget(c,'grBudget',2,.02))return true;
+ if(m.t==='grave'){const a=String(m.a||'').slice(0,40);if(!/^realm:[a-z0-9]+(\.\d+)?$/.test(a)||!socialBudget(c,'grBudget',2,.02))return true;
   const g={i:Date.now()+'-'+c.id,n:c.name,h:String(m.h||'').replace(/[^A-Za-z0-9_\-]/g,'').slice(0,24),L:Math.max(1,Math.min(99,m.L|0)),x:Math.round(num(m.x)),y:Math.round(num(m.y)),t:Date.now()};
   let l=GRAVES.get(a);if(!l){l=[];GRAVES.set(a,l)}l.push(g);while(l.length>40)l.shift();gSave();
   for(const o of C.values())if(o.hi&&o.area===a)o.send({t:'grave',g});return true}
@@ -207,8 +207,30 @@ function chatOut(c,text){
  const now=Date.now();if(c.muteUntil>now){c.send({t:'chaterror',text:'You are muted for '+Math.ceil((c.muteUntil-now)/60000)+' more min after reports.'});return true}
  const f=chatFilter(text);(c.lastChat||(c.lastChat=[])).push(f);if(c.lastChat.length>3)c.lastChat.shift();
  socialBroadcast(c,{t:'chat',id:c.id,n:c.name,text:f,at:now,a:c.area});return true}
+const RL_CAP=+process.env.REALM_CAP||40,RL_GOAL=+process.env.REALM_GOAL||12000;
+const RL_NAMES=['Anansi','Fenrir','Medusa','Baba Yaga','Kitsune','Anubis','Quetzal','Susanoo','Loki','Hecate','Ra','Odin','Shiva','Morrigan','Tiamat','Baldur','Cernunnos','Pele','Tezcatlipoca','Sobek'];
+const RL=new Map();
+function rlParse(a){const m=/^realm:([a-z0-9]+)(?:\.(\d+))?$/.exec(String(a||''));return m?{h:m[1],n:+(m[2]||1)}:null}
+function rlOpen(g){const n=g.next++;g.list.push({n,name:RL_NAMES[(n-1)%RL_NAMES.length]+(n>RL_NAMES.length?' '+Math.ceil(n/RL_NAMES.length):''),st:'open',closeAt:0,doneAt:0});return n}
+function rlGet(h){let g=RL.get(h);if(!g){g={next:1,list:[]};RL.set(h,g);rlOpen(g);rlOpen(g)}return g}
+function rlTell(h,n,msg){const a='realm:'+h+'.'+n;for(const o of C.values())if(o.hi&&o.area===a)o.send(msg)}
+function rlPops(){const pops={};for(const o of C.values()){const r=o.hi&&rlParse(o.area);if(r){const k=r.h+'.'+r.n;pops[k]=(pops[k]||0)+1;rlGet(r.h)}}return pops}
+function rlStep(){const now=Date.now(),pops=rlPops();
+ for(const [h,g] of RL){
+  for(const it of g.list){const key='realm:'+h+'.'+it.n,R=REALM.realms.get(key);
+   if(it.st==='open'&&R&&R.ready&&(R.score||0)>=RL_GOAL){it.st='closing';it.closeAt=now+120000;rlTell(h,it.n,{t:'rcl',left:120,name:it.name});console.log('realm closing:',it.name)}
+   else if(it.st==='closing'&&now>=it.closeAt){it.st='closed';it.doneAt=now;rlTell(h,it.n,{t:'revac'});if(R){R.en.clear();R.score=0}REALM.realms.delete(key);console.log('realm closed:',it.name)}
+   else if(it.st==='closing'&&Math.ceil((it.closeAt-now)/1000)%30===0)rlTell(h,it.n,{t:'rcl',left:Math.ceil((it.closeAt-now)/1000),name:it.name})}
+  g.list=g.list.filter(it=>!(it.st==='closed'&&now-it.doneAt>20000));
+  const open=g.list.filter(it=>it.st==='open');
+  if(open.length<2||(open.length<6&&open.every(it=>(pops[h+'.'+it.n]||0)>=RL_CAP*.7)))rlOpen(g)}}
+setInterval(()=>{try{rlStep()}catch(e){console.log('realm list error',e.message)}},1000);
+function rlQuery(c,m){const h=String(m.h||'').replace(/[^a-z0-9]/g,'').slice(0,12);if(!h||!socialBudget(c,'rlBudget',6,1))return true;
+ const g=rlGet(h),now=Date.now(),pops=rlPops();
+ c.send({t:'rl',h,l:g.list.map(it=>{const R=REALM.realms.get('realm:'+h+'.'+it.n);return{n:it.n,name:it.name,p:pops[h+'.'+it.n]||0,cap:RL_CAP,st:it.st,sc:Math.min(100,Math.floor(100*((R&&R.score)||0)/RL_GOAL)),left:it.st==='closing'?Math.max(0,Math.ceil((it.closeAt-now)/1000)):0}})});return true}
 function socialBroadcast(c,m){for(const o of C.values())if(o.hi&&!blocked(c,o))o.send(m)}
 function socialMsg(c,m){
+ if(m.t==='rlq')return rlQuery(c,m);
  if(m.t==='socialHello'){c.send({t:'socialReady',v:1});return true}
  if(m.t==='chat'){
   const text=socialText(m.text);if(!text)return true;

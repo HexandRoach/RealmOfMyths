@@ -5,7 +5,7 @@ const online=()=>typeof NET!=='undefined'&&NET.st==='on'&&NET.ws&&NET.ws.readySt
 const send=o=>{if(online())NET.ws.send(JSON.stringify(o))};
 const G={srv:[],area:'',asked:'',sock:null},LIFE=36*36e5;
 function hash(){if(typeof R==='undefined'||!R||!R.bio)return'x';let h=0;for(let i=0;i<R.bio.length;i+=997)h=(h*31+R.bio[i])|0;return(h>>>0).toString(36)}
-const area=()=>'realm:'+hash();
+const area=()=>'realm:'+hash()+'.'+(globalThis.RINST||1);
 const local=()=>{const a=area();return(save.graves||[]).filter(g=>g.a===a&&Date.now()-g.t<LIFE)};
 function record(){if(!P||!P.c||(mode!=='realm'&&mode!=='dungeon'))return;const pos=mode==='dungeon'?RET:P,g={x:Math.round(pos.x),y:Math.round(pos.y),h:P.c.id,L:P.L,t:Date.now()};
  if(online())send({t:'grave',a:area(),x:g.x,y:g.y,h:g.h,L:g.L});

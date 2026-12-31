@@ -5,7 +5,7 @@ const C={sock:null,srv:false,ready:false,failed:false,area:'',ids:[],defs:{},ent
 const online=()=>typeof NET!=='undefined'&&NET.st==='on'&&NET.ws&&NET.ws.readyState===1;
 const send=o=>{if(online())NET.ws.send(JSON.stringify(o))};
 function worldHash(){if(typeof R==='undefined'||!R||!R.bio)return 'x';let h=0;for(let i=0;i<R.bio.length;i+=997)h=(h*31+R.bio[i])|0;return (h>>>0).toString(36)}
-const area=()=>mode==='realm'?'realm:'+worldHash():'';
+const area=()=>mode==='realm'?'realm:'+worldHash()+'.'+(globalThis.RINST||1):'';
 const pending=()=>online()&&mode==='realm'&&C.srv&&!C.ready&&!C.failed;
 const block=()=>mode==='realm'&&online()&&C.srv&&!C.failed&&(C.ready||performance.now()-C.enterT<15000);
 function resetRealm(){C.ready=false;C.failed=false;C.area='';C.mir.clear();C.enterT=performance.now();C.notified=false}

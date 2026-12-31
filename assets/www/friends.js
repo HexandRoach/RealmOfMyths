@@ -7,7 +7,7 @@ SN().fi=SN().fi||{};
 const F={info:{},page:0,addName:'',addT:0,tp:null,cd:0,poll:0,sock:null,dirty:0,saveT:0,old:0};
 const send=o=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(o))};
 const online=()=>NET.st==='on';
-function curArea(){if(mode==='nexus')return 'nexus';if(mode!=='realm'||typeof R==='undefined'||!R||!R.bio)return '';let h=0;for(let i=0;i<R.bio.length;i+=997)h=(h*31+R.bio[i])|0;return 'realm:'+(h>>>0).toString(36)}
+function curArea(){if(mode==='nexus')return 'nexus';if(mode!=='realm'||typeof R==='undefined'||!R||!R.bio)return '';let h=0;for(let i=0;i<R.bio.length;i+=997)h=(h*31+R.bio[i])|0;return 'realm:'+(h>>>0).toString(36)+'.'+(globalThis.RINST||1)}
 const loc=a=>a==='nexus'?'Nexus':/^realm:/.test(a)?'Realm':/^(dun|solo)/.test(a)?'Dungeon':'';
 const inDun=a=>/^(dun|solo)/.test(a||'');
 const heroName=h=>h?(typeof CN==='function'?CN(h):h):'';
@@ -24,7 +24,7 @@ function onMsg(m){
 function doTp(m){if(scene!=='play'||!P)return;if(mode==='dungeon'){note('Leave the dungeon first');return}
  const a=String(m.a||''),toNexus=a==='nexus',toRealm=/^realm:/.test(a);if(!toNexus&&!toRealm){note('You cannot teleport there');return}
  F.tp={a,x:+m.x||0,y:+m.y||0,n:String(m.n||'your party member'),t:Date.now()};
- if(toNexus&&mode!=='nexus')enterNexus();else if(toRealm&&mode==='nexus')enterRealm()}
+ if(toNexus&&mode!=='nexus')enterNexus();else if(toRealm&&mode==='nexus'){const mm=/\.(\d+)$/.exec(a);if(globalThis.RL&&RL.enter)RL.enter(mm?+mm[1]:1);else enterRealm()}}
 function place(t){let ok=false;for(let r=0;r<=40&&!ok;r+=10)for(let k=0;k<(r?8:1)&&!ok;k++){const a=k*.785+.4,px=t.x+Math.cos(a)*r,py=t.y+Math.sin(a)*r;if(canMove(px,py,5)){P.x=px;P.y=py;ok=true}}
  if(!ok){P.x=t.x;P.y=t.y}fxr.push({x:P.x,y:P.y,r:30,l:.4});if(typeof burst==='function')burst(P.x,P.y,'#9ad0ff',16,90,2);note('Teleported to '+t.n)}
 function tpTo(r){if(!online()){note('Connect first');return}if(mode==='dungeon'){note('Leave the dungeon first');return}
