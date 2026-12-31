@@ -3,9 +3,9 @@
 'use strict';
 const online=()=>typeof NET!=='undefined'&&NET.st==='on'&&NET.ws&&NET.ws.readyState===1;
 const send=o=>{if(online())NET.ws.send(JSON.stringify(o))};
-const SHARE=new Set(['rooms','cave','maze']),XPS=.4;
+const SHARE=new Set(['rooms','cave','maze','spiral','islands','pillars','serpent','cross','belts']),XPS=.4;
 const D={on:0,inst:'',host:0,ids:0,sock:null,t:0,bq:[]};
-const me=()=>NET.me?NET.me.id:0,isHost=()=>!!D.on&&D.host===me(),waiting=()=>!!D.on&&!D.host;
+const me=()=>NET.me?NET.me.id:0,isHost=()=>!!D.on&&D.host===me();
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function hashStr(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 globalThis.DSHARE={D,area:()=>D.on&&D.host?'dun:'+D.inst:null};
@@ -19,12 +19,19 @@ enterDungeon=function(k){
  const m0=Math.random;Math.random=rng(hashStr(String(pid)));
  try{ed0.apply(this,arguments)}finally{Math.random=m0}
  en.forEach((e,i)=>{e.dnet=i+1});D.ids=en.length;D.on=1;D.inst=String(pid);D.host=0;
- send({t:'denter',inst:D.inst})};
+ let h=0;try{for(let i=0;i<bio.length;i++)h=(h*31+bio[i])|0}catch(e){}
+ send({t:'denter',inst:D.inst,cs:(h>>>0).toString(36)+'.'+en.length})};
 const ex0=exitDungeon;
 exitDungeon=function(){if(D.on)send({t:'dexit'});D.on=0;D.inst='';D.host=0;D.bq.length=0;return ex0.apply(this,arguments)};
-for(const n of['enterNexus','enterRealm']){const f=globalThis[n];if(typeof f==='function')globalThis[n]=function(){if(D.on){send({t:'dexit'});D.on=0;D.inst='';D.host=0}return f.apply(this,arguments)}}
+for(const n of['enterNexus','enterRealm','start']){const f=globalThis[n];if(typeof f==='function')globalThis[n]=function(){if(D.on){send({t:'dexit'});D.on=0;D.inst='';D.host=0}return f.apply(this,arguments)}}
 function asMirror(){for(const e of en){if(!e.mirror){e._ai={mvt:e.mvt,atk:e.atk,spd:e.spd};e.mvt='still';e.atk='none';e.spd=0;e.mirror=1;e.tx=e.x;e.ty=e.y}}}
 function asHost(){for(const e of en)if(e.mirror){const a=e._ai||{};e.mvt=a.mvt;e.atk=a.atk;e.spd=a.spd;e.mirror=0}}
+// the player running the monsters picks the nearest player as the target
+function tgt(e,d){if(!D.on||!D.host||!isHost()||!NET.R)return null;let best=null,bd=d;for(const k in NET.R){const r=NET.R[k];if(r&&typeof r.x==='number'){const q=Math.hypot(r.x-e.x,r.y-e.y);if(q<bd){bd=q;best=r}}}return best?{d:bd,a:Math.atan2(best.y-e.y,best.x-e.x)}:null}
+const mv0=moveE;moveE=function(e,dt,d,a){const t=tgt(e,d);if(t){d=t.d;a=t.a}return mv0.call(this,e,dt,d,a)};
+const at0=atkE;atkE=function(e,d,a){const t=tgt(e,d);if(t){d=t.d;a=t.a}return at0.call(this,e,d,a)};
+// players who are not running the monsters never spawn their own
+const add0=add;add=function(){if(D.on&&D.host&&!isHost())return;return add0.apply(this,arguments)};
 // my enemy shots are shown to everyone in the dungeon
 const bul0=bul;bul=function(L,x,y,a,v,d,o){const r=bul0.apply(this,arguments);
  if(L===eb&&isHost()&&D.bq.length<400)D.bq.push([Math.round(x),Math.round(y),+a.toFixed(3),Math.round(v),Math.round(d),Math.round(o&&o.rg||300),o&&o.sz||3,(o&&o.col)||'#f77']);return r};
@@ -46,13 +53,18 @@ function onSnap(list){if(isHost()||!D.on||!D.host)return;const seen=new Set(),by
   if(!e){const def=EN.find(t=>t.id===q[4]);if(!def)continue;e=Object.assign({},def,{x:q[1],y:q[2],mx:def.hp,hp:def.hp,cd:99,st:0,bn:0,hf:0,ph:Math.random()*6,dnet:id,tx:q[1],ty:q[2]});en.push(e);e._ai={mvt:def.mvt,atk:def.atk,spd:def.spd};e.mvt='still';e.atk='none';e.spd=0;e.mirror=1}
   e.tx=q[1];e.ty=q[2];e.hp=Math.max(1,(e.mx||1)*q[3]/100)}
  if(list.length<120)for(const [id,e] of by)if(!seen.has(id)&&e.mirror)e.dead=1}
+function onZone(m){if(isHost()||!Array.isArray(m.z))return;const z=m.z;
+ if(m.k==='h'&&typeof HZ!=='undefined')HZ.push({x:z[0],y:z[1],r:z[2],t:z[3],tele:z[4],dmg:z[5],col:z[6],bm:z[7]||undefined,sent:1});
+ else if(m.k==='t'&&typeof TL!=='undefined')TL.push({x:z[0],y:z[1],a:z[2],t:z[3],sent:1})}
 function attach(){const w=NET.ws;if(D.sock===w)return;D.sock=w;if(!w)return;
  w.addEventListener('message',ev=>{if(NET.ws!==w)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}
   if(!D.on&&m.t!=='dk')return;
   switch(m.t){
    case'dhost':if(m.inst===D.inst){D.host=m.host;if(isHost())asHost();else asMirror();note(isHost()?'SHARED DUNGEON: you run the monsters':'SHARED DUNGEON: joined a party dungeon')}break;
+   case'dbad':if(m.inst===D.inst){D.on=0;D.host=0;D.inst='';note('Shared dungeon unavailable - playing this one solo')}break;
    case'ds':onSnap(m.e||[]);break;
    case'db':if(!isHost())for(const b of m.b||[])bul0(eb,b[0],b[1],b[2],b[3],b[4],{rg:b[5],sz:b[6],col:b[7]});break;
+   case'dz':onZone(m);break;
    case'dh':if(isHost())remoteHit(m);break;
    case'dk':onKill(m);break}})}
 const u0=upd;upd=function(dt){
@@ -62,6 +74,8 @@ const u0=upd;upd=function(dt){
  if(!online()){D.on=0;return}
  if(isHost()){D.t-=dt;
   if(D.bq.length){send({t:'db',b:D.bq.splice(0,200)})}
+  if(typeof HZ!=='undefined')for(const h of HZ){if(h.sent||h.t>1e8)continue;h.sent=1;send({t:'dz',k:'h',z:[Math.round(h.x),Math.round(h.y),h.r,h.t,h.tele||0,h.dmg||0,h.col||'255,90,20',h.bm||0]})}
+  if(typeof TL!=='undefined')for(const q of TL){if(q.sent)continue;q.sent=1;send({t:'dz',k:'t',z:[Math.round(q.x),Math.round(q.y),+(+q.a).toFixed(3),q.t]})}
   if(D.t<=0){D.t=.1;const l=[];for(const e of en){if(e.dead)continue;if(!e.dnet)e.dnet=++D.ids;if(l.length<120)l.push([e.dnet,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/(e.mx||e.hp||1)*100)),e.id])}send({t:'ds',e:l})}}
  else if(D.host){const k=Math.min(1,dt*14);for(const e of en)if(e.mirror&&e.tx!==undefined){e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k}}};
 })();
