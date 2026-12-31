@@ -1,0 +1,7 @@
+const fs=require('fs');
+const edits=[["assets/www/index.html", "<script src='realms.js'></script>", "<script src='pack2.js'></script><script src='realms.js'></script>"], ["desktop/package.json", "\"version\": \"1.0.39\"", "\"version\": \"1.0.40\""]];
+const cache={};
+for(const [f,a,b] of edits){const t=cache[f]!==undefined?cache[f]:fs.readFileSync(f,'utf8');if(t.split(a).length!==2)throw Error('Expected text not found exactly once in '+f+': '+a.slice(0,50));cache[f]=t.replace(a,()=>b)}
+for(const f of Object.keys(cache))fs.writeFileSync(f,cache[f]);
+fs.writeFileSync('CHANGELOG_1.0.40.md',"# Desktop 1.0.40\n\n- Backpack: new grid layout with a details card. Tap or click an item to select it, tap again to equip. The card compares it with what you wear and has EQUIP, LOCK, DROP and SELL buttons.\n- Backpack: SORT button, filters (weapons, abilities, armor, rings, other), and item locks. A locked item cannot be dropped or sold from the pack.\n- Controller and keyboard: move with the D-pad or arrow keys, A or Enter selects. X drops, Y locks, LB sorts, RB changes the filter. On a keyboard, R sorts, F filters, L locks, Delete drops.\n- Large Backpack: the Packmaster sells a second upgrade for 1500 gold, +8 more slots (24 in total).\n- Loot bags: the bag window shows icons, a BETTER marker, free space and a TAKE ALL button. Bags on the ground glow, rare ones have a light beam, and they blink when about to vanish.\n");
+console.log('Applied '+(Object.keys(cache).length+1)+' files for desktop 1.0.40');
