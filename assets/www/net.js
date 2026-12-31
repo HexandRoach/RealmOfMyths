@@ -13,7 +13,7 @@ function connect(){if(N.ws)disconnect();const a=SN().addr;let w;try{w=new WebSoc
  w.onopen=()=>{send({t:'hi',name:SN().name||('Hero'+(Math.random()*900+100|0)),hero:P?P.c.id:'',key:SN().key||''});for(const n of SN().blocked)send({t:'blk',n,on:1})};
  w.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}onMsg(m)};
  w.onclose=()=>{if(N.ws===w){N.ws=null;N.st='off';N.R={};N.party=null;N.me=null;if(N.trade)closeTrade('Connection lost',true);N.msg='Disconnected'}};w.onerror=()=>{N.msg='Could not reach server'}}
-globalThis.NETX={connect:()=>connect(),disconnect:()=>disconnect(),gate:()=>gate()};
+globalThis.NETX={connect:()=>connect(),disconnect:()=>disconnect(),gate:q=>gate(q)};
 function disconnect(){if(N.ws){const w=N.ws;N.ws=null;try{w.close()}catch(e){}}N.st='off';N.R={};N.party=null;N.me=null;N.reqs.length=0}
 function onMsg(m){switch(m.t){
  case'deny':SN().ok=0;N.gate=0;N.msg=m.m||'Denied';note('Your tester key was not accepted. Tap ONLINE to enter it again.');if(globalThis.ONLINE)ONLINE.stop();break;
@@ -32,7 +32,7 @@ function onMsg(m){switch(m.t){
  case'tdone':finishTrade(m.items);break;
  case'tabort':closeTrade(m.m||'Trade cancelled',true);break}}
 function fixAddr(v){v=String(v).trim().replace(/[<>\s]/g,'');if(/^https:/i.test(v))v=v.replace(/^https:/i,'wss:');else if(/^http:/i.test(v))v=v.replace(/^http:/i,'ws:');else if(!/^wss?:/i.test(v))v='ws://'+v;if(/^ws:\/\/[^\/:]+$/i.test(v))v+=':8787';return v}
-function gate(){const go=()=>{N.gate=1;connect()};ask('Tester key',SN().key||'',k=>{SN().key=k.replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);store();if(globalThis.ONLINE&&ONLINE.OFFICIAL.addr){N.gate=1;ONLINE.join()}else ask('Server address (ws://ip:8787)',SN().addr,v=>{SN().addr=fixAddr(v);SN().custom=1;store();go()})})}
+function gate(q){const go=()=>{N.gate=1;connect()};ask('Tester key',SN().key||'',k=>{SN().key=k.replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);store();if(globalThis.ONLINE&&ONLINE.OFFICIAL.addr){N.gate=q?0:1;ONLINE.join()}else ask('Server address (ws://ip:8787)',SN().addr,v=>{SN().addr=fixAddr(v);SN().custom=1;store();go()})})}
 function askOnline(){send({t:'ol',names:SN().friends})}
 function closeTrade(msg,fromServer){const t=N.trade;if(!t)return;if(t.ph=='sent')for(const r of t.removed)if(!P.inv[r.i])P.inv[r.i]=r.it;N.trade=null;if(ui=='trade')ui=null;if(!fromServer)send({t:'tx'});if(msg)note(msg);store()}
 function doGo(){const t=N.trade;if(!t)return;t.removed=[];let ok=true;for(const o of t.mine){if(JSON.stringify(P.inv[o.i])!==JSON.stringify(o.it)){ok=false;break}}
