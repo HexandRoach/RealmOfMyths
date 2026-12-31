@@ -31,7 +31,8 @@ function onMsg(m){switch(m.t){
  case'tgo':doGo();break;
  case'tdone':finishTrade(m.items);break;
  case'tabort':closeTrade(m.m||'Trade cancelled',true);break}}
-function gate(){const go=()=>{N.gate=1;connect()};ask('Tester key',SN().key||'',k=>{SN().key=k.replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);store();if(globalThis.ONLINE&&ONLINE.OFFICIAL.addr){N.gate=1;ONLINE.join()}else if(SN().custom)go();else ask('Server address (ws://ip:8787)',SN().addr,v=>{SN().addr=v.startsWith('ws')?v:'ws://'+v;SN().custom=1;store();go()})})}
+function fixAddr(v){v=String(v).trim().replace(/[<>\s]/g,'');if(/^https:/i.test(v))v=v.replace(/^https:/i,'wss:');else if(/^http:/i.test(v))v=v.replace(/^http:/i,'ws:');else if(!/^wss?:/i.test(v))v='ws://'+v;if(/^ws:\/\/[^\/:]+$/i.test(v))v+=':8787';return v}
+function gate(){const go=()=>{N.gate=1;connect()};ask('Tester key',SN().key||'',k=>{SN().key=k.replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);store();if(globalThis.ONLINE&&ONLINE.OFFICIAL.addr){N.gate=1;ONLINE.join()}else ask('Server address (ws://ip:8787)',SN().addr,v=>{SN().addr=fixAddr(v);SN().custom=1;store();go()})})}
 function askOnline(){send({t:'ol',names:SN().friends})}
 function closeTrade(msg,fromServer){const t=N.trade;if(!t)return;if(t.ph=='sent')for(const r of t.removed)if(!P.inv[r.i])P.inv[r.i]=r.it;N.trade=null;if(ui=='trade')ui=null;if(!fromServer)send({t:'tx'});if(msg)note(msg);store()}
 function doGo(){const t=N.trade;if(!t)return;t.removed=[];let ok=true;for(const o of t.mine){if(JSON.stringify(P.inv[o.i])!==JSON.stringify(o.it)){ok=false;break}}
@@ -86,7 +87,7 @@ function menuCard(r){const w=Math.min(W-20,230),h=196,x=(W-w)/2,y=(H-h)/2;ctx.fi
  B(b?'UNBLOCK':'BLOCK',()=>{if(b){SN().blocked=SN().blocked.filter(n=>lc(n)!=lc(r.n));send({t:'blk',n:r.n,on:0})}else{SN().blocked.push(r.n);send({t:'blk',n:r.n,on:1});delete N.R[r.id];if(N.lock==r.id)N.lock=0}store();N.menu=0},'#6a2a3a');
  B('CLOSE',()=>{N.menu=0},'#2a2438')}
 function onlinePanel(){const p=panel('ONLINE'),x=p.x+12;let y=p.y+44;const S=SN();
- txt('Server',x,y,10,'#aaa');txt(S.addr,x+54,y,10,'#fff');button(p.x+p.w-84,y-12,72,18,'EDIT',()=>ask('ws://ip:8787',S.addr,v=>{S.addr=v.startsWith('ws')?v:'ws://'+v;S.custom=1;store()}),'#2a4a7a');y+=24;
+ txt('Server',x,y,10,'#aaa');txt(S.addr,x+54,y,10,'#fff');button(p.x+p.w-84,y-12,72,18,'EDIT',()=>ask('ws://ip:8787',S.addr,v=>{S.addr=fixAddr(v);S.custom=1;store()}),'#2a4a7a');y+=24;
  txt('Name',x,y,10,'#aaa');txt(S.name||'(random)',x+54,y,10,'#fff');button(p.x+p.w-84,y-12,72,18,'EDIT',()=>ask('Your name',S.name,v=>{S.name=v.replace(/[^A-Za-z0-9 _\-]/g,'').slice(0,16);store()}),'#2a4a7a');y+=24;
  button(x,y-10,120,20,N.st=='on'?'DISCONNECT':N.st=='connecting'?'CONNECTING...':'CONNECT',()=>{N.st=='on'?disconnect():connect()},N.st=='on'?'#6a2a3a':'#2a6a3a');txt(N.msg,x+130,y+4,9,'#fc6');y+=26;
  txt('FRIENDS ('+S.friends.length+')',x,y,10,'#fd3');y+=4;const colw=(p.w-24)/2;
