@@ -52,7 +52,7 @@ const REALM=(function(){const module={exports:null};
 // Shared realm simulation: the server owns monsters so every player sees and fights the same ones.
 // The first player in a realm uploads the map and monster table; after that the server runs everything.
 const zlib=require('zlib');
-const TS=16,SIM=1/15,VIEW=430,AGGRO=300,ATK_RANGE=280,KEEP=900;
+const TS=16,SIM=1/15,VIEW=1200,AGGRO=300,ATK_RANGE=280,KEEP=2000;
 module.exports=function(getClients){
  const realms=new Map();
  const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -85,7 +85,7 @@ module.exports=function(getClients){
   return false}
  function kill(R,e){R.en.delete(e.id);const kid=e.last&&e.by.has(e.last)?e.last:[...e.by][0],kc=getClients().get(kid);for(const c of players(R.a)){const d=Math.hypot(e.x-c.x,e.y-c.y),w=c.id===kid?1:(e.by.has(c.id)?3:(kc&&kc.party&&c.party===kc.party&&d<=600?3:0));if(d<VIEW+250||w>0)c.send({t:'rk',i:e.id,x:Math.round(e.x),y:Math.round(e.y),w,xp:e.def.xp})}}
  function spawnAt(R,px,py){
-  const a=rnd()*6.283,r=200+rnd()*100,x=px+Math.cos(a)*r,y=py+Math.sin(a)*r;if(x<30||y<30||x>R.GW*TS-30||y>R.GW*TS-30)return 0;
+  const a=rnd()*6.283,r=650+rnd()*300,x=px+Math.cos(a)*r,y=py+Math.sin(a)*r;if(x<30||y<30||x>R.GW*TS-30||y>R.GW*TS-30)return 0;
   const bio=coarse(R,R.bio,x,y),zn=coarse(R,R.zone,x,y);let def=null;const L=R.bmon[bio];
   if(L&&L.length&&rnd()<.55)def=R.byId[L[rnd()*L.length|0]];
   if(!def){const o=R.defs.filter(d=>!d.boss&&d.t<=zn&&d.t>=zn-1&&d.hp>0);if(!o.length)return 0;def=o[rnd()*o.length|0]}
@@ -121,10 +121,10 @@ module.exports=function(getClients){
     default:e.cd=2}}}
  function tick(R,dt){
   const ps=players(R.a);if(!ps.length){if(Date.now()-R.last>600000)realms.delete(R.a);return}R.last=Date.now();
-  for(const p of ps){R.spawnT[p.id]=(R.spawnT[p.id]||0)-dt;if(R.spawnT[p.id]<=0){R.spawnT[p.id]=.5;let near=0;for(const e of R.en.values())if(Math.abs(e.x-p.x)<650&&Math.abs(e.y-p.y)<650)near++;if(near<16)spawnAt(R,p.x,p.y)}}
+  for(const p of ps){R.spawnT[p.id]=(R.spawnT[p.id]||0)-dt;if(R.spawnT[p.id]<=0){R.spawnT[p.id]=.5;let near=0;for(const e of R.en.values())if(Math.abs(e.x-p.x)<1000&&Math.abs(e.y-p.y)<1000)near++;if(near<28)spawnAt(R,p.x,p.y)}}
   const bul=[];for(const e of R.en.values()){const [,d]=nearest(ps,e.x,e.y);if(d>KEEP){R.en.delete(e.id);continue}step(R,e,ps,dt,bul)}
   if(bul.length)for(const p of ps){const mine=bul.filter(b=>Math.abs(b[0]-p.x)<VIEW+100&&Math.abs(b[1]-p.y)<VIEW+100);if(mine.length)p.send({t:'rb',b:mine.slice(0,200)})}
-  R.bt=(R.bt||0)+dt;if(R.bt>=.1){R.bt=0;for(const p of ps){const l=[];for(const e of R.en.values()){if(Math.abs(e.x-p.x)>VIEW||Math.abs(e.y-p.y)>VIEW)continue;l.push([e.id,e.def.i,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);if(l.length>90)break}p.send({t:'rs',e:l})}}}
+  R.bt=(R.bt||0)+dt;if(R.bt>=.1){R.bt=0;for(const p of ps){const l=[];for(const e of R.en.values()){if(Math.abs(e.x-p.x)>VIEW||Math.abs(e.y-p.y)>VIEW)continue;l.push([e.id,e.def.i,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);if(l.length>300)break}p.send({t:'rs',e:l})}}}
  setInterval(()=>{const now=Date.now();for(const c of getClients().values())if(c.hi&&typeof c.area==='string'&&c.area.startsWith('realm:'))getRealm(c.area);for(const [a,R] of realms){
    if(!R.ready){const ps=players(a);if(ps.length&&now-R.need>20000){R.need=now;const up=ps[0];up.send({t:'rneed',a});}continue}
    for(const c of players(a))if(c.rrA!==a){c.rrA=a;c.send({t:'rready',ids:R.defs.map(d=>d.id)})}
