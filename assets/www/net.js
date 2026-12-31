@@ -18,7 +18,7 @@ function disconnect(){if(N.ws){const w=N.ws;N.ws=null;try{w.close()}catch(e){}}N
 function onMsg(m){switch(m.t){
  case'deny':SN().ok=0;N.gate=0;N.msg=m.m||'Denied';note('Your tester key was not accepted. Tap ONLINE to enter it again.');if(globalThis.ONLINE)ONLINE.stop();break;
  case'hi':SN().ok=1;if(N.gate){N.gate=0;ui='online'}N.me={id:m.id,name:m.name};N.st='on';N.msg='Online as '+m.name;SN().name=m.name;store();askOnline();break;
- case'ps':{const seen={};for(const p of m.l){seen[p.i]=1;let r=N.R[p.i];if(!r){r=N.R[p.i]={x:p.x,y:p.y}}Object.assign(r,{id:p.i,n:p.n,h:p.h,s:p.s,L:p.L,hp:p.hp,f:p.f,p:p.p,tx:p.x,ty:p.y})}for(const k in N.R)if(!seen[k]){delete N.R[k];if(N.menu==k)N.menu=0;if(N.lock==k)N.lock=0}break}
+ case'ps':{const seen={};for(const p of m.l){seen[p.i]=1;let r=N.R[p.i];if(!r){r=N.R[p.i]={x:p.x,y:p.y}}Object.assign(r,{id:p.i,n:p.n,h:p.h,s:p.s,L:p.L,hp:p.hp,f:p.f,p:p.p,d:p.d,k:p.k,tx:p.x,ty:p.y})}for(const k in N.R)if(!seen[k]){delete N.R[k];if(N.menu==k)N.menu=0;if(N.lock==k)N.lock=0}break}
  case'req':if(isBl(m.from.n))break;N.reqs.push({k:m.k,from:m.from,t:Date.now()});break;
  case'frok':if(!isFr(m.n))SN().friends.push(m.n);store();note(m.n+' is now your friend');askOnline();break;
  case'party':N.party=m.members.length?m:null;if(N.party)note('Party: '+m.members.map(x=>x.n).join(', '));break;
@@ -47,7 +47,7 @@ genBig=function(n){const it=gb0(n);let s=(Math.floor(Date.now()/864e5)*265443576
 // ---- per-frame
 let tS=0;
 const up60=upd;
-upd=function(dt){up60(dt);if(N.st=='on'&&P&&scene=='play'){tS-=dt;if(tS<=0){tS=.1;send({t:'pos',a:area(),x:P.x,y:P.y,f:P.face<0?-1:1,h:P.c.id,L:P.L,hp:P.hp/mhp(),eq:save.cos&&save.cos.eq?save.cos.eq[P.c.id]||{}:{}})}
+upd=function(dt){up60(dt);if(N.st=='on'&&P&&scene=='play'){tS-=dt;if(tS<=0){tS=.1;send({t:'pos',a:area(),x:P.x,y:P.y,f:P.face<0?-1:1,d:(typeof pdir==='function'?pdir():'down'),k:(P.shoot&&P.cd>.55/rateP()?1:0),h:P.c.id,L:P.L,hp:P.hp/mhp(),eq:save.cos&&save.cos.eq?save.cos.eq[P.c.id]||{}:{}})}
   if(!N.friT||Date.now()-N.friT>15000){N.friT=Date.now();askOnline()}}
  for(const k in N.R){const r=N.R[k],q=Math.min(1,dt*12);r.x+=(r.tx-r.x)*q;r.y+=(r.ty-r.y)*q}
  N.reqs=N.reqs.filter(r=>Date.now()-r.t<25000);
@@ -61,7 +61,7 @@ tap=function(x,y){if(scene=='play'&&!ui&&N.st=='on'&&!N.menu&&!N.reqs.length){fo
 const dw60=drawWeapon;
 drawWeapon=function(){dw60();if(N.st!='on'||!P||scene!='play')return;const list=Object.values(N.R).sort((a,b)=>a.y-b.y);
  for(const r of list){if(!ART[r.h])continue;const bob=Math.hypot(r.tx-r.x,r.ty-r.y)>1.5&&Math.sin(T*16)>0?-1:0,oq=save.cos&&save.cos.eq?save.cos.eq[r.h]:undefined;
-  if(save.cos&&save.cos.eq)save.cos.eq[r.h]=r.s||{};try{shadow(r.x,r.y+3,18);spr(r.h,r.x,r.y-2,1,r.f<0,bob,0)}finally{if(save.cos&&save.cos.eq){if(oq===undefined)delete save.cos.eq[r.h];else save.cos.eq[r.h]=oq}}
+  if(save.cos&&save.cos.eq)save.cos.eq[r.h]=r.s||{};try{shadow(r.x,r.y+3,18);spr(r.h,r.x,r.y-2,1,r.f<0,bob,0,0,r.d||'down',r.k?1:0)}finally{if(save.cos&&save.cos.eq){if(oq===undefined)delete save.cos.eq[r.h];else save.cos.eq[r.h]=oq}}
   const inP=N.party&&N.party.members.some(m=>m.id==r.id),fr=isFr(r.n),col=inP?'#6f6':fr?'#fd3':'#fff';ctx.save();ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(r.n,r.x+.5,r.y-22.5);ctx.fillStyle=col;ctx.fillText(r.n,r.x,r.y-23);
   ctx.fillStyle='#000';ctx.fillRect(r.x-9,r.y+9,18,3);ctx.fillStyle='#3d3';ctx.fillRect(r.x-8,r.y+10,16*Math.max(0,r.hp),1);
   if(N.lock==r.id){ctx.strokeStyle='#f55';ctx.lineWidth=1.2;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(r.x,r.y-2,13+Math.sin(T*6)*1.5,0,7);ctx.stroke()}ctx.restore()}};
