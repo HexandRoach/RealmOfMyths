@@ -145,6 +145,16 @@ setInterval(()=>{const by=new Map();for(const c of C.values())if(c.hi&&c.area){i
  for(const c of C.values())if(c.hi&&!c.area)c.send({t:'ps',l:[]})},100);
 srv.listen(PORT,()=>console.log('Realm of Myths server listening on port '+PORT+'\nPlayers connect with  ws://<this-computer-ip>:'+PORT));
 
+const GRAVES=new Map(),GFILE=process.env.GRAVES_FILE||require('path').join(__dirname,'graves.json');let gT=0;
+try{const j=JSON.parse(require('fs').readFileSync(GFILE,'utf8')),now=Date.now();for(const a in j){const l=(Array.isArray(j[a])?j[a]:[]).filter(g=>g&&now-g.t<36*36e5);if(l.length)GRAVES.set(a,l)}}catch(e){}
+function gSave(){clearTimeout(gT);gT=setTimeout(()=>{try{const o={};for(const [a,l] of GRAVES)o[a]=l;require('fs').writeFileSync(GFILE,JSON.stringify(o))}catch(e){}},2000)}
+function graveMsg(c,m){
+ if(m.t==='grave'){const a=String(m.a||'').slice(0,40);if(!/^realm:[a-z0-9]+$/.test(a)||!socialBudget(c,'grBudget',2,.02))return true;
+  const g={i:Date.now()+'-'+c.id,n:c.name,h:String(m.h||'').replace(/[^A-Za-z0-9_\-]/g,'').slice(0,24),L:Math.max(1,Math.min(99,m.L|0)),x:Math.round(num(m.x)),y:Math.round(num(m.y)),t:Date.now()};
+  let l=GRAVES.get(a);if(!l){l=[];GRAVES.set(a,l)}l.push(g);while(l.length>40)l.shift();gSave();
+  for(const o of C.values())if(o.hi&&o.area===a)o.send({t:'grave',g});return true}
+ if(m.t==='graves'){const a=String(m.a||'').slice(0,40),now=Date.now();c.send({t:'graves',a,l:(GRAVES.get(a)||[]).filter(g=>now-g.t<36*36e5)});return true}
+ return false}
 const DUNI=new Map();
 function dunLeave(c){const i=c.dun;if(!i)return;c.dun=null;const I=DUNI.get(i);if(!I)return;I.members.delete(c.id);if(!I.members.size){DUNI.delete(i);return}if(I.host===c.id){I.host=[...I.members][0];for(const id of I.members){const o=C.get(id);if(o)o.send({t:'dhost',inst:i,host:I.host})}}}
 function dunMsg(c,m){
@@ -161,7 +171,7 @@ function dunMsg(c,m){
  if(t==='dk'){if(I.host!==c.id)return true;const x=num(m.x),y=num(m.y),k=m.k|0,by=Array.isArray(m.by)?m.by.slice(0,12).map(v=>v|0):[],xp=Math.max(0,Math.min(1e6,num(m.xp))),kc=C.get(k);
   members(o=>{const d=Math.hypot(o.x-x,o.y-y),w=o.id===k?1:(by.includes(o.id)?3:(kc&&kc.party&&o.party===kc.party&&d<=600?3:0));o.send({t:'dk',i:m.i|0,x:Math.round(x),y:Math.round(y),w,xp})});return true}
  return true}
-function liveMsg(c,m){if(dunMsg(c,m))return true;
+function liveMsg(c,m){if(dunMsg(c,m)||graveMsg(c,m))return true;
  const same=f=>{for(const o of C.values())if(o!==c&&o.hi&&o.area===c.area&&!blocked(c,o))f(o)},inRealm=typeof c.area==='string'&&/^(realm|dun):/.test(c.area),sid=s=>String(s||'').replace(/[^A-Za-z0-9_\-]/g,'').slice(0,24);
  if(m.t==='sh'){if(!socialBudget(c,'shBudget',40,30))return true;const s={t:'sh',i:c.id,x:Math.round(num(m.x)),y:Math.round(num(m.y)),a:+num(m.a).toFixed(3),v:Math.max(10,Math.min(500,num(m.v))),rg:Math.max(10,Math.min(900,num(m.rg)||300)),col:String(m.col||'#fff').slice(0,9),sz:Math.max(1,Math.min(10,num(m.sz)||3))};same(o=>{if(Math.hypot(o.x-c.x,o.y-c.y)<700)o.send(s)});return true}
  if(m.t==='bg'){if(!inRealm||!socialBudget(c,'bgBudget',10,1))return true;const id=sid(m.id),items=Array.isArray(m.items)?m.items.slice(0,8):[];if(!id||!items.length||JSON.stringify(items).length>3000)return true;const s={t:'bg',id,x:Math.round(num(m.x)),y:Math.round(num(m.y)),col:String(m.col||'brown').slice(0,10),items,l:Math.max(5,Math.min(300,num(m.l)||60))};same(o=>o.send(s));return true}
