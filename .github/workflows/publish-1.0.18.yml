@@ -1,0 +1,53 @@
+name: Publish desktop 1.0.18 bigger bar and map zoom
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/publish-1.0.18.cjs'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: publish-desktop-1.0.18
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Apply exact reviewed edits
+        run: |
+          node tools/publish-1.0.18.cjs
+          node --check assets/www/ui.js
+          node --check assets/www/gear.js
+          node --check assets/www/extras2.js
+          node --check assets/www/world3.js
+          node --check assets/www/hudscale.js
+      - name: Commit update
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/www/ui.js assets/www/gear.js assets/www/extras2.js assets/www/world3.js assets/www/index.html assets/www/hudscale.js desktop/package.json CHANGELOG_1.0.18.md
+          git commit -m "Desktop 1.0.18: bigger bar and map zoom"
+          git push origin HEAD:main
+      - name: Build and publish desktop packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          gh workflow run desktop.yml --ref main
+          run_id=''
+          for i in $(seq 1 30); do
+            run_id=$(gh run list --workflow desktop.yml --branch main --event workflow_dispatch --json databaseId,headSha --jq '.[] | [.databaseId, .headSha] | @tsv' | awk -v sha="$sha" '$2 == sha {print $1; exit}')
+            if [ -n "$run_id" ]; then break; fi
+            sleep 3
+          done
+          test -n "$run_id"
+          gh run watch "$run_id" --exit-status --interval 10
+          gh release edit desktop-v1.0.18 --notes-file CHANGELOG_1.0.18.md
