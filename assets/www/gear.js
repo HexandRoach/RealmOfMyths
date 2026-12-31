@@ -70,4 +70,4 @@ invUI=function(){const p=panel('INVENTORY'),ecw=56,ech=56,gp=4,r=v=>Math.round(v
   if(it.slot!='ring')txt('For: '+(usersOf(it)||'any'),rx,y0+48,9,canUse(it)?'#8cf':'#f66');if(!canUse(it))txt('Your '+P.c.role+' cannot use this',rx,y0+60,9,'#f66')}
  else txt('Tap an item to equip it',rx,p.y+170,9,'#889')};
 const hud15=hud;
-hud=function(){hud15();if(typeof nearBag!='function'||ui)return;const nb=nearBag();if(!nb)return;nb.items.forEach((it,i)=>{const bw=100,bx=W/2-nb.items.length*bw/2+i*bw+2,by=H-96;ctx.imageSmoothingEnabled=false;ctx.drawImage(itemIcon(it),bx+bw-4-26,by+2,24,24);if(it.bon)txt(bonStr(it).slice(0,16),bx+4,by+51,8,'#6f6');if(!canUse(it)){ctx.fillStyle='rgba(220,30,30,.28)';ctx.fillRect(bx,by,bw-4,42)}})};
+hud=function(){hud15();if(typeof nearBag!='function'||ui)return;const nb=nearBag();if(!nb)return;nb.items.forEach((it,i)=>{const bw=100,bx=W/2-nb.items.length*bw/2+i*bw+2,by=H-96-(globalThis.HUDX?HUDX.lift():0);ctx.imageSmoothingEnabled=false;ctx.drawImage(itemIcon(it),bx+bw-4-26,by+2,24,24);if(it.bon)txt(bonStr(it).slice(0,16),bx+4,by+51,8,'#6f6');if(!canUse(it)){ctx.fillStyle='rgba(220,30,30,.28)';ctx.fillRect(bx,by,bw-4,42)}})};

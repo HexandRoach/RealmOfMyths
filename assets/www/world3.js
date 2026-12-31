@@ -59,7 +59,7 @@ function mmFor(w){if(w.mm&&w.mm.gw==w.GW)return w.mm;const g=w.GW,cs=g>300?4:g>1
  return w.mm={gw:g,cs,n,c,f,fq}}
 function reveal(x,y,rt){const m=mmFor(world);m.fq.globalCompositeOperation='destination-out';m.fq.fillStyle='#000';m.fq.beginPath();m.fq.arc(x/TS/m.cs,y/TS/m.cs,rt/m.cs,0,7);m.fq.fill();m.fq.globalCompositeOperation='source-over'}
 let BIGMAP=false,rvT=0,rdT=0;
-mini=function(){const s=84,x0=W-s-10,y0=mode=='dungeon'?58:34,m=mmFor(world),wn=Math.min(m.n,mode=='realm'?64:m.n),px=P.x/TS/m.cs,py=P.y/TS/m.cs,sx=Math.max(0,Math.min(m.n-wn,px-wn/2)),sy=Math.max(0,Math.min(m.n-wn,py-wn/2)),k=s/wn;
+mini=function(){const s=84,x0=W-s-10,y0=mode=='dungeon'?58:34,m=mmFor(world),wn=Math.max(10,Math.min(m.n,Math.round((mode=='realm'?64:m.n)/(globalThis.MMZ||1)))),px=P.x/TS/m.cs,py=P.y/TS/m.cs,sx=Math.max(0,Math.min(m.n-wn,px-wn/2)),sy=Math.max(0,Math.min(m.n-wn,py-wn/2)),k=s/wn;
  ctx.fillStyle='#000';ctx.fillRect(x0-2,y0-2,s+4,s+4);ctx.imageSmoothingEnabled=false;ctx.drawImage(m.c,sx,sy,wn,wn,x0,y0,s,s);ctx.drawImage(m.f,sx,sy,wn,wn,x0,y0,s,s);
  const q=P.qt;if(q&&!q.dead){const qx=x0+(q.x/TS/m.cs-sx)*k,qy=y0+(q.y/TS/m.cs-sy)*k;if(qx>x0&&qx<x0+s&&qy>y0&&qy<y0+s){ctx.fillStyle='#f22';ctx.fillRect(qx-3,qy-3,6,6);ctx.strokeStyle='#fff';ctx.strokeRect(qx-3,qy-3,6,6)}}
  for(const d of dr)if(d.t=='dport'){const qx=x0+(d.x/TS/m.cs-sx)*k,qy=y0+(d.y/TS/m.cs-sy)*k;if(qx>x0&&qx<x0+s&&qy>y0&&qy<y0+s){ctx.fillStyle='#b6f';ctx.fillRect(qx-2,qy-2,4,4)}}
@@ -80,4 +80,4 @@ upd=function(dt){up13(dt);if(!P||scene!='play')return;
  if(mode=='realm'&&PATH[(P.y/TS|0)*GW+(P.x/TS|0)]){let mx=(keys.d?1:0)-(keys.a?1:0)+P.mx,my=(keys.s?1:0)-(keys.w?1:0)+P.my;const l=Math.hypot(mx,my);if(l>.1){if(l>1){mx/=l;my/=l}const e=spdP()*.18*dt;mv(P,mx*e,my*e,4);P.onRoad=1;if(Math.random()<.2)pt.push({x:P.x+Math.random()*6-3,y:P.y+4,vx:Math.random()*10-5,vy:-6-Math.random()*6,l:.3,c:'#b08c58'});return}}
  P.onRoad=0};
 const hud14=hud;
-hud=function(){hud14();if(mode=='dungeon'&&!ui)mini();if(P.onRoad&&mode=='realm')txt('ROAD  +18% SPEED',W-10,38,9,'#e8c070','right');if(BIGMAP)bigMap()};
+hud=function(){hud14();if(mode=='dungeon'&&!ui)mini();if(P.onRoad&&mode=='realm')txt('ROAD  +18% SPEED',W-10,(globalThis.HUDX?HUDX.nexusY(124)+30:38),9,'#e8c070','right');if(BIGMAP)bigMap()};
