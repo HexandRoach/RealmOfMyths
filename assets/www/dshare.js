@@ -21,6 +21,7 @@ enterDungeon=function(k){
  en.forEach((e,i)=>{e.dnet=i+1});D.ids=en.length;D.on=1;D.inst=String(pid);D.host=0;
  let h=0;try{for(let i=0;i<bio.length;i++)h=(h*31+bio[i])|0}catch(e){}
  send({t:'denter',inst:D.inst,cs:(h>>>0).toString(36)+'.'+en.length})};
+const die0=die;die=function(){if(D.on){send({t:'dexit'});D.on=0;D.inst='';D.host=0}return die0.apply(this,arguments)};
 const ex0=exitDungeon;
 exitDungeon=function(){if(D.on)send({t:'dexit'});D.on=0;D.inst='';D.host=0;D.bq.length=0;return ex0.apply(this,arguments)};
 for(const n of['enterNexus','enterRealm','start']){const f=globalThis[n];if(typeof f==='function')globalThis[n]=function(){if(D.on){send({t:'dexit'});D.on=0;D.inst='';D.host=0}return f.apply(this,arguments)}}

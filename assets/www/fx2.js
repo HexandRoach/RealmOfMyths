@@ -24,7 +24,7 @@ function pj(style,col,sz){const key=style+'|'+col+'|'+sz;if(PJC[key])return PJC[
  return PJC[key]=c}
 const STY={dagger:['dagger',1],kris:['dagger',1],bow:['arrow',0],huntbow:['arrow',0],sword:['slash',0],katana:['slash',0],katana2:['slash',0],axe:['axe',1],star:['star',1],lute:['note',0],skull:['skull',0],staff:['bolt',0],orb:['orb',0],wand:['bolt',0],fan:['flame',0],rattle:['orb',0],hammer:['axe',1],scythe:['slash',0],chakram:['ring',1],pyre:['flame',0],trident:['spear',0]};
 function estyle(col){const q=rgb(col||'#fff'),r=q[0],g=q[1],b=q[2];if(r>190&&g<170&&b<120)return'flame';if(b>170&&r<190)return'shard';if(g>170&&r<200&&b<200)return'orb';if(r>200&&g>200&&b>200)return'dagger';return'orb'}
-function drawB(b,en_){let st,spin,col=b.col||'#fff',sz=b.sz||3;if(en_){st=estyle(col);spin=st=='dagger'}else{const w=HWT[P.c.id],t=b.pet?['bolt',0]:(STY[w]||['orb',0]);st=t[0];spin=t[1]}
+function drawB(b,en_){let st,spin,col=b.col||'#fff',sz=b.sz||3;if(en_){st=estyle(col);spin=st=='dagger'}else{const w=HWT[b.hero||P.c.id],t=b.pet?['bolt',0]:(STY[w]||['orb',0]);st=t[0];spin=t[1]}
  const c=pj(st,col,Math.min(8,sz)),mv_=Math.atan2(b.vy,b.vx),a=spin?T*16+(b.x+b.y)*.12:(b.vx||b.vy?mv_:(b.a||0));ctx.save();ctx.translate(b.x,b.y);ctx.rotate(a);if(!spin&&st=='orb'&&!en_)ctx.scale(1+.12*Math.sin(T*20+b.x),1);ctx.drawImage(c,-c.width/2,-c.height/2);ctx.restore()}
 let RP=null,RE=null;
 const d22=draw;

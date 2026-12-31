@@ -156,7 +156,7 @@ function graveMsg(c,m){
  if(m.t==='graves'){const a=String(m.a||'').slice(0,40),now=Date.now();c.send({t:'graves',a,l:(GRAVES.get(a)||[]).filter(g=>now-g.t<36*36e5)});return true}
  return false}
 const DUNI=new Map();
-function dunLeave(c){const i=c.dun;if(!i)return;c.dun=null;const I=DUNI.get(i);if(!I)return;I.members.delete(c.id);if(!I.members.size){DUNI.delete(i);return}if(I.host===c.id){I.host=[...I.members][0];for(const id of I.members){const o=C.get(id);if(o)o.send({t:'dhost',inst:i,host:I.host})}}}
+function dunLeave(c){const i=c.dun;if(!i)return;c.dun=null;if(c.area==='dun:'+i)c.area='';const I=DUNI.get(i);if(!I)return;I.members.delete(c.id);if(!I.members.size){DUNI.delete(i);return}if(I.host===c.id){I.host=[...I.members][0];for(const id of I.members){const o=C.get(id);if(o)o.send({t:'dhost',inst:i,host:I.host})}}}
 function dunMsg(c,m){
  const t=m.t;if(t!=='denter'&&t!=='dexit'&&t!=='ds'&&t!=='db'&&t!=='dh'&&t!=='dk'&&t!=='dz')return false;
  const sid=s=>String(s||'').replace(/[^A-Za-z0-9_\-]/g,'').slice(0,40);
@@ -173,7 +173,7 @@ function dunMsg(c,m){
  return true}
 function liveMsg(c,m){if(dunMsg(c,m)||graveMsg(c,m))return true;
  const same=f=>{for(const o of C.values())if(o!==c&&o.hi&&o.area===c.area&&!blocked(c,o))f(o)},inRealm=typeof c.area==='string'&&/^(realm|dun):/.test(c.area),sid=s=>String(s||'').replace(/[^A-Za-z0-9_\-]/g,'').slice(0,24);
- if(m.t==='sh'){if(!socialBudget(c,'shBudget',40,30))return true;const s={t:'sh',i:c.id,x:Math.round(num(m.x)),y:Math.round(num(m.y)),a:+num(m.a).toFixed(3),v:Math.max(10,Math.min(500,num(m.v))),rg:Math.max(10,Math.min(900,num(m.rg)||300)),col:String(m.col||'#fff').slice(0,9),sz:Math.max(1,Math.min(10,num(m.sz)||3))};same(o=>{if(Math.hypot(o.x-c.x,o.y-c.y)<700)o.send(s)});return true}
+ if(m.t==='sh'){if(!socialBudget(c,'shBudget',40,30))return true;const s={t:'sh',i:c.id,x:Math.round(num(m.x)),y:Math.round(num(m.y)),a:+num(m.a).toFixed(3),v:Math.max(10,Math.min(500,num(m.v))),rg:Math.max(10,Math.min(900,num(m.rg)||300)),col:String(m.col||'#fff').slice(0,9),sz:Math.max(1,Math.min(10,num(m.sz)||3)),pi:m.pi?1:0};same(o=>{if(Math.hypot(o.x-c.x,o.y-c.y)<700)o.send(s)});return true}
  if(m.t==='bg'){if(!inRealm||!socialBudget(c,'bgBudget',10,1))return true;const id=sid(m.id),items=Array.isArray(m.items)?m.items.slice(0,8):[];if(!id||!items.length||JSON.stringify(items).length>3000)return true;const s={t:'bg',id,x:Math.round(num(m.x)),y:Math.round(num(m.y)),col:String(m.col||'brown').slice(0,10),items,l:Math.max(5,Math.min(300,num(m.l)||60))};same(o=>o.send(s));return true}
  if(m.t==='bs'){if(!inRealm||!socialBudget(c,'bsBudget',20,5))return true;const id=sid(m.id),items=Array.isArray(m.items)?m.items.slice(0,8):[];if(!id||JSON.stringify(items).length>3000)return true;same(o=>o.send({t:'bs',id,items}));return true}
  if(m.t==='dp'){if(!inRealm||!socialBudget(c,'dpBudget',5,.5))return true;const id=sid(m.id);if(!id)return true;same(o=>o.send({t:'dp',id,x:Math.round(num(m.x)),y:Math.round(num(m.y)),k:Math.max(0,Math.min(60,m.k|0)),g:Math.max(0,Math.min(5,m.g|0)),f:m.f?1:0,l:Math.max(5,Math.min(600,num(m.l)||120))}));return true}

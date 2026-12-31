@@ -8,13 +8,13 @@ let seq=0,sock=null,shotT=0,shotN=30;const rp=[];
 const newId=()=>(NET.me?NET.me.id:0)+'-'+(++seq)+'-'+(Date.now()%1e6);
 // my shots, shown to nearby players
 const bul0=bul;bul=function(L,x,y,a,v,d,o){const r=bul0.apply(this,arguments);
- if(L===pb&&o&&online()&&scene==='play'){const now=performance.now();shotN=Math.min(30,shotN+(now-shotT)/1000*25);shotT=now;if(shotN>=1){shotN--;send({t:'sh',x,y,a,v,rg:o.rg||300,col:o.col||'#fff',sz:o.sz||3})}}
+ if(L===pb&&o&&online()&&scene==='play'){const now=performance.now();shotN=Math.min(30,shotN+(now-shotT)/1000*25);shotT=now;if(shotN>=1){shotN--;send({t:'sh',x,y,a,v,rg:o.rg||300,col:o.col||'#fff',sz:o.sz||3,pi:o.pi?1:0})}}
  return r};
 // bag changes are shared
 const take0=takeItem;takeItem=function(nb,i){const r=take0.apply(this,arguments);if(nb&&nb.net)send({t:'bs',id:nb.net,items:nb.items});return r};
 function attach(){const w=NET.ws;if(sock===w)return;sock=w;if(!w)return;
  w.addEventListener('message',ev=>{if(NET.ws!==w)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}
-  if(m.t==='sh'){if(rp.length<300)rp.push({x:m.x,y:m.y,a:m.a,vx:Math.cos(m.a)*m.v,vy:Math.sin(m.a)*m.v,life:m.rg/m.v,col:m.col,sz:m.sz})}
+  if(m.t==='sh'){if(pb.length<400){const r=NET.R&&NET.R[m.i];bul0(pb,m.x,m.y,m.a,m.v,0,{rg:m.rg,col:m.col,sz:m.sz,pi:m.pi?1:0,rem:1,hero:r&&r.h||undefined})}}
   else if(m.t==='bg'&&(mode==='realm'||mode==='dungeon')){if(!dr.some(d=>d.net===m.id))dr.push({x:m.x,y:m.y,t:'bag',items:m.items,col:m.col,l:m.l,net:m.id,rem:1})}
   else if(m.t==='bs'){const d=dr.find(q=>q.net===m.id&&q.t==='bag');if(d){if(m.items.length){d.items=m.items;d.col=bagCol(m.items)}else d.l=0}}
   else if(m.t==='dp'&&mode==='realm'){if(!dr.some(d=>d.net===m.id))dr.push({x:m.x,y:m.y,t:'dport',k:m.k,g:m.g||undefined,f:m.f?1:undefined,l:m.l,net:m.id,rem:1})}})}
