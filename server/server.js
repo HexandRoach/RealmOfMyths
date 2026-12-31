@@ -142,7 +142,7 @@ setInterval(()=>{for(const c of C.values())c.msgs=0},1000);
 setInterval(()=>{const by=new Map();for(const c of C.values())if(c.hi&&c.area){if(!by.has(c.area))by.set(c.area,[]);by.get(c.area).push(c)}
  for(const g of by.values())for(const c of g){const l=[];for(const o of g){if(o===c||blocked(c,o))continue;l.push({i:o.id,n:o.name,h:o.hero,s:o.eq,L:o.L,hp:+o.hp.toFixed(2),x:Math.round(o.x),y:Math.round(o.y),f:o.f,p:o.party,d:o.d||'down',k:o.k||0,st:(o.party&&o.party===c.party)?(o.st||[]):[]})}
   l.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y));c.send({t:'ps',l:l.slice(0,40)})}
- for(const c of C.values())if(c.hi&&!c.area)c.send({t:'ps',l:[]})},100);
+ for(const c of C.values())if(c.hi&&!c.area)c.send({t:'ps',l:[]})},50);
 srv.listen(PORT,()=>console.log('Realm of Myths server listening on port '+PORT+'\nPlayers connect with  ws://<this-computer-ip>:'+PORT));
 
 const GRAVES=new Map(),GFILE=process.env.GRAVES_FILE||require('path').join(__dirname,'graves.json');let gT=0;

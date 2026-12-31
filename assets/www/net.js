@@ -47,7 +47,7 @@ genBig=function(n){const it=gb0(n);let s=(Math.floor(Date.now()/864e5)*265443576
 // ---- per-frame
 let tS=0;
 const up60=upd;
-upd=function(dt){up60(dt);if(N.st=='on'&&P&&scene=='play'){tS-=dt;if(tS<=0){tS=.1;send({t:'pos',a:area(),x:P.x,y:P.y,f:P.face<0?-1:1,d:(typeof pdir==='function'?pdir():'down'),st:(globalThis.STATUS?STATUS.list.map(e=>[e.id,Math.round(e.t*10)/10]).slice(0,8):[]),k:(P.shoot&&P.cd>.55/rateP()?1:0),h:P.c.id,L:P.L,hp:P.hp/mhp(),eq:save.cos&&save.cos.eq?save.cos.eq[P.c.id]||{}:{}})}
+upd=function(dt){up60(dt);if(N.st=='on'&&P&&scene=='play'){tS-=dt;if(tS<=0){tS=.05;send({t:'pos',a:area(),x:P.x,y:P.y,f:P.face<0?-1:1,d:(typeof pdir==='function'?pdir():'down'),st:(globalThis.STATUS?STATUS.list.map(e=>[e.id,Math.round(e.t*10)/10]).slice(0,8):[]),k:(P.shoot&&P.cd>.55/rateP()?1:0),h:P.c.id,L:P.L,hp:P.hp/mhp(),eq:save.cos&&save.cos.eq?save.cos.eq[P.c.id]||{}:{}})}
   if(!N.friT||Date.now()-N.friT>15000){N.friT=Date.now();askOnline()}}
  for(const k in N.R){const r=N.R[k],q=Math.min(1,dt*12);r.x+=(r.tx-r.x)*q;r.y+=(r.ty-r.y)*q}
  N.reqs=N.reqs.filter(r=>Date.now()-r.t<25000);
