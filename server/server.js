@@ -80,7 +80,7 @@ module.exports=function(getClients){
    if(P.order.length===P.n)finishMap(R);return true}
   if(m.t==='rhit'){const R=realms.get(c.area);if(!R||!R.ready)return true;
    const b=c.hitB||(c.hitB={n:60,at:Date.now()});const now=Date.now();b.n=Math.min(60,b.n+(now-b.at)/1000*50);b.at=now;if(b.n<1)return true;b.n--;
-   const e=R.en.get(+m.i),d=+m.d;if(!e||!(d>0))return true;if(Math.hypot(e.x-c.x,e.y-c.y)>VIEW+150)return true;
+   const e=R.en.get(+m.i),d=+m.d;if(!e||!(d>0))return true;if(Math.hypot(e.x-c.x,e.y-c.y)>1000||!dmgOK(c,Math.min(d,3000)))return true;
    e.hp-=Math.min(d,3000);e.by.add(c.id);e.last=c.id;if(e.hp<=0)kill(R,e);return true}
   return false}
  function kill(R,e){R.en.delete(e.id);const kid=e.last&&e.by.has(e.last)?e.last:[...e.by][0],kc=getClients().get(kid);for(const c of players(R.a)){const d=Math.hypot(e.x-c.x,e.y-c.y),w=c.id===kid?1:(e.by.has(c.id)?3:(kc&&kc.party&&c.party===kc.party&&d<=600?3:0));if(d<VIEW+250||w>0)c.send({t:'rk',i:e.id,x:Math.round(e.x),y:Math.round(e.y),w,xp:e.def.xp})}}
@@ -168,7 +168,7 @@ function dunMsg(c,m){
  if(t==='ds'){if(I.host!==c.id||!Array.isArray(m.e)||!socialBudget(c,'dsBudget',20,12))return true;const e=m.e.slice(0,130).map(q=>Array.isArray(q)?[q[0]|0,Math.round(num(q[1])),Math.round(num(q[2])),Math.max(1,Math.min(100,q[3]|0)),String(q[4]||'').slice(0,24)]:null).filter(Boolean);members(o=>{if(o!==c)o.send({t:'ds',e})});return true}
  if(t==='db'){if(I.host!==c.id||!Array.isArray(m.b)||!socialBudget(c,'dbBudget',40,30))return true;const b=m.b.slice(0,200).map(q=>Array.isArray(q)?[Math.round(num(q[0])),Math.round(num(q[1])),+num(q[2]).toFixed(3),Math.round(num(q[3])),Math.round(num(q[4])),Math.round(num(q[5])),Math.max(1,Math.min(10,num(q[6])||3)),String(q[7]||'#f77').slice(0,9)]:null).filter(Boolean);members(o=>{if(o!==c)o.send({t:'db',b})});return true}
  if(t==='dz'){if(I.host!==c.id||!socialBudget(c,'dzBudget',30,20))return true;const z=Array.isArray(m.z)?m.z.slice(0,9).map(v=>typeof v==='string'?v.slice(0,16):num(v)):null;if(!z)return true;members(o=>{if(o!==c)o.send({t:'dz',k:m.k==='t'?'t':'h',z})});return true}
- if(t==='dh'){if(I.host===c.id||!socialBudget(c,'dhBudget',80,60))return true;const h=C.get(I.host);if(h)h.send({t:'dh',i:m.i|0,d:Math.max(0,Math.min(3000,num(m.d))),f:c.id});return true}
+ if(t==='dh'){if(I.host===c.id||!socialBudget(c,'dhBudget',80,60)||!dmgOK(c,Math.max(0,Math.min(3000,num(m.d)))))return true;const h=C.get(I.host);if(h)h.send({t:'dh',i:m.i|0,d:Math.max(0,Math.min(3000,num(m.d))),f:c.id});return true}
  if(t==='dk'){if(I.host!==c.id)return true;const x=num(m.x),y=num(m.y),k=m.k|0,by=Array.isArray(m.by)?m.by.slice(0,12).map(v=>v|0):[],xp=Math.max(0,Math.min(1e6,num(m.xp))),kc=C.get(k);
   members(o=>{const d=Math.hypot(o.x-x,o.y-y),w=o.id===k?1:(by.includes(o.id)?3:(kc&&kc.party&&o.party===kc.party&&d<=600?3:0));o.send({t:'dk',i:m.i|0,x:Math.round(x),y:Math.round(y),w,xp})});return true}
  return true}
@@ -184,13 +184,36 @@ const SOCIAL_DUNGEONS=["Redcap Warren", "Duat Catacombs", "Muspel Forge", "Drown
 let socialId=1;
 function socialText(s){return typeof s==='string'?Array.from(s.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim()).slice(0,160).join(''):''}
 function socialBudget(c,key,capacity,refill){const now=Date.now(),b=c[key]||(c[key]={n:capacity,at:now});b.n=Math.min(capacity,b.n+(now-b.at)/1000*refill);b.at=now;if(b.n<1)return false;b.n--;return true}
+const DMG_CAP=+process.env.DMG_CAP||8000,DMG_RATE=+process.env.DMG_RATE||4000;
+function dmgOK(c,d){const now=Date.now(),b=c.dmgB||(c.dmgB={n:DMG_CAP,at:now,warn:0});b.n=Math.min(DMG_CAP,b.n+(now-b.at)/1000*DMG_RATE);b.at=now;if(d>b.n){if(now-b.warn>10000){b.warn=now;console.log('damage limit hit:',c.name,Math.round(d))}return false}b.n-=d;return true}
+const BAD_WORDS=/\b(f+u+c+k\w*|sh[i1]+t+\w*|b[i1]tch\w*|c[u]nt\w*|n[i1]gg\w*|f[a4]gg?[o0]t\w*|r[e3]tard\w*|wh[o0]re\w*|sl[u]t\w*|d[i1]ck\w*|p[u]ssy|a[s$]{2}hole\w*)\b/gi;
+const chatFilter=t=>t.replace(BAD_WORDS,w=>'*'.repeat(w.length));
+function chatReport(c,text){
+ const rest=text.slice(8).trim();let t=null;
+ for(const o of C.values())if(o.hi&&o!==c&&rest.toLowerCase().startsWith(o.name.toLowerCase())&&(!t||o.name.length>t.name.length))t=o;
+ if(!t){c.send({t:'chaterror',text:'Player not found. Use /report NAME reason'});return true}
+ if(!socialBudget(c,'repBudget',3,.01)){c.send({t:'chaterror',text:'Too many reports. Try again later.'});return true}
+ const now=Date.now(),who=c.key||('n:'+c.name),reps=t.reps||(t.reps=new Map());
+ for(const [k,v] of reps)if(now-v>600000)reps.delete(k);reps.set(who,now);
+ const reason=rest.slice(t.name.length).trim().slice(0,80);
+ try{require('fs').appendFileSync(require('path').join(__dirname,'reports.log'),JSON.stringify({at:new Date(now).toISOString(),reporter:c.name,reported:t.name,reason,last:t.lastChat||[],reports10min:reps.size})+'\n')}catch(e){}
+ console.log('report:',c.name,'->',t.name,reason);
+ c.blk.add(t.name.toLowerCase());
+ c.send({t:'chaterror',text:'Report sent for '+t.name+'. You will no longer see their messages.'});
+ if(reps.size>=3&&!(t.muteUntil>now)){t.muteUntil=now+600000;t.send({t:'chaterror',text:'You are muted for 10 minutes after player reports.'});console.log('auto-muted',t.name)}
+ return true}
+function chatOut(c,text){
+ if(text[0]==='/'){if(text.toLowerCase().startsWith('/report '))return chatReport(c,text);c.send({t:'chaterror',text:'Commands: /report NAME reason (or click a chat line)'});return true}
+ const now=Date.now();if(c.muteUntil>now){c.send({t:'chaterror',text:'You are muted for '+Math.ceil((c.muteUntil-now)/60000)+' more min after reports.'});return true}
+ const f=chatFilter(text);(c.lastChat||(c.lastChat=[])).push(f);if(c.lastChat.length>3)c.lastChat.shift();
+ socialBroadcast(c,{t:'chat',id:c.id,n:c.name,text:f,at:now,a:c.area});return true}
 function socialBroadcast(c,m){for(const o of C.values())if(o.hi&&!blocked(c,o))o.send(m)}
 function socialMsg(c,m){
  if(m.t==='socialHello'){c.send({t:'socialReady',v:1});return true}
  if(m.t==='chat'){
   const text=socialText(m.text);if(!text)return true;
   if(!socialBudget(c,'chatBudget',3,1)){c.send({t:'chaterror',text:'Please wait before sending another message.'});return true}
-  socialBroadcast(c,{t:'chat',id:c.id,n:c.name,text,at:Date.now(),a:c.area});return true;
+  return chatOut(c,text);
  }
  if(m.t==='dungeon'){
   if(!c.area.startsWith('realm:')||!Number.isInteger(m.k)||m.k<0||m.k>=SOCIAL_DUNGEONS.length||!Number.isInteger(m.g)||m.g<1||m.g>5)return true;
