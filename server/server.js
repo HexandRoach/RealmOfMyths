@@ -58,7 +58,16 @@ module.exports=function(getClients){
  const realms=new Map();
  const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const players=a=>{const o=[];for(const c of getClients().values())if(c.hi&&c.area===a&&!c.dead)o.push(c);return o};
- function getRealm(a){let R=realms.get(a);if(!R){R={a,ready:false,parts:{},need:0,defs:[],byId:{},bmon:{},en:new Map(),nid:1,last:Date.now(),spawnT:{},blk:null,GW:0,cg:0,bio:null,zone:null};realms.set(a,R)}return R}
+ const fsx=require('fs'),pth=require('path'),MAPDIR=process.env.MAPS_DIR||pth.join(__dirname,'maps'),DEFF=pth.join(MAPDIR,'defs.json');
+ let DC=null;
+ function loadDefsCache(){if(DC!==null)return DC;DC=false;try{const j=JSON.parse(fsx.readFileSync(DEFF,'utf8'));if(Array.isArray(j.defs)&&j.defs.length&&j.sum){DC={defs:j.defs,sum:String(j.sum),bmon:j.bmon&&typeof j.bmon==='object'?j.bmon:{}}}}catch(e){}return DC}
+ function saveDefs(R){try{if(!R.sum||!R.defs.length)return;fsx.mkdirSync(MAPDIR,{recursive:true});fsx.writeFileSync(DEFF,JSON.stringify({sum:R.sum,defs:R.defs.map(d=>{const o=Object.assign({},d);delete o.i;return o}),bmon:R.bmon}));DC=null;console.log('monster table saved ('+R.defs.length+' types)')}catch(e){console.log('could not save monster table:',e.message)}}
+ function saveMap(R,raw){try{const h=/^realm:([a-z0-9]+)/.exec(R.a);if(!h)return;fsx.mkdirSync(MAPDIR,{recursive:true});const hd=Buffer.alloc(4);hd.writeUInt16LE(R.GW,0);hd.writeUInt16LE(R.cg,2);fsx.writeFileSync(pth.join(MAPDIR,h[1]+'.bin'),Buffer.concat([hd,raw]));const fl=fsx.readdirSync(MAPDIR).filter(f=>f.endsWith('.bin')).map(f=>[f,fsx.statSync(pth.join(MAPDIR,f)).mtimeMs]).sort((a,b)=>b[1]-a[1]);for(const x of fl.slice(20))fsx.unlinkSync(pth.join(MAPDIR,x[0]))}catch(e){console.log('could not save map:',e.message)}}
+ function preload(R){try{const h=/^realm:([a-z0-9]+)/.exec(R.a),dc=loadDefsCache();if(!h||!dc)return;const f=pth.join(MAPDIR,h[1]+'.bin');if(!fsx.existsSync(f))return;const b=fsx.readFileSync(f),gw=b.readUInt16LE(0),cg=b.readUInt16LE(2),raw=b.subarray(4),bl=Math.ceil(gw*gw/8);
+  if(!(gw>=64&&gw<=4096&&cg>=8&&cg<=1024)||raw.length!==bl+2*cg*cg)return;
+  R.defs=dc.defs.map(d=>Object.assign({},d));R.byId={};R.defs.forEach((d,i)=>{d.i=i;R.byId[d.id]=d});R.bmon=dc.bmon;R.sum=dc.sum;R.fromDisk=true;
+  R.GW=gw;R.cg=cg;R.blk=raw.subarray(0,bl);R.bio=raw.subarray(bl,bl+cg*cg);R.zone=raw.subarray(bl+cg*cg);R.ready=true;console.log('realm loaded from disk',R.a)}catch(e){console.log('preload failed:',e.message)}}
+ function getRealm(a){let R=realms.get(a);if(!R){R={a,ready:false,parts:{},need:0,defs:[],byId:{},bmon:{},en:new Map(),nid:1,last:Date.now(),spawnT:{},blk:null,GW:0,cg:0,bio:null,zone:null};realms.set(a,R);preload(R)}return R}
  const solid=(R,x,y)=>{const tx=x/TS|0,ty=y/TS|0;if(x<0||y<0||tx>=R.GW||ty>=R.GW)return true;const i=ty*R.GW+tx;return (R.blk[i>>3]>>(i&7)&1)===1};
  const canMove=(R,x,y,r)=>!solid(R,x-r,y-r)&&!solid(R,x+r,y-r)&&!solid(R,x-r,y+r)&&!solid(R,x+r,y+r);
  const coarse=(R,arr,x,y)=>{const cx=clamp(x/TS/8|0,0,R.cg-1),cy=clamp(y/TS/8|0,0,R.cg-1);return arr[cy*R.cg+cx]};
@@ -67,14 +76,17 @@ module.exports=function(getClients){
    const gw=R.parts.GW,cg=R.parts.cg,blkLen=Math.ceil(gw*gw/8);
    if(raw.length!==blkLen+2*cg*cg)throw Error('bad map size');
    R.GW=gw;R.cg=cg;R.blk=raw.subarray(0,blkLen);R.bio=raw.subarray(blkLen,blkLen+cg*cg);R.zone=raw.subarray(blkLen+cg*cg);
-   R.ready=true;R.parts={};console.log('realm map ready',R.a,gw+'x'+gw);announce(R)}
+   R.ready=true;saveMap(R,raw);R.parts={};console.log('realm map ready',R.a,gw+'x'+gw);announce(R)}
   catch(e){console.log('realm map rejected:',e.message);R.parts={};R.need=0}}
  function announce(R){for(const c of players(R.a)){c.rrA=R.a;c.send({t:'rready',ids:R.defs.map(d=>d.id)})}}
  function msg(c,m){
+  if(m.t==='rsum'){const R=(typeof c.area==='string'&&c.area.startsWith('realm:'))?getRealm(c.area):null,s=String(m.s||'').slice(0,40);
+   if(R&&s){if(R.fromDisk&&R.sum&&s!==R.sum){console.log('monster table changed, asking for a new upload',R.a);R.ready=false;R.fromDisk=false;R.defs=[];R.byId={};R.en.clear();R.blk=null;R.need=0;R.sum=s}else if(!R.sum)R.sum=s}
+   return true}
   if(m.t==='rdef'){const R=getRealm(c.area);if(!c.area.startsWith('realm:')||R.defs.length)return true;
    const defs=Array.isArray(m.en)?m.en.slice(0,200).filter(d=>d&&typeof d.id==='string'&&d.hp>0&&d.hp<1e6).map(d=>({id:String(d.id).slice(0,24),hp:+d.hp,spd:clamp(+d.spd||0,0,200),dmg:clamp(+d.dmg||0,0,500),xp:+d.xp||0,mvt:String(d.mvt||'still'),atk:String(d.atk||'none'),t:+d.t||0,r:clamp(+d.r||8,2,40),boss:d.boss?1:0,pk:Array.isArray(d.pk)?[+d.pk[0]||1,+d.pk[1]||1]:[1,1]})):[];
    R.defs=defs;R.byId={};defs.forEach((d,i)=>{d.i=i;R.byId[d.id]=d});R.bmon={};if(m.bmon&&typeof m.bmon==='object')for(const k of Object.keys(m.bmon).slice(0,64))if(Array.isArray(m.bmon[k]))R.bmon[k]=m.bmon[k].filter(x=>R.byId[x]).slice(0,12);
-   if(R.ready)announce(R);return true}
+   saveDefs(R);if(R.ready)announce(R);return true}
   if(m.t==='rmap'){const R=getRealm(c.area);if(R.ready||!c.area.startsWith('realm:'))return true;const p=R.parts;
    if(!p.data||m.i===0){R.parts={data:{},order:[],GW:Math.floor(+m.gw),cg:Math.floor(+m.cg),gz:!!m.gz,n:Math.floor(+m.n)};if(!(R.parts.GW>=64&&R.parts.GW<=4096&&R.parts.cg>=8&&R.parts.cg<=1024&&R.parts.n>=1&&R.parts.n<=40)){R.parts={};return true}}
    const P=R.parts;if(!P.data||typeof m.d!=='string'||m.d.length>400000)return true;const buf=Buffer.from(m.d,'base64');P.data[m.i]=buf;if(!P.order.includes(m.i))P.order.push(m.i);P.order.sort((a,b)=>a-b);

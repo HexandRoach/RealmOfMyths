@@ -1,4 +1,8 @@
-OK server/server.js [server asks for the map every 5s, rotating players]
-OK assets/www/index.html [coopfix.js added]
-OK desktop/package.json [version 1.0.49 -> 1.0.50]
-OK CHANGELOG_1.0.50.md
+OK server/server.js [server cache helpers]
+OK server/server.js [server loads saved realm]
+OK server/server.js [server saves the map]
+OK server/server.js [server saves the monster table]
+OK server/server.js [server checks the monster table]
+OK assets/www/index.html [scripts added]
+OK desktop/package.json [version 1.0.50 -> 1.0.51]
+OK CHANGELOG_1.0.51.md
