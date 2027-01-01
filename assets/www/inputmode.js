@@ -2,8 +2,10 @@
 (function(){'use strict';
 if(typeof hud!=='function'||typeof upd!=='function')return;
 const PC=()=>!!(globalThis.MENUX&&MENUX.PC);
-const M=globalThis.INPM=globalThis.INPM||{v:PC()?'kb':'touch'};M.v=PC()?'kb':'touch';
-const set=v=>{if(M.v!==v)M.v=v};
+let X=globalThis.INPM;const dsc=X&&Object.getOwnPropertyDescriptor(X,'v'),canWrite=!X||(!!dsc&&'value' in dsc&&dsc.writable!==false&&!Object.isFrozen(X));
+if(!X){try{X=globalThis.INPM={v:PC()?'kb':'touch'}}catch(e){X=null}}
+const M={v:PC()?'kb':'touch'};
+const set=v=>{if(M.v===v)return;M.v=v;if(X&&canWrite){try{X.v=v}catch(e){}}};
 addEventListener('touchstart',()=>set('touch'),{capture:true,passive:true});
 addEventListener('keydown',()=>set('kb'),true);
 const fromTouch=e=>!!(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents);
