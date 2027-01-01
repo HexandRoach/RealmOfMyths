@@ -78,7 +78,7 @@ module.exports=function(getClients){
  function wakeG(R,e){const g=e.ldr||e.id;for(const o of R.en.values())if(o.id===g||o.ldr===g)o.ag=1}
  function clearTiles(R,tx,ty){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const ux=tx+dx,uy=ty+dy;if(ux<0||uy<0||ux>=R.GW||uy>=R.GW)continue;const bb=coarse(R,R.bio,ux*TS,uy*TS);if(bb>=2&&bb!==5){const i=uy*R.GW+ux;R.blk[i>>3]&=~(1<<(i&7))}}}
  function mkEnt(R,def,x,y){return{id:R.nid++,def,x,y,hp:def.hp,cd:rnd()*2,ph:rnd()*6.28,wa:rnd()*6.28,wt:rnd()*2,by:new Set(),ang:rnd()*6.28,home:{x,y},ag:0}}
- function champs(R){if(R.chFor===R.defs||!R.ready||R.SX===undefined||!R.defs.length)return;R.chFor=R.defs;
+ function champs(R){if(R.chFor===R.defs||!R.ready||R.SX===undefined||!R.defs.length)return;R.chFor=R.defs;R.tdefs=null;R.edefs=null;R.tit=null;R.evBoss=null;R.evS=0;R.evs=0;bossDefs(R);
   const defs=CHERO.map((h,i)=>{const b=h.b,d={id:'H:'+i,n:b.n,hp:b.hp,spd:b.spd,dmg:b.dmg,xp:b.xp,mvt:b.mvt,atk:b.atk,t:3,r:12,boss:1,hero:1,pk:[1,1]};d.i=R.defs.length;R.defs.push(d);return d});
   const picks=CHERO.map((h,i)=>i).sort(()=>rnd()-.5);while(picks.length<12)picks.push(rnd()*CHERO.length|0);
   const used=[];let made=0;R.hd=0;R.sealed=0;
@@ -105,6 +105,80 @@ module.exports=function(getClients){
   for(const cp of R.camps){if(cp.done)continue;let hit=false;for(const p of ps)if(Math.abs(cp.x-p.x)<420&&Math.abs(cp.y-p.y)<420&&Math.hypot(cp.x-p.x,cp.y-p.y)<420){hit=true;break}
    if(!hit)continue;cp.done=1;const mk=(d,x,y)=>{if(!canMove(R,x,y,d.r*.6))return;const e={id:R.nid++,def:d,x,y,hp:d.hp,cd:rnd()*2,ph:rnd()*6.28,wa:rnd()*6.28,wt:rnd()*2,by:new Set(),ang:rnd()*6.28};R.en.set(e.id,e)};
    for(let i=0;i<6;i++)mk(o,cp.x+Math.cos(i)*34,cp.y+Math.sin(i)*34);mk(ch,cp.x,cp.y+8);console.log('bandit camp sprung',R.a)}}
+ const TITD=[
+ {id:'ymir',n:'Ymir the Frostborn',hp:40000,dmg:34,z0:1,bio:[14],mn:['frostwolf','yeti']},
+ {id:'surtr',n:'Surtr, Flamebringer',hp:46000,dmg:36,z0:2,bio:[15],mn:['ashhound','magmagolem']},
+ {id:'apophis',n:'Apophis, Devourer of Dawn',hp:44000,dmg:36,z0:1,bio:[16],mn:['mirelurker','bogwitch']},
+ {id:'cronus',n:'Cronus, Lord of Hours',hp:52000,dmg:38,z0:3,bio:[],mn:['wraith','lich']},
+ {id:'tiamat',n:'Tiamat, Mother of Chaos',hp:50000,dmg:38,z0:2,bio:[],mn:['harpy','demon']}];
+ function resendReady(R){for(const c of players(R.a))c.send({t:'rready',ids:R.defs.map(d=>d.id)})}
+ function bossDefs(R){let add=false;
+  if(!R.tdefs){R.tdefs=TITD.map((D,i)=>{const d={id:'T:'+i,n:D.n,hp:D.hp,spd:0,dmg:D.dmg,xp:3000,mvt:'still',atk:'none',t:3,r:18,boss:1,pk:[1,1]};d.i=R.defs.length;R.defs.push(d);return d});add=true}
+  if(R.evb&&!R.edefs){R.edefs=R.evb.map((b,i)=>{const d={id:'E:'+i,n:b.n,hp:b.hp,spd:b.spd,dmg:b.dmg,xp:b.xp,mvt:b.mvt,atk:b.atk,t:3,r:b.r,boss:1,pk:[1,1],fin:b.fin};d.i=R.defs.length;R.defs.push(d);return d});add=true}
+  return add}
+ function notify(ps,s){for(const p of ps)p.send({t:'rnote',s})}
+ function plainEnt(R,def,x,y){return{id:R.nid++,def,x,y,hp:def.hp,cd:rnd()*2,ph:rnd()*6.28,wa:rnd()*6.28,wt:rnd()*2,by:new Set(),ang:rnd()*6.28}}
+ function spawnTitan(R,ps){const p=ps[rnd()*ps.length|0],di=rnd()*TITD.length|0,D=TITD[di];let pos=null;
+  for(let t=0;t<900&&!pos;t++){const an=rnd()*6.283,r=900+rnd()*(t<500?900:2400),x=p.x+Math.cos(an)*r,y=p.y+Math.sin(an)*r;if(x<400||y<400||x>R.GW*TS-400||y>R.GW*TS-400)continue;
+   const b=coarse(R,R.bio,x,y);if(!(b>=2&&b<=4||b>=14))continue;if(z5of(R,x,y)<D.z0)continue;if(t<500&&D.bio.length&&!D.bio.includes(b))continue;pos={x,y}}
+  if(!pos)return false;const tx=pos.x/TS|0,ty=pos.y/TS|0;
+  for(let dy=-14;dy<=14;dy++)for(let dx=-14;dx<=14;dx++){if(dx*dx+dy*dy>200)continue;const ux=tx+dx,uy=ty+dy;if(ux<0||uy<0||ux>=R.GW||uy>=R.GW)continue;const bb=coarse(R,R.bio,ux*TS,uy*TS);if(bb>=2&&bb!==5){const i=uy*R.GW+ux;R.blk[i>>3]&=~(1<<(i&7))}}
+  const e=plainEnt(R,R.tdefs[di],pos.x,pos.y);e.bt='t';e.ti=di;e.cx=pos.x;e.cy=pos.y;e.inv=0;e.ph0=1;e.tm={};R.en.set(e.id,e);R.tit=e;
+  const dir=['EAST','SOUTH-EAST','SOUTH','SOUTH-WEST','WEST','NORTH-WEST','NORTH','NORTH-EAST'][((Math.atan2(pos.y-p.y,pos.x-p.x)/6.2832*8+8.5)|0)%8];
+  notify(ps,'A TITAN STIRS: '+D.n+' - '+dir);console.log('titan spawned',D.id,R.a);return true}
+ function titanAct(R,e,ps,dt,bul){
+  const now=Date.now()/1000,D=TITD[e.ti],def=e.def,m=def.dmg;
+  if(e.hp<def.hp&&!(e.inv>0))e.hp=Math.min(def.hp,e.hp+def.hp*.004*dt);
+  const f=e.hp/def.hp,ph=f>.66?1:f>.33?2:3,[p,d]=nearest(ps,e.x,e.y);
+  if(!p||d>560){e.pull=0;return}
+  if(ph>e.ph0){e.ph0=ph;e.inv=3;e.tm={};e.pull=0;notify(ps,def.n.toUpperCase()+' - PHASE '+ph);
+   const mk=(id,n)=>{const t=R.byId[id];if(t)for(let i=0;i<n;i++){const x=e.x+Math.cos(i*1.7)*70,y=e.y+Math.sin(i*1.7)*70;if(canMove(R,x,y,t.r*.6)){const q=plainEnt(R,t,x,y);R.en.set(q.id,q)}}};
+   if(ph===2){mk(D.mn[0],4);mk(D.mn[1],1)}else mk(D.mn[1],3)}
+  if(e.inv>0){e.inv-=dt;return}
+  if(bul.length>1200)return;
+  const a=Math.atan2(p.y-e.y,p.x-e.x),tm=e.tm||(e.tm={}),ev=(k,s)=>{if(now>=(tm[k]||0)){tm[k]=now+s;return true}return false};
+  const B=(ang,v,sz)=>bul.push([Math.round(e.x),Math.round(e.y),+ang.toFixed(3),v,Math.round(m),420,sz||4]);
+  const fan=(n,sp,v)=>{for(let i=0;i<n;i++)B(a+(i-(n-1)/2)*sp,v)},ring=(n,v,off)=>{for(let i=0;i<n;i++)B(i/n*6.2832+(off||0),v)};
+  const wall=(v,gw)=>{const gap=(rnd()*15|0)-7;for(let i=-9;i<=9;i++){if(Math.abs(i-gap)<=gw)continue;const o=i*13;bul.push([Math.round(e.x+Math.cos(a+1.5708)*o),Math.round(e.y+Math.sin(a+1.5708)*o),+a.toFixed(3),v,Math.round(m),460,3])}};
+  const zone=z=>{for(const q of ps)if(Math.hypot(q.x-z.x,q.y-z.y)<1000)q.send({t:'rz',z})};
+  const tel=(x,y,r,t,dd,n,pool)=>zone({k:'tel',x:Math.round(x),y:Math.round(y),r,t,t0:t,d:Math.round(dd),n:n||0,pool:pool||0});
+  const around=(n,rr,fn)=>{for(let i=0;i<n;i++)fn(p.x+(rnd()*2-1)*rr,p.y+(rnd()*2-1)*rr)};
+  const slow=()=>zone({k:'slow',x:Math.round(p.x),y:Math.round(p.y),r:58,t:6});
+  switch(D.id){
+   case'ymir':
+    if(ph===1){if(ev('a',1.5))fan(9,.1,130);if(ev('b',3.4))around(5,60,(x,y)=>tel(x,y,26,1.1,m*1.2,8))}
+    else if(ph===2){if(ev('a',.12)){e.sa=(e.sa||0)+.21;for(let i=0;i<3;i++)B(e.sa+i*2.094,105)}if(ev('b',2.2))fan(7,.14,140);if(ev('c',4))ring(20,90,now)}
+    else{if(now>=(e.szT||0)){e.szT=now+14;zone({k:'safe',x:Math.round(e.cx),y:Math.round(e.cy),r0:300,rmin:85,dur:12,t:12,d:Math.round(m),r:300,tk:0})}if(ev('a',1.2))fan(11,.12,140);if(ev('c',3))ring(18,110,0);if(ev('b',2.4))around(6,70,(x,y)=>tel(x,y,28,1.0,m*1.3,8))}break;
+   case'surtr':
+    if(ph===1){if(ev('a',1.3))around(3,70,(x,y)=>tel(x,y,34,1.2,m*1.3,8));if(ev('b',4.2))wall(90,1)}
+    else if(ph===2){if(ev('a',1.3))around(3,70,(x,y)=>tel(x,y,34,1.2,m*1.3,8,1));if(ev('c',4))e.dr=-(e.dr||1);if(ev('b',.08)){e.sa=(e.sa||0)+.13*(e.dr||1);for(let i=0;i<2;i++)B(e.sa+i*3.1416,120)}if(ev('d',4.5))wall(90,1)}
+    else{if(ev('a',1.1))around(5,80,(x,y)=>tel(x,y,34,1.1,m*1.4,8,1));if(ev('c',4))e.dr=-(e.dr||1);if(ev('b',.08)){e.sa=(e.sa||0)+.12*(e.dr||1);for(let i=0;i<4;i++)B(e.sa+i*1.5708,120)}if(ev('d',3))wall(100,1)}break;
+   case'apophis':
+    if(ph===1){if(ev('a',1.2))fan(3,.12,120);if(ev('b',3))tel(p.x,p.y,36,.8,0,0,1)}
+    else if(ph===2){if(ev('a',.1)){e.wh=(e.wh||0)+.1;for(let i=0;i<6;i++)B(e.wh+i*.09,100)}if(ev('b',2.5))tel(p.x,p.y,36,.8,0,0,1);if(ev('c',1.6))fan(3,.14,125)}
+    else{e.pull=1;if(ev('a',.9)){e.ro=(e.ro||0)+.2;ring(14,85,e.ro)}if(ev('b',1.4))fan(3,.12,130);if(ev('c',2.2))tel(p.x,p.y,36,.8,0,0,1)}break;
+   case'cronus':
+    if(ph===1){if(ev('a',2.2))ring(16,110,0);if(ev('b',2))fan(3,.16,140)}
+    else if(ph===2){if(ev('a',2.4))ring(20,110,0);if(ev('b',3.5))slow();if(ev('c',1.8))fan(5,.14,140)}
+    else{if(ev('a',.25)){e.sa=(e.sa||0)+.35;for(let i=0;i<4;i++)B(e.sa+i*1.5708,120)}if(ev('b',3))slow();if(ev('c',4))ring(22,90,now)}break;
+   case'tiamat':{const hs=ph===1?[0,1]:ph===2?[0,1,2,3]:[0,1,2,3,4],h=hs[(((now-(e.hT||(e.hT=now)))/4.5)|0)%hs.length],h2=ph===3?(h+2)%5:-1;
+    for(const k of(h2>=0?[h,h2]:[h])){
+     if(k===0&&ev('h0',.13))B(a+(rnd()-.5)*.08,150,3);
+     else if(k===1&&ev('h1',.1)){e.sa=(e.sa||0)+.2;for(let i=0;i<2;i++)B(e.sa+i*3.1416,115)}
+     else if(k===2&&ev('h2',2.2))wall(95,1);
+     else if(k===3&&ev('h3',1.1))for(let i=-1;i<=1;i++)B(a+i*.5,70,5);
+     else if(k===4&&ev('h4',1.8)){ring(18,100,now);around(3,70,(x,y)=>tel(x,y,28,1.0,m*1.2,6))}}break}
+  }}
+ function bossStep(R,e,ps,dt,bul){if(e.bt==='t')titanAct(R,e,ps,dt,bul);else step(R,e,ps,dt,bul)}
+ function bossTick(R,ps,dt){if(!R.ready||R.chFor!==R.defs||!R.tdefs||R.sealed)return;
+  if(R.tit&&!R.en.has(R.tit.id)){R.tit=null;R.ttT=300+rnd()*240}
+  if(!R.tit){if(R.ttT===undefined)R.ttT=150+rnd()*100;R.ttT-=dt;if(R.ttT<=0){if(!spawnTitan(R,ps))R.ttT=30}}
+  if(R.evBoss&&!R.en.has(R.evBoss.id)){if(R.evBoss.def.fin){R.evS=0;R.evs=0}R.evBoss=null}
+  const st=R.evS||0;
+  if(R.edefs&&!R.evBoss&&st<R.edefs.length&&st<3&&(R.evs||0)>=1800*(st+1)){const p=ps[rnd()*ps.length|0];
+   for(let k=0;k<20;k++){const bx=p.x+Math.cos(k)*200,by=p.y+Math.sin(k)*200;if(canMove(R,bx,by,12)){const e=plainEnt(R,R.edefs[st],bx,by);e.bt='e';e.ev=1;R.en.set(e.id,e);R.evBoss=e;R.evS=st+1;notify(ps,R.edefs[st].n.toUpperCase()+' HAS AWAKENED!');console.log('event boss',R.edefs[st].n,R.a);break}}}}
+ function bossBeacon(R,ps){if(!ps.length||!R.tit||R.chFor!==R.defs)return;const e=R.tit,m={t:'rbt',l:[['t',e.id,e.ti,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100)),e.inv>0?1:0,Math.round(e.cx),Math.round(e.cy),e.pull?1:0]]};for(const p of ps)p.send(m)}
+ function z5of(R,x,y){const b=coarse(R,R.bio,x,y),zn=coarse(R,R.zone,x,y);return b<=2?0:zn===0?1:zn===1?2:zn===2?3:4}
  function getRealm(a){let R=realms.get(a);if(!R){R={a,ready:false,parts:{},need:0,defs:[],byId:{},bmon:{},en:new Map(),nid:1,last:Date.now(),spawnT:{},blk:null,GW:0,cg:0,bio:null,zone:null};realms.set(a,R);preload(R)}return R}
  const solid=(R,x,y)=>{const tx=x/TS|0,ty=y/TS|0;if(x<0||y<0||tx>=R.GW||ty>=R.GW)return true;const i=ty*R.GW+tx;return (R.blk[i>>3]>>(i&7)&1)===1};
  const canMove=(R,x,y,r)=>!solid(R,x-r,y-r)&&!solid(R,x+r,y-r)&&!solid(R,x-r,y+r)&&!solid(R,x+r,y+r);
@@ -119,7 +193,8 @@ module.exports=function(getClients){
  function announce(R){champs(R);for(const c of players(R.a)){c.rrA=R.a;c.send({t:'rready',ids:R.defs.map(d=>d.id)})}}
  function msg(c,m){
   if(m.t==='rpos'){const R=(typeof c.area==='string'&&c.area.startsWith('realm:'))?getRealm(c.area):null;
-   if(R&&isFinite(+m.sx)&&isFinite(+m.sy)&&+m.sx>=0&&+m.sy>=0){R.SX=+m.sx;R.SY=+m.sy;if(Array.isArray(m.cp)&&!R.camps)R.camps=m.cp.slice(0,400).filter(q=>Array.isArray(q)&&isFinite(+q[0])&&isFinite(+q[1])).map(q=>({x:+q[0],y:+q[1],done:0}));saveSpawn(R);champs(R)}
+   if(R&&isFinite(+m.sx)&&isFinite(+m.sy)&&+m.sx>=0&&+m.sy>=0){R.SX=+m.sx;R.SY=+m.sy;if(Array.isArray(m.cp)&&!R.camps)R.camps=m.cp.slice(0,400).filter(q=>Array.isArray(q)&&isFinite(+q[0])&&isFinite(+q[1])).map(q=>({x:+q[0],y:+q[1],done:0}));if(Array.isArray(m.ev)&&!R.evb){const ev=m.ev.slice(0,4).filter(b=>b&&+b.hp>0&&+b.hp<1e6).map(b=>({id:String(b.id).slice(0,24),n:String(b.n||'Boss').slice(0,40),hp:+b.hp,spd:clamp(+b.spd||0,0,200),dmg:clamp(+b.dmg||0,0,500),xp:+b.xp||0,mvt:String(b.mvt||'chase').slice(0,12),atk:String(b.atk||'aim').slice(0,12),r:clamp(+b.r||12,4,40),fin:b.fin?1:0}));if(ev.length)R.evb=ev}
+   saveSpawn(R);champs(R);if(R.chFor===R.defs&&bossDefs(R))resendReady(R)}
    return true}
   if(m.t==='rsum'){const R=(typeof c.area==='string'&&c.area.startsWith('realm:'))?getRealm(c.area):null,s=String(m.s||'').slice(0,40);
    if(R&&s){if(R.fromDisk&&R.sum&&s!==R.sum){console.log('monster table changed, asking for a new upload',R.a);R.ready=false;R.fromDisk=false;R.defs=[];R.byId={};R.en.clear();R.blk=null;R.need=0;R.sum=s}else if(!R.sum)R.sum=s}
@@ -134,10 +209,10 @@ module.exports=function(getClients){
    if(P.order.length===P.n)finishMap(R);return true}
   if(m.t==='rhit'){const R=realms.get(c.area);if(!R||!R.ready)return true;
    const b=c.hitB||(c.hitB={n:60,at:Date.now()});const now=Date.now();b.n=Math.min(60,b.n+(now-b.at)/1000*50);b.at=now;if(b.n<1)return true;b.n--;
-   const e=R.en.get(+m.i),d=+m.d;if(!e||!(d>0))return true;if(Math.hypot(e.x-c.x,e.y-c.y)>1000||!dmgOK(c,Math.min(d,3000)))return true;
+   const e=R.en.get(+m.i),d=+m.d;if(!e||!(d>0))return true;if(e.inv>0)return true;if(Math.hypot(e.x-c.x,e.y-c.y)>1000||!dmgOK(c,Math.min(d,3000)))return true;
    e.hp-=Math.min(d,3000);e.by.add(c.id);e.last=c.id;if(e.home)wakeG(R,e);if(e.hp<=0)kill(R,e);return true}
   return false}
- function kill(R,e){R.score=(R.score||0)+(e.def.xp||0);R.en.delete(e.id);if(e.ch)champDone(R);const kid=e.last&&e.by.has(e.last)?e.last:[...e.by][0],kc=getClients().get(kid);for(const c of players(R.a)){const d=Math.hypot(e.x-c.x,e.y-c.y),w=c.id===kid?1:(e.by.has(c.id)?(e.ch?1:3):(kc&&kc.party&&c.party===kc.party&&d<=600?3:0));if(d<VIEW+250||w>0)c.send({t:'rk',i:e.id,x:Math.round(e.x),y:Math.round(e.y),w,xp:e.def.xp,ch:e.ch?1:0})}}
+ function kill(R,e){R.score=(R.score||0)+(e.def.xp||0);R.evs=(R.evs||0)+(e.def.xp||0);R.en.delete(e.id);if(e.ch)champDone(R);const kid=e.last&&e.by.has(e.last)?e.last:[...e.by][0],kc=getClients().get(kid);for(const c of players(R.a)){const d=Math.hypot(e.x-c.x,e.y-c.y),w=c.id===kid?1:(e.by.has(c.id)?(e.ch||e.bt?1:3):(kc&&kc.party&&c.party===kc.party&&d<=600?3:0));if(d<VIEW+250||w>0)c.send({t:'rk',i:e.id,x:Math.round(e.x),y:Math.round(e.y),w,xp:e.def.xp,ch:e.ch?1:0})}}
  function spawnAt(R,px,py){
   const a=rnd()*6.283,r=650+rnd()*300,x=px+Math.cos(a)*r,y=py+Math.sin(a)*r;if(x<30||y<30||x>R.GW*TS-30||y>R.GW*TS-30)return 0;
   const bio=coarse(R,R.bio,x,y),zn=coarse(R,R.zone,x,y);let def=null;const L=R.bmon[bio];
@@ -172,13 +247,16 @@ module.exports=function(getClients){
     case'spiral':e.ang+=.5;add(e.ang,70,dm);add(e.ang+3.14,70,dm);e.cd=.2;break;
     case'cross':for(let i=0;i<4;i++)add(i*1.5708+e.ph,70,dm);e.ph+=.3;e.cd=2;break;
     case'big':add(a,55,dm*1.5,6);e.cd=2.4;break;
+    case'boss':for(let i=0;i<24;i++)add(i*.2618+e.ph,60,dm,4);for(let i=-2;i<3;i++)add(a+i*.15,90,dm);e.ph+=.3;e.cd=1.2;break;
+    case'boss2':e.ang+=.3;for(let i=0;i<4;i++)add(e.ang+i*1.5708,70,dm,4);e.cd=.18;e.sp2=(e.sp2||0)+.18;if(e.sp2>=6){e.sp2=0;const sd=R.byId.spider;if(sd)for(let i=0;i<3;i++){const sx=e.x+i*10-10,sy=e.y+14;if(canMove(R,sx,sy,sd.r*.6)){const q={id:R.nid++,def:sd,x:sx,y:sy,hp:sd.hp,cd:rnd()*2,ph:rnd()*6.28,wa:rnd()*6.28,wt:rnd()*2,by:new Set(),ang:rnd()*6.28};R.en.set(q.id,q)}}}break;
+    case'boss3':for(let i=0;i<6;i++){e.ang+=.22;add(e.ang+i*1.0472,70,dm,4)}e.cd=.2;e.c3=(e.c3||0)+.2;if(e.c3>=3){e.c3=0;for(let i=0;i<20;i++)add(i*.314,75,dm,4)}break;
     default:e.cd=2}}}
  function tick(R,dt){
   const ps=players(R.a);if(!ps.length){if(Date.now()-R.last>600000)realms.delete(R.a);return}R.last=Date.now();
   for(const p of ps){R.spawnT[p.id]=(R.spawnT[p.id]||0)-dt;if(R.spawnT[p.id]<=0){R.spawnT[p.id]=.5;let near=0;for(const e of R.en.values())if(Math.abs(e.x-p.x)<1000&&Math.abs(e.y-p.y)<1000)near++;if(near<28&&!R.sealed)spawnAt(R,p.x,p.y)}}
-  const bul=[];for(const e of R.en.values()){const [,d]=nearest(ps,e.x,e.y);if(d>KEEP&&!e.home){R.en.delete(e.id);continue}if(e.home){homeStep(R,e,ps,dt,bul,d);continue}step(R,e,ps,dt,bul)}
+  const bul=[];for(const e of R.en.values()){const [,d]=nearest(ps,e.x,e.y);if(d>KEEP&&!e.home&&!e.bt){R.en.delete(e.id);continue}if(e.home){homeStep(R,e,ps,dt,bul,d);continue}if(e.bt){bossStep(R,e,ps,dt,bul);continue}step(R,e,ps,dt,bul)}
   if(bul.length)for(const p of ps){const mine=bul.filter(b=>Math.abs(b[0]-p.x)<VIEW+100&&Math.abs(b[1]-p.y)<VIEW+100);if(mine.length)p.send({t:'rb',b:mine.slice(0,200)})}
-  campTick(R,ps);R.ct=(R.ct||0)+dt;if(R.ct>=1){R.ct=0;beacon(R,ps)}R.bt=(R.bt||0)+dt;if(R.bt>=.1){R.bt=0;for(const p of ps){const l=[];for(const e of R.en.values()){if(Math.abs(e.x-p.x)>VIEW||Math.abs(e.y-p.y)>VIEW)continue;l.push([e.id,e.def.i,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);if(l.length>300)break}p.send({t:'rs',e:l})}}}
+  campTick(R,ps);bossTick(R,ps,dt);R.ct=(R.ct||0)+dt;if(R.ct>=1){R.ct=0;beacon(R,ps);bossBeacon(R,ps)}R.bt=(R.bt||0)+dt;if(R.bt>=.1){R.bt=0;for(const p of ps){const l=[];for(const e of R.en.values()){if(Math.abs(e.x-p.x)>VIEW||Math.abs(e.y-p.y)>VIEW)continue;l.push([e.id,e.def.i,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);if(l.length>300)break}p.send({t:'rs',e:l})}}}
  setInterval(()=>{const now=Date.now();for(const c of getClients().values())if(c.hi&&typeof c.area==='string'&&c.area.startsWith('realm:'))getRealm(c.area);for(const [a,R] of realms){
    if(!R.ready){const ps=players(a);if(R.parts&&R.parts.data&&now-R.need>15000)R.parts={};if(ps.length&&now-R.need>5000&&!(R.parts&&R.parts.data)){R.need=now;R.tries=(R.tries||0)+1;const up=ps[R.tries%ps.length];console.log('realm asks for map:',a,'from',up.name,'try',R.tries);up.send({t:'rneed',a});}continue}
    champs(R);for(const c of players(a))if(c.rrA!==a){c.rrA=a;c.send({t:'rready',ids:R.defs.map(d=>d.id)})}
