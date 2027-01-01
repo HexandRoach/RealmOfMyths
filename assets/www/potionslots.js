@@ -40,7 +40,7 @@ drawWeapon=function(){dw0.apply(this,arguments);if(!PD.length||!P||scene!=='play
 // HUD: a mana potion button next to the health potion button
 const hd0=hud;
 hud=function(){hd0.apply(this,arguments);if(!P||scene!=='play')return;
- const n=mpn();ctx.save();ctx.beginPath();ctx.arc(W-112,H-125,22,0,7);ctx.fillStyle=n>0?'rgba(50,110,220,.65)':'rgba(60,60,80,.55)';ctx.fill();ctx.restore();
+ if(globalThis.TOUCHUI&&!TOUCHUI())return;const n=mpn();ctx.save();ctx.beginPath();ctx.arc(W-112,H-125,22,0,7);ctx.fillStyle=n>0?'rgba(50,110,220,.65)':'rgba(60,60,80,.55)';ctx.fill();ctx.restore();
  txt('MP x'+n,W-112,H-121,10,'#fff','center');txt('H',W-60,H-100,8,'#fcc','center');txt('J',W-112,H-100,8,'#cdf','center');btn(W-134,H-147,44,44,useMana)};
 // inventory: a potion tray with USE and DROP
 const iv0=invUI;

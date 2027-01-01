@@ -93,13 +93,13 @@ function hud(){bar(10,10,W/3,14,P.hp/mhp(),'#e33',Math.ceil(P.hp)+'/'+Math.ceil(
  globalThis.HUDX&&HUDX.begin();for(let i=0;i<4;i++){const x=W/2-66+i*34,y=H-40,it=P.eq[SLOT[i]];ctx.fillStyle='#000';ctx.fillRect(x-1,y-1,32,32);ctx.fillStyle='#2a2438';ctx.fillRect(x,y,30,30);
   if(globalThis.PACKUI)PACKUI.hotbarSlot(it,x,y,SLOT[i]);else{txt(SL[i],x+3,y+11,9,'#778');if(it){ctx.fillStyle=TC[it.tier];ctx.fillRect(x+7,y+8,16,14);ctx.strokeStyle='#000';ctx.strokeRect(x+7,y+8,16,14);txt('T'+it.tier,x+15,y+28,9,TC[it.tier],'center')}}btn(x,y,30,30,()=>{ui=ui=='inv'?null:'inv'})}
  globalThis.HUDX&&HUDX.end();
- button(W-150,H-50,44,32,'BAG',()=>{ui=ui=='inv'?null:'inv'},'#3a2a52');
- ctx.beginPath();ctx.arc(W-60,H-125,22,0,7);ctx.fillStyle='rgba(200,40,40,.6)';ctx.fill();txt('HP x'+P.pots,W-60,H-121,10,'#fff','center');btn(W-82,H-147,44,44,usePot);
+ if(globalThis.TOUCHUI?TOUCHUI():true)button(W-150,H-50,44,32,'BAG',()=>{ui=ui=='inv'?null:'inv'},'#3a2a52');
+ if(globalThis.TOUCHUI?TOUCHUI():true){ctx.beginPath();ctx.arc(W-60,H-125,22,0,7);ctx.fillStyle='rgba(200,40,40,.6)';ctx.fill();txt('HP x'+P.pots,W-60,H-121,10,'#fff','center');btn(W-82,H-147,44,44,usePot)}
  const nb=nearBag();if(nb&&!ui)nb.items.forEach((it,i)=>{const bw=100,b={x:W/2-nb.items.length*bw/2+i*bw+2,y:H-96-(globalThis.HUDX?HUDX.lift():0),w:bw-4,h:42},cur=P.eq[it.slot],better=!cur||it.tier>cur.tier;ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeStyle=TC[it.tier];ctx.lineWidth=2;ctx.strokeRect(b.x,b.y,b.w,b.h);ctx.lineWidth=1;
   txt('T'+it.tier+' '+it.slot.toUpperCase(),b.x+4,b.y+12,10,TC[it.tier]);txt(itemName(it),b.x+4,b.y+25,9,'#fff');txt(itemStat(it),b.x+4,b.y+37,9,better?'#8f8':'#f88');btn(b.x,b.y,b.w,b.h,()=>takeItem(nb,i))});
  if(mode=='nexus'&&!ui){const n=NP.find(q=>dist(q,P)<36);if(n)button(W/2-70,H-96-(globalThis.HUDX?HUDX.lift():0),140,34,'TALK: '+n.n,()=>{ui=n.ui},'#5a3a82');else txt('Stand at the glowing portal and interact to enter the Realm',W/2,H-60-(globalThis.HUDX?HUDX.lift():0),11,'#cbf','center')}
  if(ui=='inv')invUI();else if(ui)shopUI();else pan=null;
- const a=AB();ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,7);ctx.fillStyle=P.mp>=P.c.ab.mp?'rgba(80,120,255,.6)':'rgba(80,80,80,.5)';ctx.fill();txt(P.c.ab.n,a.x,a.y+4,10,'#fff','center');
+ const a=AB();if(globalThis.TOUCHUI?TOUCHUI():true){ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,7);ctx.fillStyle=P.mp>=P.c.ab.mp?'rgba(80,120,255,.6)':'rgba(80,80,80,.5)';ctx.fill();txt(P.c.ab.n,a.x,a.y+4,10,'#fff','center')}
  for(const j of[joy.m,joy.a])if(j){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(j.ox,j.oy,40,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.arc(j.ox+j.dx*40,j.oy+j.dy*40,16,0,7);ctx.fill()}}
 const reqOk=c=>c.req.every(r=>(save.best[r[0]]||0)>=r[1]);
 function cards(){const cols=Math.max(1,Math.min(5,Math.floor((W-10)/150))),cw=(W-16)/cols-6,ch=Math.min(116,(H-84)/Math.ceil(CL.length/cols)-6);return CL.map((c,i)=>({c,x:8+(i%cols)*(cw+6),y:64+(i/cols|0)*(ch+6),w:cw,h:ch}))}

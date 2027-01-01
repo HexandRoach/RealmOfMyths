@@ -1,5 +1,7 @@
-OK assets/www/index.html [new buffs and debuffs, then the redesigned inventory]
-OK assets/www/inventory.js [the drag and drop code lets the new inventory tell it where the panel is]
-OK assets/www/potionslots.js [sickness blocks mana potions too]
-OK desktop/package.json [version 1.0.62 -> 1.0.63]
-OK CHANGELOG_1.0.63.md
+OK assets/www/index.html [input mode, key and controller hints load last]
+OK assets/www/ui.js [the BAG button only shows on touch]
+OK assets/www/ui.js [the health potion circle only shows on touch]
+OK assets/www/ui.js [the ability circle only shows on touch]
+OK assets/www/potionslots.js [the mana potion circle only shows on touch]
+OK desktop/package.json [version 1.0.63 -> 1.0.64]
+OK CHANGELOG_1.0.64.md
