@@ -1,0 +1,13 @@
+[
+ {
+  "title": "New launcher",
+  "date": "2027-01-01",
+  "text": "The launcher now updates the game before PLAY, has a settings panel (display mode, window size, frame rate cap, sound), a repair button and this news tab.",
+  "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAABaBAMAAABklR2ZAAAAGFBMVEWGaWIzHWAwHF0uGlorGVUpF1IoF1AmFk5f6u9GAAAD+klEQVR42u2Zy3LaSBSGvyNYjxvi9UQwL0DK2U4VlHmneTmmzAM4FR4gkfQAsfo4a8GZhSwjcSegsmvSvbBR0+ru71z+viD/8P8oEQEkgASQABJAAkgACSDvrnR98EgACSABJKhW8EgACSABJKhWCK0A8kY5cnLL5QPA7YhiDsAUlg90JsCM2xEwQ+6LOd3x+qUZdMcwA0Duq+pizu1oBuM5U6oOge7fD0z5seiOy+FuR6155Ef9wWDJRkWjPAKF7uxIAQQWMKez/f3Da6OWQmtxRlvTI2901kAbjMVOw1wltIDpo5YDT2tWPcC5hA9P5Zzq8fb6JThdUsDIUcyZNh38YamtJfvn7Vk37b3YHPvTeF/KGcCoNLrbYZDup8+T9lTLbT3rduTXZ0O0J7bKqBFYzPeGRWfSYo40y2FV0XIAPZ4ku1zWlvzWLT4Dud811N7Ri9lmnpR+irMCGvWlVI/m9u99ewvi43Z0FBtV7mSbCEB8QPNmWVsgM92wnmw0iI8FW33cTjV+d3fMwTdtLbS4pSa/dDZWsnivDTflN1rtM+SUbxnIeA58nbSW7NqMcjlvhdwtFzsVujs5L+HPApk0u1aK2abqyLlSvjenOmfl+nkgndGRTUN3evLo0+mxbJLxOe4+/YS4Ai/wNV6Cf6kAMF/9AQ/L6jPg1PwKbjy1ylKly2cPVW/l/xV4dN3afDs50ljdDO7uRhXPrhKzxA5K7N7yPeNQz5er1nbvh4MtzX9RBJ7yOD3HBmeCjBYG8AW4q2f20xM7DhUR5LvqTzsDpC0fdbP1h+jIVkrcQV06QV1aA6lv8qoj0YGNxF9A51dShAGAnH7SRe7CLUoACSABJIAEkAASQAJIWyX8hvj7gaxOPCAlGjxyGUieHrb1KoEkg2hwWn9D91YesXflke5Fb1tKPx+SOJVXu+cqg1zlY0YCq+zPTAarjP5NSvQxpe9emxH9oRKnyCBXGST0b1IYvkWOKF6cB0N7a/doz0x79jNmOCSKo/LIrl7AxNUy2t1ozxQx1Z6VBCK8DQjiIM9Aa5bUIfQ2RnFlU4vWNxFR39ErrxmGVfPB4I1US1eZoSaudgnlLDWSrUsixSHk2kiyspklyTm/qF89R8QgiskV+rWJ9FEYbl1Jup+KDFJtaNMQS8HoXb6/uMAjAs58BkgiYMnLwiYIPi9Dr6Zspqyyl0isOvA5pNcRwAv2WuaexbwgZs6Lf7lVx3lR5xHIzWl6oyTOMDHs2bTnqxt28ziPYCIolpB7LnCM9K4l5KZHurJnB+ClEV3+ShO44hZFjiyfVRo52ijXA5HDExT/QtBrheOKoRXOIwEkgASQABJAAkgACSAB5L2X/wDFMGrqowrNDQAAAABJRU5ErkJggg=="
+ },
+ {
+  "title": "Bosses fight smarter",
+  "date": "2026-12-31",
+  "text": "Bosses lead their shots, sidestep your bullets and speed up when low. Loot bags now drop a little away from portals."
+ }
+]

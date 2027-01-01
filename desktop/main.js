@@ -5,8 +5,14 @@ const fs = require('fs');
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 function readCfg() { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')) || {}; } catch (e) { return {}; } }
 function saveCfg(p) { try { fs.mkdirSync(path.dirname(cfgFile()), { recursive: true }); fs.writeFileSync(cfgFile(), JSON.stringify(Object.assign(readCfg(), p))); } catch (e) {} }
-let closing = false;
-let win = null, launcher = null, hosting = false, updater = null, checking = false, latest = null;
+let closing = false, repairing = false, afterNote = '';
+const RES = [[1280, 720], [1600, 900], [1920, 1080], [2560, 1440]], FPS = [0, 30, 60, 120, 144];
+function settings() {
+  const c = readCfg();
+  return { fullscreen: c.fullscreen !== false, res: RES.some(r => r[0] === c.resW && r[1] === c.resH) ? [c.resW, c.resH] : RES[0], fps: FPS.includes(c.fps) ? c.fps : 0, sound: c.sound !== false };
+}
+function takeNote(d) { const n = afterNote || d; afterNote = ''; return n; }
+let win = null, launcher = null, hosting = false, updater = null, checking = false, latest = null, mustUpdate = false;
 
 function lanIps() {
   const out = [];
@@ -45,8 +51,9 @@ function buildMenu() {
 
 function createGame() {
   if (win) return;
+  const S = settings();
   win = new BrowserWindow({
-    width: 1280, height: 720, minWidth: 640, minHeight: 360, fullscreen: readCfg().fullscreen !== false, show: false,
+    width: S.res[0], height: S.res[1], minWidth: 640, minHeight: 360, fullscreen: S.fullscreen, show: false,
     backgroundColor: '#000000', title: 'Realm of Myths', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
     webPreferences: Object.assign({ contextIsolation: true, sandbox: true }, fs.existsSync(path.join(__dirname, 'game-preload.js')) ? { preload: path.join(__dirname, 'game-preload.js') } : {})
   });
@@ -54,6 +61,7 @@ function createGame() {
   const fsChanged = v => { if (!win || win.isDestroyed()) return; win.webContents.send('fs', v); if (!closing) saveCfg({ fullscreen: v }); };
   win.on('enter-full-screen', () => fsChanged(true));
   win.on('leave-full-screen', () => fsChanged(false));
+  try { win.webContents.setAudioMuted(!S.sound); } catch (e) {}
   win.loadFile(path.join(__dirname, 'game', 'index.html'));
   win.once('ready-to-show', () => {
     win.show();
@@ -97,47 +105,95 @@ async function checkForUpdates() {
   checking = true;
   send({ phase: 'checking' });
   const cur = await notes(app.getVersion());
-  if (!updater) { send({ phase: 'ready', notes: cur, note: '' }); checking = false; return; }
-  const timer = setTimeout(() => { send({ phase: 'ready', notes: cur, note: 'Could not reach the update server.' }); checking = false; }, 12000);
+  if (!updater) { send({ phase: 'ready', notes: cur, note: takeNote('') }); checking = false; return; }
+  const timer = setTimeout(() => { send({ phase: 'ready', notes: cur, note: 'Could not reach the update server.', retry: true }); checking = false; }, 12000);
   updater.removeAllListeners();
   updater.on('update-available', async info => {
     clearTimeout(timer);
     latest = info;
+    mustUpdate = true;
     send({ phase: 'available', newVersion: info.version, notes: await notes(info.version) || cur });
     checking = false;
+    startDownload();
   });
-  updater.on('update-not-available', () => { clearTimeout(timer); send({ phase: 'ready', notes: cur, note: '' }); checking = false; });
-  updater.on('error', e => { clearTimeout(timer); send({ phase: 'ready', notes: cur, note: 'Update check failed. You can still play.' }); checking = false; });
+  updater.on('update-not-available', () => { clearTimeout(timer); send({ phase: 'ready', notes: cur, note: takeNote('') }); checking = false; });
+  updater.on('error', e => { clearTimeout(timer); checking = false; if (mustUpdate) send({ phase: 'failed', note: 'The update could not be downloaded. Check your connection and press RETRY. The game opens after it updates.' }); else send({ phase: 'ready', notes: cur, note: 'Update check failed. You can still play.', retry: true }); });
   updater.on('download-progress', p => send({ phase: 'downloading', pct: Math.round(p.percent || 0) }));
   updater.on('update-downloaded', () => {
     send({ phase: 'installing' });
-    setTimeout(() => { try { updater.quitAndInstall(true, true); } catch (e) { send({ phase: 'ready', notes: cur, note: 'Could not install the update.' }); } }, 800);
+    setTimeout(() => { try { updater.quitAndInstall(true, true); } catch (e) { send({ phase: 'failed', note: 'Could not install the update. Press RETRY.' }); } }, 800);
   });
-  try { await updater.checkForUpdates(); } catch (e) { clearTimeout(timer); send({ phase: 'ready', notes: cur, note: 'Update check failed. You can still play.' }); checking = false; }
+  try { await updater.checkForUpdates(); } catch (e) { clearTimeout(timer); send({ phase: 'ready', notes: cur, note: 'Update check failed. You can still play.', retry: true }); checking = false; }
 }
 
 function createLauncher() {
   if (!require('fs').existsSync(path.join(__dirname, 'launcher.html'))) { createGame(); return; }
   launcher = new BrowserWindow({
-    width: 640, height: 440, resizable: false, frame: false, center: true, show: false,
+    width: 780, height: 520, resizable: false, frame: false, center: true, show: false,
     backgroundColor: '#0d0a16', title: 'Realm of Myths', icon: path.join(__dirname, 'icon.png'),
     webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'launcher-preload.js') }
   });
   launcher.setMenu(null);
   launcher.loadFile(path.join(__dirname, 'launcher.html'));
-  launcher.once('ready-to-show', () => { launcher.show(); checkForUpdates(); });
+  launcher.once('ready-to-show', () => { launcher.show(); sendSettings(); fetchNews(); checkForUpdates(); });
   launcher.on('closed', () => { launcher = null; if (!win) app.quit(); });
 }
 
-ipcMain.on('play', () => createGame());
-ipcMain.on('fs-get', e => { e.returnValue = !!(win && !win.isDestroyed() && win.isFullScreen()); });
-ipcMain.on('fs-toggle', () => { if (win && !win.isDestroyed()) win.setFullScreen(!win.isFullScreen()); });
-ipcMain.on('update', () => {
+function startDownload() {
   if (!updater || !latest) return;
   send({ phase: 'downloading', pct: 0 });
-  updater.downloadUpdate().catch(() => send({ phase: 'ready', notes: '', note: 'Download failed. You can still play the current version.' }));
+  updater.downloadUpdate().catch(() => send({ phase: 'failed', note: 'The update could not be downloaded. Check your connection and press RETRY. The game opens after it updates.' }));
+}
+function sendSettings() { if (launcher && !launcher.isDestroyed()) launcher.webContents.send('settings', settings()); }
+async function fetchNews() {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 6000);
+    const r = await net.fetch('https://raw.githubusercontent.com/HexandRoach/RealmOfMyths/main/news/news.json', { signal: ctl.signal });
+    clearTimeout(t);
+    if (!r.ok) return;
+    const list = JSON.parse(await r.text());
+    const okImg = u => typeof u === 'string' && (/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u) || u.startsWith('https://raw.githubusercontent.com/HexandRoach/RealmOfMyths/'));
+    const items = (Array.isArray(list) ? list : []).slice(0, 8).map(n => ({
+      title: String(n.title || '').slice(0, 80), date: String(n.date || '').slice(0, 20), text: String(n.text || '').slice(0, 700), image: okImg(n.image) ? n.image : ''
+    })).filter(n => n.title);
+    if (launcher && !launcher.isDestroyed()) launcher.webContents.send('news', items);
+  } catch (e) {}
+}
+ipcMain.on('settings-get', e => { e.returnValue = settings(); });
+ipcMain.on('settings-request', () => sendSettings());
+ipcMain.on('settings-set', (_e, p) => {
+  if (!p || typeof p !== 'object') return;
+  const o = {};
+  if (typeof p.fullscreen === 'boolean') o.fullscreen = p.fullscreen;
+  if (Array.isArray(p.res) && RES.some(r => r[0] === p.res[0] && r[1] === p.res[1])) { o.resW = p.res[0]; o.resH = p.res[1]; }
+  if (FPS.includes(p.fps)) o.fps = p.fps;
+  if (typeof p.sound === 'boolean') o.sound = p.sound;
+  saveCfg(o);
+  sendSettings();
 });
-ipcMain.on('retry', () => { checking = false; checkForUpdates(); });
+ipcMain.on('repair', async () => {
+  if (repairing) return;
+  repairing = true;
+  send({ phase: 'repairing' });
+  try { const { session } = require('electron'); await session.defaultSession.clearCache(); await session.defaultSession.clearCodeCaches({}); } catch (e) {}
+  try { const base = app.getPath('cache'); for (const n of fs.readdirSync(base)) if (/updater$/i.test(n) && /realm/i.test(n)) fs.rmSync(path.join(base, n), { recursive: true, force: true }); } catch (e) {}
+  try { const c = readCfg(); for (const k of ['fullscreen', 'resW', 'resH', 'fps', 'sound', 'integrated']) delete c[k]; fs.writeFileSync(cfgFile(), JSON.stringify(c)); } catch (e) {}
+  try { integrateLinux(); } catch (e) {}
+  sendSettings();
+  afterNote = 'Repair finished. Your saves were not touched.';
+  repairing = false; checking = false; mustUpdate = false; latest = null;
+  await checkForUpdates();
+});
+ipcMain.on('play', () => {
+  if (mustUpdate || repairing) return;
+  send({ phase: 'launching' });
+  try { createGame(); } catch (e) { send({ phase: 'ready', notes: '', note: 'The game could not start.', retry: true }); }
+});
+ipcMain.on('fs-get', e => { e.returnValue = !!(win && !win.isDestroyed() && win.isFullScreen()); });
+ipcMain.on('fs-toggle', () => { if (win && !win.isDestroyed()) win.setFullScreen(!win.isFullScreen()); });
+ipcMain.on('update', () => startDownload());
+ipcMain.on('retry', () => { checking = false; if (mustUpdate && latest) startDownload(); else checkForUpdates(); });
 ipcMain.on('quit', () => app.quit());
 
 
@@ -145,7 +201,8 @@ function integrateLinux() {
   if (process.platform !== 'linux' || !process.env.APPIMAGE || !app.isPackaged) return;
   const cp = require('child_process'), img = process.env.APPIMAGE, home = os.homedir(), cfg = readCfg();
   if (cfg.integrate === 'no') return;
-  if (cfg.integrate === 'yes' && cfg.integrated === img) return;
+  const wrap = path.join(home, '.local', 'share', 'realm-of-myths', 'launch.sh');
+  if (cfg.integrate === 'yes' && cfg.integrated === img && fs.existsSync(wrap)) return;
   if (cfg.integrate === undefined) {
     const r = dialog.showMessageBoxSync({ type: 'question', buttons: ['Add', 'Not now', 'Never'], defaultId: 0, cancelId: 1, title: 'Realm of Myths',
       message: 'Add Realm of Myths to your applications menu and Desktop?',
@@ -158,7 +215,24 @@ function integrateLinux() {
     const iconDir = path.join(home, '.local', 'share', 'icons', 'hicolor', '256x256', 'apps'), icon = path.join(iconDir, 'realm-of-myths.png');
     fs.mkdirSync(iconDir, { recursive: true });
     fs.copyFileSync(path.join(__dirname, 'icon.png'), icon);
-    const entry = '[Desktop Entry]\nType=Application\nName=Realm of Myths\nComment=Realm of Myths action RPG\nExec="' + img + '"\nIcon=' + icon + '\nTerminal=false\nCategories=Game;\n';
+    const dir = path.dirname(img), q = s => "'" + String(s).replace(/'/g, "'\\''") + "'";
+    fs.mkdirSync(path.dirname(wrap), { recursive: true });
+    const script = [
+      '#!/bin/sh',
+      'd=' + q(dir),
+      'f=$(ls -t "$d"/RealmOfMyths*.AppImage 2>/dev/null | head -n 1)',
+      '[ -n "$f" ] || f=' + q(img),
+      'if [ ! -f "$f" ]; then',
+      '  (zenity --error --text="Realm of Myths was not found in $d. Download it again from the releases page." || notify-send "Realm of Myths" "Not found in $d") 2>/dev/null',
+      '  exit 1',
+      'fi',
+      '[ -x "$f" ] || chmod +x "$f" 2>/dev/null',
+      'exec "$f" "$@"',
+      ''
+    ].join('\n');
+    fs.writeFileSync(wrap, script, { mode: 0o755 });
+    try { fs.chmodSync(wrap, 0o755); } catch (e) {}
+    const entry = '[Desktop Entry]\nType=Application\nName=Realm of Myths\nComment=Realm of Myths action RPG\nExec=' + wrap + '\nIcon=' + icon + '\nTerminal=false\nCategories=Game;\n';
     const appDir = path.join(home, '.local', 'share', 'applications');
     fs.mkdirSync(appDir, { recursive: true });
     const put = f => { fs.writeFileSync(f, entry, { mode: 0o755 }); try { fs.chmodSync(f, 0o755); } catch (e) {} try { cp.execFileSync('gio', ['set', f, 'metadata::trusted', 'true'], { stdio: 'ignore' }); } catch (e) {} };
