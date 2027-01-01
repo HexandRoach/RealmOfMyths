@@ -6,7 +6,7 @@ function edit(f,a,b,tag){let t=read(f);if(t===null){log('MISSING FILE '+f+' ['+t
  if(n===1){fs.writeFileSync(f,t.replace(a,()=>b));log('OK '+f+' ['+tag+']');return}
  if(n===0&&t.includes(b)){log('ALREADY '+f+' ['+tag+']');return}
  log((n===0?'NOT FOUND ':'AMBIGUOUS x'+n+' ')+f+' ['+tag+']')}
-edit('assets/www/ai.js',"realmBar=function(){const w=Math.min(160,W/3),x=W/2-w/2,y=6;","realmBar=function(){const w=Math.min(160,W/3),x=W/2-w/2,y=22;",'champions bar lower');
+edit('assets/www/ai.js',"x=W/2-w/2,y=6,f=RM.hn?RM.hd/RM.hn:0;","x=W/2-w/2,y=22,f=RM.hn?RM.hd/RM.hn:0;",'champions bar lower');
 edit('assets/www/titans.js',"tiles - '+t.n,W/2,40,10,'#ff7a6a','center')","tiles - '+t.n,W/2,58,10,'#ff7a6a','center')",'titan arrow text');
 edit('assets/www/titans.js',"x=W/2-w/2,y=34,f=Math.max(0,t.hp/t.mx)","x=W/2-w/2,y=64,f=Math.max(0,t.hp/t.mx)",'titan bar');
 edit('assets/www/ui.js',"if(msg)txt(msg,W/2,70,18,'#fd3','center');","if(msg)txt(msg,W/2,96,18,'#fd3','center');",'messages lower');
