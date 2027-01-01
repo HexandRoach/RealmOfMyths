@@ -106,15 +106,15 @@ module.exports=function(getClients){
    if(!hit)continue;cp.done=1;const mk=(d,x,y)=>{if(!canMove(R,x,y,d.r*.6))return;const e={id:R.nid++,def:d,x,y,hp:d.hp,cd:rnd()*2,ph:rnd()*6.28,wa:rnd()*6.28,wt:rnd()*2,by:new Set(),ang:rnd()*6.28};R.en.set(e.id,e)};
    for(let i=0;i<6;i++)mk(o,cp.x+Math.cos(i)*34,cp.y+Math.sin(i)*34);mk(ch,cp.x,cp.y+8);console.log('bandit camp sprung',R.a)}}
  const TITD=[
- {id:'ymir',n:'Ymir the Frostborn',hp:40000,dmg:34,z0:1,bio:[14],mn:['frostwolf','yeti']},
- {id:'surtr',n:'Surtr, Flamebringer',hp:46000,dmg:36,z0:2,bio:[15],mn:['ashhound','magmagolem']},
- {id:'apophis',n:'Apophis, Devourer of Dawn',hp:44000,dmg:36,z0:1,bio:[16],mn:['mirelurker','bogwitch']},
- {id:'cronus',n:'Cronus, Lord of Hours',hp:52000,dmg:38,z0:3,bio:[],mn:['wraith','lich']},
- {id:'tiamat',n:'Tiamat, Mother of Chaos',hp:50000,dmg:38,z0:2,bio:[],mn:['harpy','demon']}];
+ {id:'ymir',n:'Ymir the Frostborn',hp:100000,dmg:34,z0:1,bio:[14],mn:['frostwolf','yeti']},
+ {id:'surtr',n:'Surtr, Flamebringer',hp:115000,dmg:36,z0:2,bio:[15],mn:['ashhound','magmagolem']},
+ {id:'apophis',n:'Apophis, Devourer of Dawn',hp:110000,dmg:36,z0:1,bio:[16],mn:['mirelurker','bogwitch']},
+ {id:'cronus',n:'Cronus, Lord of Hours',hp:130000,dmg:38,z0:3,bio:[],mn:['wraith','lich']},
+ {id:'tiamat',n:'Tiamat, Mother of Chaos',hp:125000,dmg:38,z0:2,bio:[],mn:['harpy','demon']}];
  function resendReady(R){for(const c of players(R.a))c.send({t:'rready',ids:R.defs.map(d=>d.id)})}
  function bossDefs(R){let add=false;
   if(!R.tdefs){R.tdefs=TITD.map((D,i)=>{const d={id:'T:'+i,n:D.n,hp:D.hp,spd:0,dmg:D.dmg,xp:3000,mvt:'still',atk:'none',t:3,r:18,boss:1,pk:[1,1]};d.i=R.defs.length;R.defs.push(d);return d});add=true}
-  if(R.evb&&!R.edefs){R.edefs=R.evb.map((b,i)=>{const d={id:'E:'+i,n:b.n,hp:b.hp,spd:b.spd,dmg:b.dmg,xp:b.xp,mvt:b.mvt,atk:b.atk,t:3,r:b.r,boss:1,pk:[1,1],fin:b.fin};d.i=R.defs.length;R.defs.push(d);return d});add=true}
+  if(R.evb&&!R.edefs){R.edefs=R.evb.map((b,i)=>{const d={id:'E:'+i,n:b.n,hp:b.hp*2,spd:b.spd,dmg:b.dmg,xp:b.xp,mvt:b.mvt,atk:b.atk,t:3,r:b.r,boss:1,pk:[1,1],fin:b.fin};d.i=R.defs.length;R.defs.push(d);return d});add=true}
   return add}
  function notify(ps,s){for(const p of ps)p.send({t:'rnote',s})}
  function plainEnt(R,def,x,y){return{id:R.nid++,def,x,y,hp:def.hp,cd:rnd()*2,ph:rnd()*6.28,wa:rnd()*6.28,wt:rnd()*2,by:new Set(),ang:rnd()*6.28}}
@@ -123,7 +123,7 @@ module.exports=function(getClients){
    const b=coarse(R,R.bio,x,y);if(!(b>=2&&b<=4||b>=14))continue;if(z5of(R,x,y)<D.z0)continue;if(t<500&&D.bio.length&&!D.bio.includes(b))continue;pos={x,y}}
   if(!pos)return false;const tx=pos.x/TS|0,ty=pos.y/TS|0;
   for(let dy=-14;dy<=14;dy++)for(let dx=-14;dx<=14;dx++){if(dx*dx+dy*dy>200)continue;const ux=tx+dx,uy=ty+dy;if(ux<0||uy<0||ux>=R.GW||uy>=R.GW)continue;const bb=coarse(R,R.bio,ux*TS,uy*TS);if(bb>=2&&bb!==5){const i=uy*R.GW+ux;R.blk[i>>3]&=~(1<<(i&7))}}
-  const e=plainEnt(R,R.tdefs[di],pos.x,pos.y);e.bt='t';e.ti=di;e.cx=pos.x;e.cy=pos.y;e.inv=0;e.ph0=1;e.tm={};R.en.set(e.id,e);R.tit=e;
+  R.tdefs[di].hp=Math.round(D.hp*(1+.4*Math.min(ps.length-1,9)));const e=plainEnt(R,R.tdefs[di],pos.x,pos.y);e.bt='t';e.ti=di;e.cx=pos.x;e.cy=pos.y;e.inv=0;e.ph0=1;e.tm={};R.en.set(e.id,e);R.tit=e;
   const dir=['EAST','SOUTH-EAST','SOUTH','SOUTH-WEST','WEST','NORTH-WEST','NORTH','NORTH-EAST'][((Math.atan2(pos.y-p.y,pos.x-p.x)/6.2832*8+8.5)|0)%8];
   notify(ps,'A TITAN STIRS: '+D.n+' - '+dir);console.log('titan spawned',D.id,R.a);return true}
  function titanAct(R,e,ps,dt,bul){
@@ -144,7 +144,7 @@ module.exports=function(getClients){
   const tel=(x,y,r,t,dd,n,pool)=>zone({k:'tel',x:Math.round(x),y:Math.round(y),r,t,t0:t,d:Math.round(dd),n:n||0,pool:pool||0});
   const around=(n,rr,fn)=>{for(let i=0;i<n;i++)fn(p.x+(rnd()*2-1)*rr,p.y+(rnd()*2-1)*rr)};
   const slow=()=>zone({k:'slow',x:Math.round(p.x),y:Math.round(p.y),r:58,t:6});
-  switch(D.id){
+  if(ph>=2)extraPat(R,e,ps,bul,p,a,ph,ev,m,zone);switch(D.id){
    case'ymir':
     if(ph===1){if(ev('a',1.5))fan(9,.1,130);if(ev('b',3.4))around(5,60,(x,y)=>tel(x,y,26,1.1,m*1.2,8))}
     else if(ph===2){if(ev('a',.12)){e.sa=(e.sa||0)+.21;for(let i=0;i<3;i++)B(e.sa+i*2.094,105)}if(ev('b',2.2))fan(7,.14,140);if(ev('c',4))ring(20,90,now)}
@@ -169,6 +169,18 @@ module.exports=function(getClients){
      else if(k===3&&ev('h3',1.1))for(let i=-1;i<=1;i++)B(a+i*.5,70,5);
      else if(k===4&&ev('h4',1.8)){ring(18,100,now);around(3,70,(x,y)=>tel(x,y,28,1.0,m*1.2,6))}}break}
   }}
+ function extraPat(R,e,ps,bul,p,a,ph,ev,m,zone){
+  if(!ev('x',ph===2?7:5.5))return;
+  const B=(x,y,ang,v,sz)=>{if(bul.length<1300)bul.push([Math.round(x),Math.round(y),+ang.toFixed(3),v,Math.round(m),420,sz||4])};
+  const tel=(x,y,r,t,d,n)=>zone({k:'tel',x:Math.round(x),y:Math.round(y),r,t,t0:t,d:Math.round(d),n:n||0,pool:0});
+  const k=rnd()*7|0;
+  if(k===0){for(let i=0;i<6;i++)tel(e.x+Math.cos(a)*(90+i*70),e.y+Math.sin(a)*(90+i*70),30,1+i*.2,m*1.3,6)}
+  else if(k===1){const px=Math.cos(a+1.5708),py=Math.sin(a+1.5708),gap=(rnd()*7|0)-3;for(const sg of[-1,1]){const bx=p.x+px*sg*280,by=p.y+py*sg*280,ang=Math.atan2(p.y-by,p.x-bx);for(let i=-5;i<=5;i++){if(Math.abs(i-gap)<=1)continue;B(bx+Math.cos(a)*i*26,by+Math.sin(a)*i*26,ang,70,3)}}}
+  else if(k===2){for(let r=0;r<3;r++)for(let i=0;i<16;i++)B(e.x,e.y,i/16*6.2832+r*.2,80+r*20)}
+  else if(k===3){const rot=rnd()*6.28;for(let i=0;i<8;i++)for(const s of[70,95,120])B(e.x,e.y,i*.7854+rot,s)}
+  else if(k===4){for(let i=0;i<8;i++)tel(p.x+Math.cos(i*.7854)*95,p.y+Math.sin(i*.7854)*95,34,1.3,m*1.2,4)}
+  else if(k===5){for(let i=0;i<5;i++)B(e.x,e.y,a+(i-2)*.05,210,3)}
+  else{const g=rnd()*6.2832;for(let i=0;i<36;i++){const ang=i/36*6.2832;if(Math.abs(Math.atan2(Math.sin(ang-g),Math.cos(ang-g)))<.36)continue;B(e.x,e.y,ang,95)}}}
  function bossStep(R,e,ps,dt,bul){if(e.bt==='t')titanAct(R,e,ps,dt,bul);else step(R,e,ps,dt,bul)}
  function bossTick(R,ps,dt){if(!R.ready||R.chFor!==R.defs||!R.tdefs||R.sealed)return;
   if(R.tit&&!R.en.has(R.tit.id)){R.tit=null;R.ttT=300+rnd()*240}

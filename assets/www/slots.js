@@ -13,12 +13,15 @@ function saveNow(){const s=snap();if(!s)return;save.slots[P.slot]=s;save.lastSlo
 function apply(s){const inv=(s.inv||[]).slice(0,P.inv.length);while(inv.length<P.inv.length)inv.push(null);
  Object.assign(P,{L:s.L||1,xp:s.xp||0,k:s.k||0,boss:s.boss||0,pots:s.pots||0,b:Object.assign(P.b,s.b||{}),dun:s.dun||0,realms:s.realms||0,inv,eq:Object.assign(P.eq,s.eq||{})});
  try{applyBonus()}catch(e){}P.hp=mhp();P.mp=mmp()}
-function importRun(){const r=save.run;if(!r||!r.hero)return;const cur=(P&&P.slot>=0&&save.slots[P.slot]&&save.slots[P.slot].hero===r.hero)?P.slot:freeSlot();
+function importRun(){const r=save.run;if(!r||!r.hero)return;let cur=(P&&P.slot>=0&&save.slots[P.slot]&&save.slots[P.slot].hero===r.hero)?P.slot:-1;
+ if(cur<0){const same=save.slots.map((s,j)=>s&&s.hero===r.hero?j:-1).filter(j=>j>=0);
+  if(same.some(j=>(save.slots[j].k||0)>=(r.k||0)&&(save.slots[j].L||0)>=(r.L||0))){delete save.run;try{store()}catch(e){}return}
+  cur=same.length?same[0]:freeSlot()}
  if(cur>=0){save.slots[cur]=Object.assign({},r,{online:online()||!!(save.slots[cur]&&save.slots[cur].online)});save.lastSlot=cur}
  delete save.run;try{store()}catch(e){}}
 importRun();
-const st0=start;start=function(c){const r=st0.apply(this,arguments);let i=SL.next;SL.next=null;if(i===null||i===undefined)i=freeSlot();
- P.slot=i>=0?i:-1;if(i>=0&&!SL.restoring)saveNow();return r};
+const st0=start;start=function(c){const prev=(scene==='play'&&P&&P.c&&P.slot>=0&&save.slots[P.slot])?{id:P.c.id,slot:P.slot,s:save.slots[P.slot]}:null;const r=st0.apply(this,arguments);let i=SL.next,reuse=null;SL.next=null;if(i===null||i===undefined){if(prev&&prev.id===c.id){i=prev.slot;reuse=prev.s}else i=freeSlot()}
+ P.slot=i>=0?i:-1;if(reuse){apply(reuse)}else if(i>=0&&!SL.restoring)saveNow();return r};
 const ct0=cardTap;cardTap=function(c){if(!save.un.includes(c.id))return ct0.apply(this,arguments);
  if(SL.pending!==null){SL.next=SL.pending;SL.pending=null;if(SL.pendingOnline&&globalThis.ONLINE)ONLINE.want();SL.pendingOnline=false;return ct0.apply(this,arguments)}
  const i=freeSlot();if(i<0){note('All 3 character slots are full. Open CHARACTERS to play one or delete one.');SL.open=true;SL.online=online()||!!save.lastOnline;return}
@@ -52,7 +55,8 @@ function modal(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(0,0,0,.68)';c
  if(SL.cd>0){const left=Math.max(0,Math.ceil(6-(performance.now()-SL.cdAt)/1000));txt('Resuming in '+left+'s',x+190,by+15,11,'#fc6');button(x+w-100,by,90,22,'CANCEL',()=>{SL.cd=0},'#6a2a3a')}
  else txt('Characters save automatically.',x+190,by+15,9,'#889')}
 function tickBoot(){if(SL.cd>0&&SL.open&&performance.now()-SL.cdAt>=6000){SL.cd=0;const i=save.lastSlot;if(save.slots[i])playSlot(i)}}
-function bootCheck(){if(SL.boot!==null)return;SL.boot=true;SL.online=!!save.lastOnline;const i=save.lastSlot;
+function dedupe(){const seen=new Map();save.slots.forEach((s,j)=>{if(!s)return;const k=JSON.stringify([s.hero,s.L,s.xp,s.k,s.boss,s.pots,s.b,s.inv,s.eq]);if(seen.has(k)){save.slots[j]=null;if(save.lastSlot===j)save.lastSlot=seen.get(k)}else seen.set(k,j)});try{store()}catch(e){}}
+function bootCheck(){if(SL.boot!==null)return;SL.boot=true;dedupe();SL.online=!!save.lastOnline;const i=save.lastSlot;
  if(i>=0&&save.slots[i]&&hero(save.slots[i].hero)&&save.un.includes(save.slots[i].hero)){SL.open=true;SL.cd=1;SL.cdAt=performance.now();SL.online=!!save.slots[i].online||!!save.lastOnline}}
 const m0=menu;menu=function(){m0.apply(this,arguments);importRun();bootCheck();tickBoot();
  if(!(globalThis.MENUX&&MENUX.title)&&!SL.open){ctx.setTransform(1,0,0,1,0,0);button(102,8,112,22,'CHARACTERS',()=>{SL.open=true;SL.online=!!save.lastOnline},'#3a2a52')}

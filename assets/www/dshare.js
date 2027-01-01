@@ -57,7 +57,7 @@ function onKill(m){const e=en.find(q=>q.dnet===m.i);
  if(m.w===3)shareXp(m.xp,m.x,m.y)}
 function onSnap(list){if(isHost()||!D.on||!D.host)return;const seen=new Set(),by=new Map();for(const e of en)if(e.dnet)by.set(e.dnet,e);
  for(const q of list){const id=q[0];if(id===-1){D.wv=q[1]|0;continue}seen.add(id);let e=by.get(id);
-  if(!e){const def=EN.find(t=>t.id===q[4])||bossDef(q[4]);if(!def)continue;e=Object.assign({},def,{x:q[1],y:q[2],mx:def.hp,hp:def.hp,cd:99,st:0,bn:0,hf:0,ph:Math.random()*6,dnet:id,tx:q[1],ty:q[2]});en.push(e);e._ai={mvt:def.mvt,atk:def.atk,spd:def.spd};e.mvt='still';e.atk='none';e.spd=0;e.mirror=1}
+  if(!e){const def=EN.find(t=>t.id===q[4])||bossDef(q[4])||{id:q[4],n:String(q[4]),hp:1000,spd:0,dmg:0,xp:0,mvt:'still',atk:'none',t:3,r:14,k:2,boss:1,lc:0,pk:[1,1]};e=Object.assign({},def,{x:q[1],y:q[2],mx:def.hp,hp:def.hp,cd:99,st:0,bn:0,hf:0,ph:Math.random()*6,dnet:id,tx:q[1],ty:q[2]});en.push(e);e._ai={mvt:def.mvt,atk:def.atk,spd:def.spd};e.mvt='still';e.atk='none';e.spd=0;e.mirror=1}
   e.tx=q[1];e.ty=q[2];e.hp=Math.max(1,(e.mx||1)*q[3]/100)}
  if(list.length<120)for(const [id,e] of by)if(!seen.has(id)&&e.mirror)e.dead=1}
 function onZone(m){if(isHost()||!Array.isArray(m.z))return;const z=m.z;
@@ -84,6 +84,6 @@ const u0=upd;upd=function(dt){
   if(D.bq.length){send({t:'db',b:D.bq.splice(0,200)})}
   if(typeof HZ!=='undefined')for(const h of HZ){if(h.sent||h.t>1e8)continue;h.sent=1;send({t:'dz',k:'h',z:[Math.round(h.x),Math.round(h.y),h.r,h.t,h.tele||0,h.dmg||0,h.col||'255,90,20',h.bm||0]})}
   if(typeof TL!=='undefined')for(const q of TL){if(q.sent)continue;q.sent=1;send({t:'dz',k:'t',z:[Math.round(q.x),Math.round(q.y),+(+q.a).toFixed(3),q.t]})}
-  if(D.t<=0){D.t=.1;const l=[];if(typeof DG!=='undefined'&&DG&&DG.d&&DG.d.lay==='arena')l.push([-1,DG.wave|0,0,1,'#wave']);for(const e of en){if(e.dead)continue;if(!e.dnet)e.dnet=++D.ids;if(l.length<120)l.push([e.dnet,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/(e.mx||e.hp||1)*100)),e.id])}send({t:'ds',e:l})}}
+  if(D.t<=0){D.t=.1;const l=[];if(typeof DG!=='undefined'&&DG&&DG.d&&DG.d.lay==='arena')l.push([-1,DG.wave|0,0,1,'#wave']);for(const e of en.slice().sort((a,b)=>(b.boss?1:0)-(a.boss?1:0))){if(e.dead)continue;if(!e.dnet)e.dnet=++D.ids;if(l.length<120)l.push([e.dnet,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/(e.mx||e.hp||1)*100)),e.id])}send({t:'ds',e:l})}}
  else if(D.host){const k=Math.min(1,dt*14);for(const e of en)if(e.mirror&&e.tx!==undefined){e.x+=(e.tx-e.x)*k;e.y+=(e.ty-e.y)*k}}};
 })();
