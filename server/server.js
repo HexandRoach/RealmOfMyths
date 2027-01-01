@@ -127,7 +127,7 @@ module.exports=function(getClients){
   if(bul.length)for(const p of ps){const mine=bul.filter(b=>Math.abs(b[0]-p.x)<VIEW+100&&Math.abs(b[1]-p.y)<VIEW+100);if(mine.length)p.send({t:'rb',b:mine.slice(0,200)})}
   R.bt=(R.bt||0)+dt;if(R.bt>=.1){R.bt=0;for(const p of ps){const l=[];for(const e of R.en.values()){if(Math.abs(e.x-p.x)>VIEW||Math.abs(e.y-p.y)>VIEW)continue;l.push([e.id,e.def.i,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);if(l.length>300)break}p.send({t:'rs',e:l})}}}
  setInterval(()=>{const now=Date.now();for(const c of getClients().values())if(c.hi&&typeof c.area==='string'&&c.area.startsWith('realm:'))getRealm(c.area);for(const [a,R] of realms){
-   if(!R.ready){const ps=players(a);if(ps.length&&now-R.need>20000){R.need=now;const up=ps[0];up.send({t:'rneed',a});}continue}
+   if(!R.ready){const ps=players(a);if(R.parts&&R.parts.data&&now-R.need>15000)R.parts={};if(ps.length&&now-R.need>5000&&!(R.parts&&R.parts.data)){R.need=now;R.tries=(R.tries||0)+1;const up=ps[R.tries%ps.length];console.log('realm asks for map:',a,'from',up.name,'try',R.tries);up.send({t:'rneed',a});}continue}
    for(const c of players(a))if(c.rrA!==a){c.rrA=a;c.send({t:'rready',ids:R.defs.map(d=>d.id)})}
    try{tick(R,SIM)}catch(e){console.log('realm tick error',e.message)}}},1000*SIM);
  return {msg,realms};
