@@ -52,7 +52,7 @@ function nearest(x,y){let best=null,bd=1e9;for(const d of NXD){if(d.dc!=='stall'
 const REC=new Map();let done=false;const info={names:[],assign:{}};
 function first(){
  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const i=y*g+x;K[i]=FIX[i]}
- const keyOf=n=>n.id||n.n,txt=n=>(n.n||'')+' '+(n.id||''),tx=n=>Math.round((n.x-8)/TS),ty=n=>Math.round((n.y-6)/TS);
+ const keyOf=n=>(n.id||'')+'|'+(n.n||''),txt=n=>(n.n||'')+' '+(n.id||''),tx=n=>Math.round((n.x-8)/TS),ty=n=>Math.round((n.y-6)/TS);
  const used=new Set(),pend=[],asg=[];
  for(const n of NP){info.names.push(keyOf(n)+':'+n.n);if(!n||n.hid||!n.n)continue;if(n.id==='bag_blue')continue;
   if(EXTRA[n.id]){asg.push([n,EXTRA[n.id],'x']);continue}
@@ -63,13 +63,13 @@ function first(){
  for(const a of asg){const n=a[0],p=a[1],st=nearest(n.x,n.y+10);
   if(st){st._n4=1;st.x=wx(p[0]);st.y=wx(p[1])+8;blk3(p[0],p[1])}
   REC.set(keyOf(n),{tx:p[0],ty:p[1]});info.assign[n.n]=a[2]}
- REC.set('bag_blue',{tx:52,ty:62,dy:2});
+ REC.set('bag_blue|Vault',{tx:52,ty:62,dy:2});
  for(const d of NXD)if(d.dc==='stall')delete d._n4;
  lights()}
 const en0=enterNexus;
 enterNexus=function(){en0.apply(this,arguments);if(!ok)return;
  try{if(!done){done=true;first()}
-  for(const n of NP){const r=REC.get(n.id||n.n);if(r){n.x=r.tx*TS+8;n.y=r.ty*TS+(r.dy||6)}}}
+  for(const n of NP){const r=REC.get((n.id||'')+'|'+(n.n||''));if(r){n.x=r.tx*TS+8;n.y=r.ty*TS+(r.dy||6)}}}
  catch(e){try{globalThis.SAFE&&SAFE.rec('nexus4 vendors',e)}catch(x){}}};
 globalThis.NEXUS4={ok:()=>ok,err:()=>err,info,REC,SL};
 })();
