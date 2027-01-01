@@ -1,3 +1,4 @@
-OK assets/www/index.html [register the Nexus graphics polish]
-OK desktop/package.json [version 1.0.79 -> 1.0.80]
-OK CHANGELOG_1.0.80.md
+OK assets/www/index.html [register the Nexus seasons]
+OK assets/www/index.html [register the five new heroes]
+OK desktop/package.json [version 1.0.80 -> 1.0.81]
+OK CHANGELOG_1.0.81.md
