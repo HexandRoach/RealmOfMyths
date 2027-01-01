@@ -50,6 +50,7 @@ jobs:
             desktop/dist/*.AppImage
             desktop/dist/*.deb
             desktop/dist/*.dmg
+            desktop/dist/latest*.yml
       - name: Attach to versioned release
         uses: softprops/action-gh-release@v2
         with:
@@ -58,12 +59,24 @@ jobs:
           name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('Desktop apps {0}', steps.version.outputs.version) }}
           prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
           body: |
-            Desktop boss-art update.
-            - 24 uploaded boss sprites with idle motion and hit flashes.
-            - Original art retained for Regent, Horror, Gearwright, Titan and Elder Treant.
+            Desktop build ${{ steps.version.outputs.version }}.
             Built from commit ${{ github.sha }}.
           files: |
             desktop/dist/*.exe
             desktop/dist/*.AppImage
             desktop/dist/*.deb
             desktop/dist/*.dmg
+      - name: Update the launcher feed
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-latest
+          target_commitish: ${{ github.sha }}
+          name: Latest desktop build (launcher update feed)
+          prerelease: true
+          make_latest: false
+          body: The in-game launcher reads the newest installer and latest*.yml from this release. Please do not delete it.
+          files: |
+            desktop/dist/*.exe
+            desktop/dist/*.AppImage
+            desktop/dist/*.blockmap
+            desktop/dist/latest*.yml

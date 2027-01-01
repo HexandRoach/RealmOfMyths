@@ -1,8 +1,8 @@
-// pack2.js (1.0.41): backpack rework with drag and drop. Grid layout, select + details card with compare, sort, filters, item locks, a bigger Large Backpack, controller/keyboard friendly buttons, and a better loot-bag window and ground glow.
+// pack2.js (1.0.43): backpack rework with drag and drop, satchel view for ground bags, controller cursor hiding. Grid layout, select + details card with compare, sort, filters, item locks, a bigger Large Backpack, controller/keyboard friendly buttons, and a better loot-bag window and ground glow.
 (function(){
 'use strict';
 if(typeof invUI!=='function'||typeof nearBag!=='function'||typeof takeItem!=='function'||typeof itemIcon!=='function'||typeof itemName!=='function'||typeof itemStat!=='function'||typeof invTap!=='function'||typeof unequip!=='function'||typeof panel!=='function')return;
-const S={sel:null,f:0,cells:[]};
+const S={sel:null,f:0,cells:[],bag:null,rt:1,near:null};
 const FIL=['ALL','WPN','ABL','ARM','RNG','ETC'],FS=[null,'weapon','ability','armor','ring','etc'];
 const isEgg=it=>!!it&&it.egg!==undefined;
 const cat=it=>isEgg(it)||!it.slot||!SLOT.includes(it.slot)?'etc':it.slot;
@@ -98,7 +98,9 @@ invUI=function(){
  FIL.forEach((f,i)=>button(gx+50+i*cw,top,cw-2,18,f,()=>{S.f=i},S.f===i?'#2a7a4a':'#3a2a52'));
  P.inv.forEach((it,i)=>drawCell(gx+(i%cols)*(s+4),gy+Math.floor(i/cols)*(s+4),s,s,it,{kind:'inv',index:i},'',!!it&&!match(it)));
  const fc=focusCell()||hoverCell(),r=fc?{kind:fc.ref.kind,index:fc.ref.index,slot:fc.ref.slot,it:fc.it}:S.sel;
- details(p.x+p.w-detW-8,top,detW,p.y+p.h-8-top,r&&get(r)?r:S.sel);
+ const dx=p.x+p.w-detW-8,dh=p.y+p.h-8-top,sb=S.bag&&Array.isArray(dr)&&dr.includes(S.bag)&&S.bag.items&&S.bag.items.length?S.bag:null;if(!sb)S.bag=null;
+ if(sb){button(dx,top,Math.floor(detW/2)-2,18,'DETAILS',()=>{S.rt=0},S.rt?'#3a2a52':'#2a7a4a');button(dx+Math.floor(detW/2)+2,top,Math.floor(detW/2)-2,18,'SATCHEL',()=>{S.rt=1},S.rt?'#2a7a4a':'#3a2a52')}
+ if(sb&&S.rt)satchel(dx,top+22,detW,dh-22,sb);else if(sb)details(dx,top+22,detW,dh-22,r&&get(r)?r:S.sel);else details(dx,top,detW,dh,r&&get(r)?r:S.sel);
  const used=P.inv.filter(Boolean).length,n=nav(),pad=n&&n.on;
  txt('Pack '+used+'/'+slots+(S.f?'   Filter: '+FIL[S.f]:''),gx,p.y+p.h-10,9,used>=slots?'#f88':'#889');
  txt(pad?'A select/equip  X drop  Y lock  LB sort  RB filter':'Drag to move or drop  R sort  F filter  L lock',p.x+p.w-detW-14,p.y+p.h-10,8,'#889','right');
@@ -109,22 +111,24 @@ addEventListener('keydown',e=>{if(scene!=='play'||ui!=='inv'||document.activeEle
  if(k==='r'||k==='R'){e.preventDefault();e.stopImmediatePropagation();sortPack()}else if(k==='f'||k==='F'){e.preventDefault();e.stopImmediatePropagation();cycleF()}
  else if((k==='l'||k==='L')&&t&&get(t)){e.preventDefault();e.stopImmediatePropagation();lockRef(t)}else if(k==='Delete'&&t&&get(t)){e.preventDefault();e.stopImmediatePropagation();dropRef(t)}},true);
 // ---- loot bags on the ground
+function takeAll(nb){let g=0;for(let i=nb.items.length-1;i>=0&&dr.includes(nb);i--){if(!P.inv.includes(null)){if(!g)note('Pack is full');break}try{takeItem(nb,i);g++}catch(e){break}}}
+function satchel(x,y,w,h,nb){ctx.fillStyle='#14101e';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#4a3a66';ctx.strokeRect(x+.5,y+.5,w-1,h-1);
+ const items=nb.items,free=P.inv.filter(q=>!q).length;txt('SATCHEL  pack '+(P.inv.length-free)+'/'+P.inv.length,x+6,y+12,9,free?'#fd3':'#f88');
+ const rh=Math.max(20,Math.min(30,Math.floor((h-46)/Math.max(1,items.length))));
+ items.forEach((it,i)=>{const ry=y+18+i*rh,bt=better(it),col=TC[it.tier]||'#fff';ctx.fillStyle=bt?'#1d2c22':'#1c1628';ctx.fillRect(x+4,ry,w-8,rh-2);ctx.strokeStyle=col;ctx.strokeRect(x+4.5,ry+.5,w-9,rh-3);
+  ctx.save();ctx.imageSmoothingEnabled=false;try{ctx.drawImage(itemIcon(it),x+7,ry+Math.round((rh-2-18)/2),18,18)}catch(e){}ctx.restore();
+  txt('T'+(it.tier||0)+' '+fit(itemName(it),w-76,8),x+28,ry+10,8,col);txt(bt?'BETTER':'',x+w-8,ry+10,7,'#7dff9a','right');
+  if(rh>=24)txt(fit(itemStat(it),w-40,7),x+28,ry+20,7,bt?'#8f8':'#999');
+  btn(x+4,ry,w-8,rh-2,()=>{if(dr.includes(nb))takeItem(nb,i)})});
+ button(x+6,y+h-24,w-12,20,'TAKE ALL',()=>takeAll(nb),'#2a6a3a')}
+function openBag(nb){if(!nb||ui)return;S.bag=nb;S.rt=1;ui='inv'}
 const real=nearBag;
 function bagCol(b){return({white:'#ffffff',purple:'#b46cff',blue:'#5ab0ff',brown:'#c08a50'})[b.col]||'#ffd23a'}
-function bagUI(){if(scene!=='play'||!P||ui)return;const nb=real();if(!nb||!nb.items||!nb.items.length)return;const items=nb.items,n=items.length,free=P.inv.filter(x=>!x).length;
- const extra=n>1?70:0,cw=Math.max(78,Math.min(116,Math.floor((W-12-extra)/n)-4)),tw=n*(cw+4)+extra,x0=Math.round((W-tw)/2),y0=H-(globalThis.HUDX?HUDX.lift():0)-112,ch=54;
- ctx.setTransform(1,0,0,1,0,0);
- txt('LOOT BAG  -  pack '+(P.inv.length-free)+'/'+P.inv.length,x0,y0-4,8,free?'#aab':'#f88');
- items.forEach((it,i)=>{const x=x0+i*(cw+4),bt=better(it),col=TC[it.tier]||'#fff';
-  ctx.fillStyle='rgba(8,6,14,.88)';ctx.fillRect(x,y0,cw,ch);if(bt){ctx.fillStyle='rgba(60,200,100,.14)';ctx.fillRect(x,y0,cw,ch)}ctx.strokeStyle=col;ctx.lineWidth=2;ctx.strokeRect(x+1,y0+1,cw-2,ch-2);ctx.lineWidth=1;
-  ctx.save();ctx.imageSmoothingEnabled=false;try{ctx.drawImage(itemIcon(it),x+5,y0+6,24,24)}catch(e){}ctx.restore();
-  txt('T'+(it.tier||0)+' '+(isEgg(it)?'EGG':String(it.slot||'').toUpperCase().slice(0,3)),x+33,y0+15,9,col);txt(fit(itemName(it),cw-8,8),x+5,y0+40,8,'#fff');
-  const cur=it.slot&&P.eq[it.slot];txt(bt?'BETTER':isEgg(it)?'':cur?(it.tier===cur.tier?'SAME TIER':'LOWER'):'',x+33,y0+26,7,bt?'#7dff9a':'#999');txt(fit(itemStat(it),cw-8,8),x+5,y0+50,8,bt?'#8f8':'#999');
-  btn(x,y0,cw,ch,()=>{takeItem(nb,i)})});
- if(n>1){const x=x0+n*(cw+4);button(x,y0,66,ch,'TAKE ALL',()=>{let g=0;for(let i=nb.items.length-1;i>=0&&dr.includes(nb);i--){if(!P.inv.includes(null)){if(!g)note('Pack is full');break}try{takeItem(nb,i);g++}catch(e){break}}},'#2a6a3a')}}
+function bagUI(){S.near=null;if(scene!=='play'||!P||ui)return;const nb=real();if(!nb||!nb.items||!nb.items.length)return;S.near=nb;const n=nb.items.length,pad=globalThis.INPM&&INPM.v==='pad',w=260,h=26,x=Math.round((W-w)/2),y=H-(globalThis.HUDX?HUDX.lift():0)-114;
+ ctx.setTransform(1,0,0,1,0,0);button(x,y,w,h,'LOOT BAG ('+n+')  -  '+(pad?'A':'E or tap')+' to open',()=>openBag(nb),nb.items.some(better)?'#2a6a3a':'#3a2a52')}
 const h0=hud;hud=function(){let sw=false;try{nearBag=()=>null;sw=true}catch(e){}
  try{h0.apply(this,arguments)}finally{if(sw){try{nearBag=real}catch(e){}}}
- try{bagUI()}catch(e){}};
+ if(ui!=='inv')S.bag=null;try{bagUI()}catch(e){}};
 const dw0=drawWeapon;drawWeapon=function(){dw0.apply(this,arguments);if(!P||scene!=='play'||!Array.isArray(dr))return;
  try{for(const d of dr){if(!d||d.t!=='bag')continue;if(Math.abs(d.x-P.x)>W/Z/2+24||Math.abs(d.y-P.y)>H/Z/2+40)continue;
   const c=bagCol(d),rare=d.col==='white'||d.col==='purple'||d.col==='blue',blink=d.l!==undefined&&d.l<8&&Math.sin(T*18)<0,pul=.5+.5*Math.sin(T*4+d.x);
@@ -132,11 +136,20 @@ const dw0=drawWeapon;drawWeapon=function(){dw0.apply(this,arguments);if(!P||scen
   if(rare){const g=ctx.createLinearGradient(0,d.y-46,0,d.y);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,c);ctx.globalAlpha=(blink?.2:.5)*(.6+.4*pul);ctx.fillStyle=g;ctx.fillRect(d.x-1.5,d.y-46,3,46);
    ctx.globalAlpha=.9;ctx.fillStyle='#fff';const a=T*3+d.x;ctx.fillRect(Math.round(d.x+Math.cos(a)*8),Math.round(d.y-10+Math.sin(a*1.3)*8),1,1);ctx.fillRect(Math.round(d.x+Math.cos(a+3)*7),Math.round(d.y-16+Math.sin(a*1.1+2)*9),1,1)}
   ctx.restore()}}catch(e){}};
+// ---- E key opens the nearby ground bag; controller A does the same; the mouse cursor hides while a controller is in use
+addEventListener('keydown',e=>{if(scene==='play'&&!ui&&S.near&&(e.key==='e'||e.key==='E')&&document.activeElement===document.body&&!e.ctrlKey&&!e.metaKey&&!e.altKey)openBag(S.near)});
+let padOn=false,lastMX=null,lastMY=null,aDown=false;
+const setCur=v=>{try{document.documentElement.style.cursor=v?'none':'';cv.style.cursor=v?'none':''}catch(e){}};
+addEventListener('mousemove',e=>{if(lastMX!==null&&padOn&&Math.hypot(e.clientX-lastMX,e.clientY-lastMY)>3){padOn=false;setCur(false)}lastMX=e.clientX;lastMY=e.clientY},true);
+addEventListener('mousedown',()=>{if(padOn){padOn=false;setCur(false)}},true);
+if(typeof requestAnimationFrame==='function')(function poll(){requestAnimationFrame(poll);const L=(navigator.getGamepads&&navigator.getGamepads())||[];let p=null;for(const q of L)if(q&&q.connected){p=q;break}if(!p){aDown=false;return}
+ if(p.buttons.some(b=>b.pressed)||p.axes.some(a=>Math.abs(a)>.5)){if(!padOn){padOn=true;setCur(true)}}
+ const a=!!(p.buttons[0]&&p.buttons[0].pressed);if(a&&!aDown&&scene==='play'&&!ui&&S.near)openBag(S.near);aDown=a})();
 // ---- Large Backpack and keeping the size on a new run
 let lastP=null;const u0=upd;upd=function(dt){if(P&&P!==lastP&&Array.isArray(P.inv)){lastP=P;const want=8+(save.pack?8:0)+(save.pack2?8:0);while(P.inv.length<want)P.inv.push(null)}u0(dt)};
 const sh0=shopUI;shopUI=function(){const r=sh0.apply(this,arguments);
  if(ui==='pack'&&typeof pan!=='undefined'&&pan&&typeof row==='function'){const ok=!!save.pack&&!save.pack2&&save.gold>=1500;
   row(pan,1,save.pack2?'Large Backpack (owned: +8 more slots)':save.pack?'Buy Large Backpack (+8 more slots)':'Large Backpack needs the Backpack first',save.pack2?'OWNED':'1500g',()=>{if(ok&&!save.pack2&&save.gold>=1500){save.gold-=1500;save.pack2=1;P.inv.push(...new Array(8).fill(null));try{store()}catch(e){}}},ok)}
  return r};
-globalThis.PACK2={S,D,sortPack,lockRef,dropRef,equipSel};
+globalThis.PACK2={S,D,sortPack,lockRef,dropRef,equipSel,openBag,takeAll};
 })();
