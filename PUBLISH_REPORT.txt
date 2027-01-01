@@ -1,4 +1,3 @@
-OK assets/www/index.html [swap the courtyard patch for the full Nexus rebuild]
-OK removed assets/www/nexus3.js [old courtyard patch]
-OK desktop/package.json [version 1.0.78 -> 1.0.79]
-OK CHANGELOG_1.0.79.md
+OK assets/www/index.html [register the Nexus graphics polish]
+OK desktop/package.json [version 1.0.79 -> 1.0.80]
+OK CHANGELOG_1.0.80.md
