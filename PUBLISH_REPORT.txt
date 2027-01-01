@@ -1,0 +1,13 @@
+NOT FOUND assets/www/ai.js [champions bar lower]
+OK assets/www/titans.js [titan arrow text]
+OK assets/www/titans.js [titan bar]
+OK assets/www/ui.js [messages lower]
+OK assets/www/ui.js [hide hero when dead]
+OK server/server.js [server dead flag]
+OK server/server.js [server hides dead]
+OK desktop/launcher.html [launcher install text]
+OK desktop/launcher.html [launcher download text]
+OK assets/www/index.html [scripts added: netsync.js  profilename.js  newver.js  rotmg.js  monsmooth.js]
+OK desktop/package.json [version 1.0.46 -> 1.0.49]
+OK CHANGELOG_1.0.49.md
+EDIT PROBLEM - nothing was published
