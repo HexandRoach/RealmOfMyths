@@ -1,0 +1,18 @@
+const fs=require('fs');
+const rep=[];const log=(s)=>{rep.push(s);console.log(s)};
+function read(f){return fs.existsSync(f)?fs.readFileSync(f,'utf8'):null}
+function edit(f,a,b,tag,marker,soft){let t=read(f);if(t===null){log((soft?'WARN ':'')+'MISSING FILE '+f+' ['+tag+']');return}
+ if(marker&&t.includes(marker)){log('ALREADY '+f+' ['+tag+']');return}
+ const n=t.split(a).length-1;
+ if(n===1){fs.writeFileSync(f,t.replace(a,()=>b));log('OK '+f+' ['+tag+']');return}
+ log((soft?'WARN skipped: ':'')+(n===0?'NOT FOUND ':'AMBIGUOUS x'+n+' ')+f+' ['+tag+']')}
+const TU="globalThis.TOUCHUI?TOUCHUI():true";
+edit('assets/www/index.html',"<script src='invlayout.js'></script>","<script src='invlayout.js'></script><script src='inputmode.js'></script>",'input mode, key and controller hints load last',"src='inputmode.js'");
+edit('assets/www/ui.js',"button(W-150,H-50,44,32,'BAG',()=>{ui=ui=='inv'?null:'inv'},'#3a2a52');","if("+TU+")button(W-150,H-50,44,32,'BAG',()=>{ui=ui=='inv'?null:'inv'},'#3a2a52');",'the BAG button only shows on touch',"TOUCHUI():true)button(W-150",true);
+edit('assets/www/ui.js',"ctx.beginPath();ctx.arc(W-60,H-125,22,0,7);ctx.fillStyle='rgba(200,40,40,.6)';ctx.fill();txt('HP x'+P.pots,W-60,H-121,10,'#fff','center');btn(W-82,H-147,44,44,usePot);","if("+TU+"){ctx.beginPath();ctx.arc(W-60,H-125,22,0,7);ctx.fillStyle='rgba(200,40,40,.6)';ctx.fill();txt('HP x'+P.pots,W-60,H-121,10,'#fff','center');btn(W-82,H-147,44,44,usePot)}",'the health potion circle only shows on touch',"TOUCHUI():true){ctx.beginPath();ctx.arc(W-60,H-125",true);
+edit('assets/www/ui.js',"const a=AB();ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,7);ctx.fillStyle=P.mp>=P.c.ab.mp?'rgba(80,120,255,.6)':'rgba(80,80,80,.5)';ctx.fill();txt(P.c.ab.n,a.x,a.y+4,10,'#fff','center');","const a=AB();if("+TU+"){ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,7);ctx.fillStyle=P.mp>=P.c.ab.mp?'rgba(80,120,255,.6)':'rgba(80,80,80,.5)';ctx.fill();txt(P.c.ab.n,a.x,a.y+4,10,'#fff','center')}",'the ability circle only shows on touch',"const a=AB();if(globalThis.TOUCHUI",true);
+edit('assets/www/potionslots.js',"const n=mpn();ctx.save();ctx.beginPath();ctx.arc(W-112,H-125,22,0,7);","if(globalThis.TOUCHUI&&!TOUCHUI())return;const n=mpn();ctx.save();ctx.beginPath();ctx.arc(W-112,H-125,22,0,7);",'the mana potion circle only shows on touch',"if(globalThis.TOUCHUI&&!TOUCHUI())return;",true);
+{const f='desktop/package.json';let t=read(f);if(t===null)log('MISSING FILE '+f);else{const m=/"version"\s*:\s*"([^"]*)"/.exec(t);if(!m)log('NO VERSION in '+f);else{fs.writeFileSync(f,t.replace(m[0],()=>'"version": "1.0.64"'));JSON.parse(fs.readFileSync(f,'utf8'));log('OK '+f+' [version '+m[1]+' -> 1.0.64]')}}}
+fs.writeFileSync('CHANGELOG_1.0.64.md',"# Game 1.0.64\n\n- Fix: the 1.0.63 inventory replaced the pack screen, so Sort, the filters, item locks and the loot-bag satchel (E to open a bag) were missing. They are back inside the new layout: SORT and filter buttons above the backpack, LOCK, DROP, EQUIP and SELL buttons on the DETAILS tab, and a SATCHEL tab that opens when you open a loot bag, with TAKE ALL.\n- Touch buttons (BAG, the potion circles and the ability circle) now show only on touch. On keyboard and mouse or a controller, a small hint panel at the bottom right shows your ability, health potions, mana potions and inventory with their keys or buttons, and you can click them.\n- Controller: button hints now show A, X, B and Y; B drinks a Mana Potion; in the inventory LT and RT switch tabs and the right stick scrolls. The controller is detected as soon as you press a button, and touch controls come back when you touch the screen.\n");
+log('OK CHANGELOG_1.0.64.md');
+fs.writeFileSync('PUBLISH_REPORT.txt',rep.join('\n')+'\n');
