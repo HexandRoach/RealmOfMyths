@@ -14,6 +14,7 @@ class Cl{constructor(sock){this.s=sock;this.buf=Buffer.alloc(0);this.id=nid++;th
 const blocked=(a,b)=>a.blk.has(b.name.toLowerCase())||b.blk.has(a.name.toLowerCase());
 try{require('./refresh.js')(()=>C)}catch(e){console.log('refresh scheduler not started:',e.message)}
 try{require('./stats.js')(()=>C)}catch(e){console.log('stats not started:',e.message)}
+let PLUS=null;try{PLUS=require('./plus.js')(()=>C)}catch(e){console.log('plus not started:',e.message)}
 function partyUpdate(p){const m=[...p.m].map(i=>C.get(i)).filter(Boolean);for(const c of m)c.send({t:'party',leader:p.leader,members:m.map(x=>({id:x.id,n:x.name}))})}
 function leaveParty(c){const p=pty.get(c.party);c.party=0;if(c.s&&!c.s.destroyed)c.send({t:'party',leader:0,members:[]});if(!p)return;p.m.delete(c.id);if(p.m.size<2){for(const i of p.m){const o=C.get(i);if(o){o.party=0;o.send({t:'party',leader:0,members:[]})}}pty.delete(c.party||p.id)}else{if(p.leader==c.id)p.leader=[...p.m][0];partyUpdate(p)}}
 function endTrade(c,msg){const s=c.tr;if(!s)return;for(const id of [s.a,s.b]){const o=C.get(id);if(o){o.tr=null;if(msg&&o!==c)o.send({t:'tabort',m:msg})}}c.tr=null}
@@ -21,6 +22,7 @@ function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){const lab=keyLabel(m.ke
  if(!c.hi)return;
  if(m.t==='ver'){c.ver=String(m.v||'').slice(0,16);c.send({t:'ver',ok:+m.p===PROTO,proto:PROTO});return}
  if(REALM.msg(c,m))return;
+ if(PLUS&&PLUS.msg(c,m))return;
  if(socialMsg(c,m))return;
  if(liveMsg(c,m))return;
  switch(m.t){

@@ -1,3 +1,5 @@
-OK assets/www/index.html [register the Nexus update]
-OK desktop/package.json [version 1.0.73 -> 1.0.74]
-OK CHANGELOG_1.0.74.md
+OK assets/www/index.html [register the second Nexus update]
+OK server/server.js [start the Party Board, Mailbox, Herald and Duel Arena on the server]
+OK server/server.js [route the new messages]
+OK desktop/package.json [version 1.0.74 -> 1.0.75]
+OK CHANGELOG_1.0.75.md
