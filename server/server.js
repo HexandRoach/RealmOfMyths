@@ -13,6 +13,7 @@ class Cl{constructor(sock){this.s=sock;this.buf=Buffer.alloc(0);this.id=nid++;th
  send(o){if(this.s.destroyed)return;try{this.s.write(frame(JSON.stringify(o)))}catch(e){}}}
 const blocked=(a,b)=>a.blk.has(b.name.toLowerCase())||b.blk.has(a.name.toLowerCase());
 try{require('./refresh.js')(()=>C)}catch(e){console.log('refresh scheduler not started:',e.message)}
+try{require('./stats.js')(()=>C)}catch(e){console.log('stats not started:',e.message)}
 function partyUpdate(p){const m=[...p.m].map(i=>C.get(i)).filter(Boolean);for(const c of m)c.send({t:'party',leader:p.leader,members:m.map(x=>({id:x.id,n:x.name}))})}
 function leaveParty(c){const p=pty.get(c.party);c.party=0;if(c.s&&!c.s.destroyed)c.send({t:'party',leader:0,members:[]});if(!p)return;p.m.delete(c.id);if(p.m.size<2){for(const i of p.m){const o=C.get(i);if(o){o.party=0;o.send({t:'party',leader:0,members:[]})}}pty.delete(c.party||p.id)}else{if(p.leader==c.id)p.leader=[...p.m][0];partyUpdate(p)}}
 function endTrade(c,msg){const s=c.tr;if(!s)return;for(const id of [s.a,s.b]){const o=C.get(id);if(o){o.tr=null;if(msg&&o!==c)o.send({t:'tabort',m:msg})}}c.tr=null}
@@ -78,6 +79,9 @@ module.exports=function(getClients){
  {lv:[13,20],z0:3,m:'wraith',nm:5,b:{id:'wraith',n:'Ghost King',hp:2700,spd:38,dmg:26,xp:560,mvt:'orbit',atk:'ring'}},
  {lv:[13,20],z0:3,m:'cyclops',nm:4,b:{id:'cyclops',n:'Cyclops God',hp:3300,spd:30,dmg:32,xp:620,mvt:'keep',atk:'big'}},
  {lv:[15,20],z0:4,m:'imp',nm:8,b:{id:'demon',n:'Red Demon',hp:4300,spd:40,dmg:34,xp:720,mvt:'chase',atk:'ring2'}}];
+const GHOSTY=/wraith|ghost|phantom|spectre|specter|spirit|banshee|wisp|shade|haunt|poltergeist|revenant|apparition/i;
+ function wstep(R,e,ps,dt,bul){const d=e.def,ox=e.x,oy=e.y;step(R,e,ps,dt,bul);if(e.x===ox&&e.y===oy)return;if(d.ghost||GHOSTY.test((d.id||'')+' '+(d.n||'')))return;
+  const r=(d.r||6)*.6;if(!canMove(R,e.x,e.y,r)){if(!canMove(R,ox,oy,r))return;if(canMove(R,e.x,oy,r))e.y=oy;else if(canMove(R,ox,e.y,r))e.x=ox;else{e.x=ox;e.y=oy}}}
  function wakeG(R,e){const g=e.ldr||e.id;for(const o of R.en.values())if(o.id===g||o.ldr===g)o.ag=1}
  function clearTiles(R,tx,ty){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const ux=tx+dx,uy=ty+dy;if(ux<0||uy<0||ux>=R.GW||uy>=R.GW)continue;const bb=coarse(R,R.bio,ux*TS,uy*TS);if(bb>=2&&bb!==5){const i=uy*R.GW+ux;R.blk[i>>3]&=~(1<<(i&7))}}}
  function mkEnt(R,def,x,y){return{id:R.nid++,def,x,y,hp:def.hp,cd:rnd()*2,ph:rnd()*6.28,wa:rnd()*6.28,wt:rnd()*2,by:new Set(),ang:rnd()*6.28,home:{x,y},ag:0}}
@@ -98,7 +102,7 @@ module.exports=function(getClients){
  function homeStep(R,e,ps,dt,bul,d){const sight=e.ch?224:176,L=e.ldr?R.en.get(e.ldr):null;
   if(!e.ag){if(d<sight||(L&&L.ag)){e.ag=1;e.az=0;wakeG(R,e)}}
   else if(d>sight*1.9){e.az=(e.az||0)+dt;if(e.az>3){e.ag=0;e.az=0}}else e.az=0;
-  if(e.ag){step(R,e,ps,dt,bul);return}
+  if(e.ag){wstep(R,e,ps,dt,bul);return}
   e.wt-=dt;if(e.wt<=0){e.wt=1.5+rnd()*2;const a=rnd()*6.283,r=e.ch?0:rnd()*56;e.tx=e.home.x+Math.cos(a)*r;e.ty=e.home.y+Math.sin(a)*r}
   if(e.tx===undefined)return;const dx=e.tx-e.x,dy=e.ty-e.y,l=Math.hypot(dx,dy);if(l<3)return;const s=e.def.spd*.35*dt,nx=e.x+dx/l*s,ny=e.y+dy/l*s;if(canMove(R,nx,ny,e.def.r*.6)){e.x=nx;e.y=ny}}
  function beacon(R,ps){if(!ps.length||R.chFor!==R.defs)return;const l=[];for(const e of R.en.values())if(e.ch)l.push([e.id,e.hi,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);const m={t:'rch',n:R.hn|0,d:R.hd|0,s:R.sealed?1:0,l};for(const p of ps)p.send(m)}
@@ -185,7 +189,7 @@ module.exports=function(getClients){
   else if(k===4){for(let i=0;i<8;i++)tel(p.x+Math.cos(i*.7854)*95,p.y+Math.sin(i*.7854)*95,34,1.3,m*1.2,4)}
   else if(k===5){for(let i=0;i<5;i++)B(e.x,e.y,a+(i-2)*.05,210,3)}
   else{const g=rnd()*6.2832;for(let i=0;i<36;i++){const ang=i/36*6.2832;if(Math.abs(Math.atan2(Math.sin(ang-g),Math.cos(ang-g)))<.36)continue;B(e.x,e.y,ang,95)}}}
- function bossStep(R,e,ps,dt,bul){if(e.bt==='t')titanAct(R,e,ps,dt,bul);else step(R,e,ps,dt,bul)}
+ function bossStep(R,e,ps,dt,bul){if(e.bt==='t')titanAct(R,e,ps,dt,bul);else wstep(R,e,ps,dt,bul)}
  function bossTick(R,ps,dt){if(!R.ready||R.chFor!==R.defs||!R.tdefs||R.sealed)return;
   if(R.tit&&!R.en.has(R.tit.id)){R.tit=null;R.ttT=300+rnd()*240}
   if(!R.tit){if(R.ttT===undefined)R.ttT=150+rnd()*100;R.ttT-=dt;if(R.ttT<=0){if(!spawnTitan(R,ps))R.ttT=30}}
