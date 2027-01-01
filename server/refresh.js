@@ -21,6 +21,6 @@ module.exports=function(getClients,opt){
   for(const c of cl)if(c.hi)c.send({t:'refresh',min:0,sec:0});
   setTimeout(()=>{for(const c of cl){try{c.s.end()}catch(e){}}
    if(underSystemd){console.log('scheduled refresh: restarting now');exitFn()}else console.log('scheduled refresh: players disconnected (not running under systemd, so the server keeps running)')},grace)}
- if(!opt.manual){timer=setInterval(tick,1000)}
+ if(!opt.manual){timer=setInterval(()=>{try{tick()}catch(e){}},1000)}
  if(TIMES.length)console.log('refresh schedule ('+TZ+'):',TIMES.map(v=>String(v/3600|0).padStart(2,'0')+':'+String(v%3600/60|0).padStart(2,'0')).join(', '));
  return{tick,untilNext,status:()=>({target,rem:target?(target-now())/1000:null})}};
