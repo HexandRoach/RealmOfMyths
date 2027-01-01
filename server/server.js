@@ -12,6 +12,7 @@ const num=v=>Number.isFinite(+v)?+v:0;
 class Cl{constructor(sock){this.s=sock;this.buf=Buffer.alloc(0);this.id=nid++;this.name='';this.hero='';this.eq={};this.L=1;this.hp=1;this.x=0;this.y=0;this.f=1;this.area='';this.blk=new Set();this.out={};this.party=0;this.tr=null;this.hi=false;this.msgs=0;this.frag=''}
  send(o){if(this.s.destroyed)return;try{this.s.write(frame(JSON.stringify(o)))}catch(e){}}}
 const blocked=(a,b)=>a.blk.has(b.name.toLowerCase())||b.blk.has(a.name.toLowerCase());
+try{require('./refresh.js')(()=>C)}catch(e){console.log('refresh scheduler not started:',e.message)}
 function partyUpdate(p){const m=[...p.m].map(i=>C.get(i)).filter(Boolean);for(const c of m)c.send({t:'party',leader:p.leader,members:m.map(x=>({id:x.id,n:x.name}))})}
 function leaveParty(c){const p=pty.get(c.party);c.party=0;if(c.s&&!c.s.destroyed)c.send({t:'party',leader:0,members:[]});if(!p)return;p.m.delete(c.id);if(p.m.size<2){for(const i of p.m){const o=C.get(i);if(o){o.party=0;o.send({t:'party',leader:0,members:[]})}}pty.delete(c.party||p.id)}else{if(p.leader==c.id)p.leader=[...p.m][0];partyUpdate(p)}}
 function endTrade(c,msg){const s=c.tr;if(!s)return;for(const id of [s.a,s.b]){const o=C.get(id);if(o){o.tr=null;if(msg&&o!==c)o.send({t:'tabort',m:msg})}}c.tr=null}

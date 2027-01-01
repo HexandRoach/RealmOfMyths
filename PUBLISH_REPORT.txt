@@ -1,6 +1,4 @@
-OK assets/www/extras2.js [no potion bottle pictures beside the toolbar (the right-side buttons show them)]
-OK assets/www/inputmode.js [the Spirit button shows the G key]
-OK assets/www/invlayout.js [potions carry up to 8]
-OK assets/www/invlayout.js [potions carry up to 8 (stats tab)]
-OK desktop/package.json [version 1.0.70 -> 1.0.71]
-OK CHANGELOG_1.0.71.md
+OK assets/www/index.html [register the refresh warning script]
+OK server/server.js [start the scheduled refresh on the server]
+OK desktop/package.json [version 1.0.71 -> 1.0.72]
+OK CHANGELOG_1.0.72.md
