@@ -33,7 +33,7 @@ function dropAt(x,y,tier){const it={slot:SLOT[Math.random()*4|0],tier};decorate(
  dr.push({x,y,t:'bag',items:[it],col:typeof bagCol==='function'?bagCol([it]):'white',l:180});note('A Tier '+tier+' item dropped!');return it}
 if(typeof bossDeath==='function'){const bd0=bossDeath;bossDeath=function(e){const r=bd0.apply(this,arguments);
  try{if(P&&mode==='dungeon'&&e&&e.dun){const g=Math.max(1,Math.min(5,(typeof PGR==='number'?PGR:1)|0)),row=DT[g-1];if(Math.random()<row.c)dropAt(e.x,e.y+12,pick(row.t))}}catch(x){}return r}}
-try{if(typeof titanLoot==='function'){const tl0=titanLoot;titanLoot=function(e){const r=tl0.apply(this,arguments);try{if(P&&e)dropAt(e.x,e.y+12,pick(TT))}catch(x){}return r}}}catch(x){}
+try{if(typeof titanLoot==='function'){const tl0=titanLoot;titanLoot=function(e){const r=tl0.apply(this,arguments);try{if(P&&e&&Math.random()<.4)dropAt(e.x,e.y+12,pick(TT))}catch(x){}return r}}}catch(x){}
 // tooltip lines
 if(globalThis.LOOT&&typeof LOOT.lines==='function'){const l0=LOOT.lines;LOOT.lines=function(it){const o=l0.apply(this,arguments)||[];
  if(it&&it.tier>=9)o.push(['Legend bonus: +'+pct(it.tier)+'% fame at death'+(it.tier>=13?' (+100 flat)':''),'#ffd27f']);

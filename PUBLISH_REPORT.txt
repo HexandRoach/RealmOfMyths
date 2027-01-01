@@ -1,4 +1,10 @@
-OK assets/www/index.html [controller cursor]
-OK assets/www/inputmode.js [the right stick is the cursor now, scrolling moves to R3 plus the stick]
-OK desktop/package.json [version 1.0.67 -> 1.0.69]
-OK CHANGELOG_1.0.69.md
+OK assets/www/index.html [harder bosses, rarer high tiers, invisible enemy marker]
+OK assets/www/sets.js [dungeon set pieces drop 3 times less often]
+OK assets/www/tiers13.js [Titans drop a high-tier item 40% of the time, not always]
+OK server/server.js [server: champ]
+OK server/server.js [server: titandef]
+OK server/server.js [server: titanhp]
+OK server/server.js [server: event]
+OK server/server.js [server: regen]
+OK desktop/package.json [version 1.0.69 -> 1.0.70]
+OK CHANGELOG_1.0.70.md

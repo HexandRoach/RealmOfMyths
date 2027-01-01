@@ -81,7 +81,7 @@ module.exports=function(getClients){
  function clearTiles(R,tx,ty){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const ux=tx+dx,uy=ty+dy;if(ux<0||uy<0||ux>=R.GW||uy>=R.GW)continue;const bb=coarse(R,R.bio,ux*TS,uy*TS);if(bb>=2&&bb!==5){const i=uy*R.GW+ux;R.blk[i>>3]&=~(1<<(i&7))}}}
  function mkEnt(R,def,x,y){return{id:R.nid++,def,x,y,hp:def.hp,cd:rnd()*2,ph:rnd()*6.28,wa:rnd()*6.28,wt:rnd()*2,by:new Set(),ang:rnd()*6.28,home:{x,y},ag:0}}
  function champs(R){if(R.chFor===R.defs||!R.ready||R.SX===undefined||!R.defs.length)return;R.chFor=R.defs;R.tdefs=null;R.edefs=null;R.tit=null;R.evBoss=null;R.evS=0;R.evs=0;bossDefs(R);
-  const defs=CHERO.map((h,i)=>{const b=h.b,d={id:'H:'+i,n:b.n,hp:b.hp,spd:b.spd,dmg:b.dmg,xp:b.xp,mvt:b.mvt,atk:b.atk,t:3,r:12,boss:1,hero:1,pk:[1,1]};d.i=R.defs.length;R.defs.push(d);return d});
+  const defs=CHERO.map((h,i)=>{const b=h.b,d={id:'H:'+i,n:b.n,hp:Math.round(b.hp*1.7),spd:b.spd,dmg:Math.round(b.dmg*1.25),xp:b.xp,mvt:b.mvt,atk:b.atk,t:3,r:12,boss:1,hero:1,pk:[1,1]};d.i=R.defs.length;R.defs.push(d);return d});
   const picks=CHERO.map((h,i)=>i).sort(()=>rnd()-.5);while(picks.length<12)picks.push(rnd()*CHERO.length|0);
   const used=[];let made=0;R.hd=0;R.sealed=0;
   for(const hi of picks){const H=CHERO[hi];
@@ -115,8 +115,8 @@ module.exports=function(getClients){
  {id:'tiamat',n:'Tiamat, Mother of Chaos',hp:125000,dmg:38,z0:2,bio:[],mn:['harpy','demon']}];
  function resendReady(R){for(const c of players(R.a))c.send({t:'rready',ids:R.defs.map(d=>d.id)})}
  function bossDefs(R){let add=false;
-  if(!R.tdefs){R.tdefs=TITD.map((D,i)=>{const d={id:'T:'+i,n:D.n,hp:D.hp,spd:0,dmg:D.dmg,xp:3000,mvt:'still',atk:'none',t:3,r:18,boss:1,pk:[1,1]};d.i=R.defs.length;R.defs.push(d);return d});add=true}
-  if(R.evb&&!R.edefs){R.edefs=R.evb.map((b,i)=>{const d={id:'E:'+i,n:b.n,hp:b.hp*2,spd:b.spd,dmg:b.dmg,xp:b.xp,mvt:b.mvt,atk:b.atk,t:3,r:b.r,boss:1,pk:[1,1],fin:b.fin};d.i=R.defs.length;R.defs.push(d);return d});add=true}
+  if(!R.tdefs){R.tdefs=TITD.map((D,i)=>{const d={id:'T:'+i,n:D.n,hp:D.hp,spd:0,dmg:Math.round(D.dmg*1.25),xp:3000,mvt:'still',atk:'none',t:3,r:18,boss:1,pk:[1,1]};d.i=R.defs.length;R.defs.push(d);return d});add=true}
+  if(R.evb&&!R.edefs){R.edefs=R.evb.map((b,i)=>{const d={id:'E:'+i,n:b.n,hp:b.hp*3.4,spd:b.spd,dmg:Math.round(b.dmg*1.25),xp:b.xp,mvt:b.mvt,atk:b.atk,t:3,r:b.r,boss:1,pk:[1,1],fin:b.fin};d.i=R.defs.length;R.defs.push(d);return d});add=true}
   return add}
  function notify(ps,s){for(const p of ps)p.send({t:'rnote',s})}
  function plainEnt(R,def,x,y){return{id:R.nid++,def,x,y,hp:def.hp,cd:rnd()*2,ph:rnd()*6.28,wa:rnd()*6.28,wt:rnd()*2,by:new Set(),ang:rnd()*6.28}}
@@ -125,12 +125,13 @@ module.exports=function(getClients){
    const b=coarse(R,R.bio,x,y);if(!(b>=2&&b<=4||b>=14))continue;if(z5of(R,x,y)<D.z0)continue;if(t<500&&D.bio.length&&!D.bio.includes(b))continue;pos={x,y}}
   if(!pos)return false;const tx=pos.x/TS|0,ty=pos.y/TS|0;
   for(let dy=-14;dy<=14;dy++)for(let dx=-14;dx<=14;dx++){if(dx*dx+dy*dy>200)continue;const ux=tx+dx,uy=ty+dy;if(ux<0||uy<0||ux>=R.GW||uy>=R.GW)continue;const bb=coarse(R,R.bio,ux*TS,uy*TS);if(bb>=2&&bb!==5){const i=uy*R.GW+ux;R.blk[i>>3]&=~(1<<(i&7))}}
-  R.tdefs[di].hp=Math.round(D.hp*(1+.4*Math.min(ps.length-1,9)));const e=plainEnt(R,R.tdefs[di],pos.x,pos.y);e.bt='t';e.ti=di;e.cx=pos.x;e.cy=pos.y;e.inv=0;e.ph0=1;e.tm={};R.en.set(e.id,e);R.tit=e;
+  R.tdefs[di].hp=Math.round(D.hp*1.5*(1+.6*Math.min(ps.length-1,9)));const e=plainEnt(R,R.tdefs[di],pos.x,pos.y);e.bt='t';e.ti=di;e.cx=pos.x;e.cy=pos.y;e.inv=0;e.ph0=1;e.tm={};R.en.set(e.id,e);R.tit=e;
   const dir=['EAST','SOUTH-EAST','SOUTH','SOUTH-WEST','WEST','NORTH-WEST','NORTH','NORTH-EAST'][((Math.atan2(pos.y-p.y,pos.x-p.x)/6.2832*8+8.5)|0)%8];
   notify(ps,'A TITAN STIRS: '+D.n+' - '+dir);console.log('titan spawned',D.id,R.a);return true}
  function titanAct(R,e,ps,dt,bul){
   const now=Date.now()/1000,D=TITD[e.ti],def=e.def,m=def.dmg;
-  if(e.hp<def.hp&&!(e.inv>0))e.hp=Math.min(def.hp,e.hp+def.hp*.004*dt);
+  let nearN=0;for(const q of ps)if(Math.hypot(q.x-e.x,q.y-e.y)<900)nearN++;e.solo=nearN<2;if(e.solo&&nearN>=1&&now>=(e.sn||0)){e.sn=now+25;notify(ps,def.n.toUpperCase()+' SHRUGS OFF A LONE HERO - BRING ALLIES!')}
+  if(e.hp<def.hp&&!(e.inv>0))e.hp=Math.min(def.hp,e.hp+def.hp*(e.solo?.08:.004)*dt);
   const f=e.hp/def.hp,ph=f>.66?1:f>.33?2:3,[p,d]=nearest(ps,e.x,e.y);
   if(!p||d>560){e.pull=0;return}
   if(ph>e.ph0){e.ph0=ph;e.inv=3;e.tm={};e.pull=0;notify(ps,def.n.toUpperCase()+' - PHASE '+ph);

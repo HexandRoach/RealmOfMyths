@@ -14,7 +14,7 @@ function piece(id,slot){const it={slot,tier:10,set:id,ub:1};if(slot==='ring')it.
 function dropPiece(x,y,id){const slot=SLOT[Math.random()*4|0],it=piece(id,slot);dr.push({x,y,t:'bag',items:[it],col:'white',l:200});note('SET PIECE: '+it.nm);return it}
 const bd0=bossDeath;
 bossDeath=function(e){const r=bd0.apply(this,arguments);
- try{if(P&&mode==='dungeon'&&e&&e.dun&&typeof DG!=='undefined'&&DG&&DG.d){const k=DUN.indexOf(DG.d);if(k>=0&&Math.random()<.18)dropPiece(e.x-10,e.y+12,'S'+k)}}catch(x){}return r};
+ try{if(P&&mode==='dungeon'&&e&&e.dun&&typeof DG!=='undefined'&&DG&&DG.d){const k=DUN.indexOf(DG.d);if(k>=0&&Math.random()<.06)dropPiece(e.x-10,e.y+12,'S'+k)}}catch(x){}return r};
 const h0=hurt;hurt=function(e,d){if(P&&scene==='play'&&d>=1&&worn().n>=2)d*=1.08;return h0.call(this,e,d)};
 const hp0=hitP;hitP=function(d){if(P&&scene==='play'&&worn().n>=3)d*=.88;return hp0.call(this,d)};
 const ab0=ability;
