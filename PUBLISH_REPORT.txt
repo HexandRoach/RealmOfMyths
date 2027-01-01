@@ -1,2 +1,5 @@
-OK desktop/package.json [version 1.0.65 -> 1.0.66]
-OK CHANGELOG_1.0.66.md
+OK assets/www/index.html [sync helper, controller cursor focus, Spirit naming]
+OK assets/www/invlayout.js [no bottle pictures in the potion tray]
+OK assets/www/invlayout.js [tray text without the bottle]
+OK desktop/package.json [version 1.0.66 -> 1.0.67]
+OK CHANGELOG_1.0.67.md

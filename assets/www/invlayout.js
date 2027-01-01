@@ -134,8 +134,8 @@ invUI=function(){if(!P)return;
  if(tray){const P2=globalThis.POTSLOTS;ctx.save();ctx.fillStyle='#120e1c';ctx.fillRect(rx,trayY,rw,trayH);ctx.strokeStyle='#554';ctx.strokeRect(rx+.5,trayY+.5,rw-1,trayH-1);ctx.restore();
   txt(fit(rw>=260?'POTIONS  (DROP leaves one for a teammate)':'POTIONS',rw-12,8),rx+6,trayY+10,8,'#fc6');
   for(let i=0;i<2;i++){const k=i?'mp':'hp',cnt=k==='hp'?P.pots:P2.mpn(),yy=trayY+14+i*22;
-   ctx.save();ctx.fillStyle='#1c1628';ctx.fillRect(rx+4,yy,rw-8,20);ctx.strokeStyle=k==='hp'?'#a33':'#36a';ctx.strokeRect(rx+4.5,yy+.5,rw-9,19);ctx.imageSmoothingEnabled=false;flask(ctx,rx+16,yy+13,k);ctx.restore();
-   const lab2=fit((k==='hp'?'Health':'Mana')+'  '+cnt+'/6',rw-8-26-84,10);txt(lab2,rx+28,yy+14,10,cnt>0?'#fff':'#889');
+   ctx.save();ctx.fillStyle='#1c1628';ctx.fillRect(rx+4,yy,rw-8,20);ctx.strokeStyle=k==='hp'?'#a33':'#36a';ctx.strokeRect(rx+4.5,yy+.5,rw-9,19);ctx.restore();
+   const lab2=fit((k==='hp'?'Health':'Spirit')+'  '+cnt+'/6',rw-8-10-84,10);txt(lab2,rx+10,yy+14,10,cnt>0?'#fff':'#889');
    button(rx+rw-4-78,yy+2,36,16,'USE',()=>P2.usePotion(k),cnt>0?'#2a6a3a':'#2a2438');button(rx+rw-4-38,yy+2,36,16,'DROP',()=>P2.dropPotion(k),cnt>0?'#6a4a1a':'#2a2438')}}
 };
 // ---------- moving the menu, scrolling
