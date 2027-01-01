@@ -13,6 +13,7 @@ if (cfg.fps > 0) {
 contextBridge.exposeInMainWorld('DESKTOP', {
   fs: () => fsState,
   toggleFullscreen: () => ipcRenderer.send('fs-toggle'),
+  presence: o => { try { ipcRenderer.send('presence', o && typeof o === 'object' ? { d: String(o.d || '').slice(0, 100), s: String(o.s || '').slice(0, 100), id: /^\d{15,25}$/.test(String(o.id || '')) ? String(o.id) : '', img: /^[a-z0-9_-]{1,32}$/.test(String(o.img || '')) ? String(o.img) : '' } : null); } catch (e) {} },
   version: ver.app,
   content: ver.content,
   onNewVersion: cb => { newCb = cb; if (pendingNew) cb(pendingNew); }

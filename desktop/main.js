@@ -3,6 +3,7 @@ const path = require('path');
 const os = require('os');
 const fs = require('fs');
 const zlib = require('zlib'), crypto = require('crypto');
+const DISCORD = (() => { try { return require('./discord.js'); } catch (e) { return null; } })();
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 function readCfg() { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')) || {}; } catch (e) { return {}; } }
 function saveCfg(p) { try { fs.mkdirSync(path.dirname(cfgFile()), { recursive: true }); fs.writeFileSync(cfgFile(), JSON.stringify(Object.assign(readCfg(), p))); } catch (e) {} }
@@ -140,6 +141,7 @@ function buildMenu() {
     { label: 'Game', submenu: [
       { label: 'Fullscreen', accelerator: 'F11', click: () => { if (win) win.setFullScreen(!win.isFullScreen()); } },
       { label: 'Reload', accelerator: 'CmdOrCtrl+R', click: () => { if (win) win.reload(); } },
+      { label: 'Show what I am playing on Discord', type: 'checkbox', checked: readCfg().discord !== false, click: m => { saveCfg({ discord: m.checked }); try { if (DISCORD) { if (m.checked) DISCORD.resend(); else DISCORD.update(null); } } catch (e) {} } },
       { type: 'separator' },
       { role: 'quit' }
     ] },
@@ -294,6 +296,7 @@ ipcMain.on('play', () => {
   send({ phase: 'launching' });
   try { createGame(); } catch (e) { send({ phase: 'ready', notes: '', note: 'The game could not start.', retry: true }); }
 });
+ipcMain.on('presence', (_e, o) => { try { if (DISCORD) DISCORD.update(readCfg().discord === false ? null : o); } catch (e) {} });
 ipcMain.on('fs-get', e => { e.returnValue = !!(win && !win.isDestroyed() && win.isFullScreen()); });
 ipcMain.on('fs-toggle', () => { if (win && !win.isDestroyed()) win.setFullScreen(!win.isFullScreen()); });
 ipcMain.on('update', () => startDownload());
@@ -352,7 +355,9 @@ function integrateLinux() {
 app.whenReady().then(() => {
   updater = setupUpdater();
   app.setName('Realm of Myths');
+  try { if (DISCORD) DISCORD.start(__dirname); } catch (e) {}
   try { integrateLinux(); } catch (e) {}
   try { createLauncher(); } catch (e) { createGame(); }
 });
 app.on('window-all-closed', () => app.quit());
+app.on('will-quit', () => { try { if (DISCORD) DISCORD.stop(); } catch (e) {} });

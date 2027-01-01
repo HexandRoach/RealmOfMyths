@@ -1,5 +1,11 @@
-OK assets/www/index.html [register the second Nexus update]
-OK server/server.js [start the Party Board, Mailbox, Herald and Duel Arena on the server]
-OK server/server.js [route the new messages]
-OK desktop/package.json [version 1.0.74 -> 1.0.75]
-OK CHANGELOG_1.0.75.md
+OK assets/www/index.html [register Discord presence in the game]
+OK desktop/main.js [load the Discord module]
+OK desktop/main.js [receive presence from the game]
+OK desktop/main.js [start Discord presence]
+OK desktop/main.js [clear presence on quit]
+OK desktop/main.js [menu switch for Discord]
+OK desktop/game-preload.js [let the game send presence]
+OK desktop/package.json [ship the Discord files in the installer]
+OK desktop/discord-app.json [created]
+OK desktop/package.json [version 1.0.75 -> 1.0.76]
+OK CHANGELOG_1.0.76.md
