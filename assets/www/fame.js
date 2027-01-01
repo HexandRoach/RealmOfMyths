@@ -29,7 +29,8 @@ die=function(){if(!P||P.fd)return di40();P.fd=1;const f0=save.fame,bf0=Object.as
  if(mx){add('Maxed stats x'+mx,mx*50);pct+=mx*3.1;FBn.push(['  +'+(mx*3.1).toFixed(1)+'% of base fame',Math.round(base*mx*.031)])}
  if(mx==8)add('8/8 Master',200);
  const t8=SLOT.filter(s=>tr(s)>=8).length;add('Tier 8 gear x'+t8,t8*25);if(t8==4){pct+=10;FBn.push(['  Fully geared: +10% of base fame',Math.round(base*.1)])}
- if(save.deaths<=1)add('Ancestor (first death)',20);
+ {const we=globalThis.T13?T13.legendPct():0,n13=globalThis.T13?T13.count13():0;if(n13)add('Tier 13 gear x'+n13,n13*100);if(we>0){pct+=we;FBn.push(['  Well equipped: +'+we.toFixed(1)+'% of base fame',Math.round(base*we/100)])}}
+if(save.deaths<=1)add('Ancestor (first death)',20);
  const gainN=Math.max(1,Math.round(base*(1+pct/100)+(P.lf||0)+flat));
  FB=FBn;gain=gainN;save.fame=f0+gainN;save.bf=bf0;const old=starsOf(id);save.bf[id]=Math.max(bf0[id]||0,Math.round(base));newStar=starsOf(id)>old;
  try{save.st.stars=Math.max(save.st.stars,CL.reduce((a,c)=>a+starsOf(c.id),0));const lg=save.legends.find(q=>q.n==P.c.n&&q.L==P.L&&q.k==P.k&&q.b==P.boss);if(lg){lg.s=gainN;save.legends.sort((a,c)=>c.s-a.s)}}catch(e){}

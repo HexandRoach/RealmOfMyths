@@ -100,7 +100,7 @@ function tradePanel(){const t=N.trade,p=panel('TRADE with '+t.w.n),x=p.x+12,mid=
  t.mine.forEach((o,i)=>button(x,p.y+48+i*18,mid-x-10,16,itemName(o.it)+' x',()=>{if(t.ph!='edit'||t.lk)return;t.mine.splice(i,1);send({t:'to',items:t.mine.map(q=>q.it)})},'#4a3a1a'));
  t.theirs.forEach((it,i)=>{ctx.fillStyle='#1c1628';ctx.fillRect(mid+6,p.y+48+i*18,p.w/2-20,16);txt(itemName(it),mid+10,p.y+60+i*18,9,TC[it.tier]||'#fff')});
  const iy=p.y+126;txt('YOUR PACK (tap to offer; bound set gear cannot be traded)',x,iy-4,8,'#aaa');
- P.inv.forEach((it,i)=>{if(!it)return;const c=i%2,r=i/2|0,bx=x+c*((p.w-24)/2),by=iy+r*16,used=t.mine.some(o=>o.i==i),bound=!!it.set;ctx.globalAlpha=used||bound?.4:1;button(bx,by,(p.w-24)/2-4,14,itemName(it)+(bound?' (bound)':''),()=>{if(bound||used||t.mine.length>=4||t.lk||t.ph!='edit')return;t.mine.push({i,it:JSON.parse(JSON.stringify(it))});send({t:'to',items:t.mine.map(q=>q.it)})},'#2a2438');ctx.globalAlpha=1});
+ P.inv.forEach((it,i)=>{if(!it)return;const c=i%2,r=i/2|0,bx=x+c*((p.w-24)/2),by=iy+r*16,used=t.mine.some(o=>o.i==i),bound=!!(it.set||it.ub);ctx.globalAlpha=used||bound?.4:1;button(bx,by,(p.w-24)/2-4,14,itemName(it)+(bound?' (bound)':''),()=>{if(bound||used||t.mine.length>=4||t.lk||t.ph!='edit')return;t.mine.push({i,it:JSON.parse(JSON.stringify(it))});send({t:'to',items:t.mine.map(q=>q.it)})},'#2a2438');ctx.globalAlpha=1});
  const by=p.y+p.h-28;
  button(x,by,110,22,t.lk?'UNLOCK OFFER':'LOCK OFFER',()=>{if(t.ph!='edit')return;t.lk=!t.lk;send({t:'tl',v:t.lk})},t.lk?'#6a4a1a':'#2a4a7a');
  const can=t.lk&&t.tlk&&t.ph=='edit';ctx.globalAlpha=can?1:.45;button(x+118,by,110,22,t.cf?'WAITING...':'CONFIRM',()=>{if(can&&!t.cf){t.cf=true;send({t:'tc'})}},'#2a6a3a');ctx.globalAlpha=1;
