@@ -1,3 +1,2 @@
-OK assets/www/index.html [missing monster art fallback]
-OK desktop/package.json [version 1.0.64 -> 1.0.65]
-OK CHANGELOG_1.0.65.md
+OK desktop/package.json [version 1.0.65 -> 1.0.66]
+OK CHANGELOG_1.0.66.md
