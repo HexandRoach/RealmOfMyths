@@ -141,7 +141,7 @@ const shadow0=shadow;shadow=function(x,y,w){if(P&&scene==='play'&&x===P.x&&y===P
 // ---------- HUD (screen space)
 const IC={};function iconCanvas(id){if(IC[id])return IC[id];const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d'),col=DEF[id].col,dk=(h=>{const n=parseInt(h.slice(1),16);const m=v=>Math.round(v*.5);return 'rgb('+m(n>>16)+','+m(n>>8&255)+','+m(n&255)+')'})(col);
  ICON[id].forEach((row,y)=>{for(let x=0;x<8;x++){const ch=row[x];if(ch==='.')continue;g.fillStyle=ch==='a'?col:ch==='b'?dk:'#fff';g.fillRect(x,y,1,1)}});return IC[id]=c}
-function drawStatusBar(){if(!S.list.length)return;const now=performance.now(),n=S.list.length,cell=22,total=n*cell,x0=Math.round(W/2-total/2),y=H-66;ctx.save();ctx.imageSmoothingEnabled=false;
+function drawStatusBar(){if(!S.list.length)return;const now=performance.now(),n=S.list.length,cell=22,total=n*cell,x0=Math.round(W/2-total/2),y=H-82-(globalThis.HUDX?HUDX.lift():0);ctx.save();ctx.imageSmoothingEnabled=false;
  S.list.forEach((e,i)=>{const d=DEF[e.id],x=x0+i*cell,low=e.t<3.2,blink=low&&Math.sin(now/75)<0;if(blink)return;
   ctx.fillStyle='rgba(8,6,14,.82)';ctx.fillRect(x,y,20,20);ctx.strokeStyle=d.good?'#5fd06a':'#e0505a';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,19,19);
   if(e.fresh>0){ctx.strokeStyle='rgba(255,255,255,'+Math.min(1,e.fresh*2)+')';ctx.strokeRect(x-1.5,y-1.5,23,23)}

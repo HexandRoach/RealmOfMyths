@@ -1,7 +1,7 @@
 {
   "name": "realm-of-myths",
   "productName": "Realm of Myths",
-  "version": "1.0.42",
+  "version": "1.0.43",
   "description": "Realm of Myths - a RotMG-inspired action RPG",
   "main": "main.js",
   "author": "HexandRoach <noreply@users.noreply.github.com>",
@@ -11,6 +11,7 @@
     "start": "electron .",
     "dist": "electron-builder --publish never"
   },
+  "dependencies": { "electron-updater": "^6.3.0" },
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.0.0"
@@ -19,10 +20,12 @@
     "appId": "com.mythic.realm.desktop",
     "productName": "Realm of Myths",
     "directories": { "output": "dist" },
-    "files": ["main.js", "icon.png", "game/**/*", "server/**/*"],
+    "files": ["main.js", "launcher.html", "launcher-preload.js", "icon.png", "game/**/*", "server/**/*"],
+    "publish": [{ "provider": "generic", "url": "https://github.com/HexandRoach/RealmOfMyths/releases/download/desktop-latest" }],
     "win": { "icon": "build/icon.ico", "target": ["nsis", "portable"] },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
-    "linux": { "icon": "build/icon.png", "target": ["AppImage", "deb"], "category": "Game", "maintainer": "HexandRoach <noreply@users.noreply.github.com>" },
-    "mac": { "icon": "build/icon.png", "target": ["dmg"], "category": "public.app-category.games" }
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "artifactName": "RealmOfMyths-Setup-${version}.${ext}" },
+    "portable": { "artifactName": "RealmOfMyths-Portable-${version}.${ext}" },
+    "linux": { "icon": "build/icon.png", "target": ["AppImage", "deb"], "artifactName": "RealmOfMyths-${version}.${ext}", "category": "Game", "maintainer": "HexandRoach <noreply@users.noreply.github.com>" },
+    "mac": { "icon": "build/icon.png", "target": ["dmg"], "artifactName": "RealmOfMyths-${version}.${ext}", "category": "public.app-category.games" }
   }
 }
