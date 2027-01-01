@@ -1,7 +1,7 @@
 {
   "name": "realm-of-myths",
   "productName": "Realm of Myths",
-  "version": "1.0.43",
+  "version": "1.0.44",
   "description": "Realm of Myths - a RotMG-inspired action RPG",
   "main": "main.js",
   "author": "HexandRoach <noreply@users.noreply.github.com>",
@@ -20,7 +20,7 @@
     "appId": "com.mythic.realm.desktop",
     "productName": "Realm of Myths",
     "directories": { "output": "dist" },
-    "files": ["main.js", "launcher.html", "launcher-preload.js", "icon.png", "game/**/*", "server/**/*"],
+    "files": ["main.js", "launcher.html", "launcher-preload.js", "game-preload.js", "icon.png", "game/**/*", "server/**/*"],
     "publish": [{ "provider": "generic", "url": "https://github.com/HexandRoach/RealmOfMyths/releases/download/desktop-latest" }],
     "win": { "icon": "build/icon.ico", "target": ["nsis", "portable"] },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "artifactName": "RealmOfMyths-Setup-${version}.${ext}" },

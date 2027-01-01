@@ -22,7 +22,7 @@ function dropEq(s){const it=P.eq[s];if(!it)return false;P.eq[s]=null;P.hp=Math.m
 function dropHover(){if(!HOV)return false;let i=P.inv.indexOf(HOV.it);if(i>=0)return dropInv(i);const s=SLOT.find(s=>P.eq[s]===HOV.it);if(s)return dropEq(s);return false}
 const it0=invTap;invTap=function(i){if(dropMode&&P.inv[i]){dropInv(i);return}it0(i)};
 // ---- loot with E
-function lootNearby(){const nb=nearBag();if(!nb)return;let n=0;while(nb.items.length&&P.inv.indexOf(null)>=0){takeItem(nb,0);n++}if(!n)note('Pack full')}
+function lootNearby(){const nb=nearBag();if(!nb)return;if(globalThis.PACK2&&PACK2.openBag){PACK2.openBag(nb);return}let n=0;while(nb.items.length&&P.inv.indexOf(null)>=0){takeItem(nb,0);n++}if(!n)note('Pack full')}
 // ---- actions
 function act(a){
  if(a=='ability'){if(mode!='nexus')ability()}
@@ -80,7 +80,7 @@ function settingsUI(){const p=panel('SETTINGS'),x=p.x+14,rx=p.x+p.w/2+8;let y=p.
  txt('DISPLAY & SOUND',x,y+8,10,'#fd3');y+=16;
  row(p,x,y,'Volume',s.vol+'%',()=>{s.vol=(s.vol+10)%110;store()});y+=24;
  row(p,x,y,'Zoom',s.zoom?s.zoom+'x':'Auto',()=>{s.zoom=s.zoom>=6?0:(s.zoom||Math.max(1,Math.round(Math.min(W,H)/190)))+1;store()});y+=24;
- row(p,x,y,'Fullscreen',document.fullscreenElement?'ON':'OFF',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});y+=24;
+ row(p,x,y,'Fullscreen',(globalThis.DESKTOP?DESKTOP.fs():!!document.fullscreenElement)?'ON':'OFF',()=>{if(globalThis.DESKTOP){DESKTOP.toggleFullscreen();return}try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});y+=24;
  row(p,x,y,'Screen shake',s.shake?'ON':'OFF',()=>{s.shake=s.shake?0:1;store()});y+=24;
  row(p,x,y,'Crosshair',s.cross?'ON':'OFF',()=>{s.cross=s.cross?0:1;store()});y+=24;
  row(p,x,y,'Show FPS',s.fps?'ON':'OFF',()=>{s.fps=s.fps?0:1;store()});
