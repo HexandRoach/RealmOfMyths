@@ -1,3 +1,4 @@
-OK assets/www/index.html [armor, ability and unique icons and the attack effects load after weaponart.js]
-OK desktop/package.json [version 1.0.60 -> 1.0.61]
-OK CHANGELOG_1.0.61.md
+OK assets/www/index.html [class sigils and potion slots load after the gear art]
+OK server/server.js [the server relays potion drops to teammates in the same area]
+OK desktop/package.json [version 1.0.61 -> 1.0.62]
+OK CHANGELOG_1.0.62.md

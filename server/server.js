@@ -22,6 +22,8 @@ function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){const lab=keyLabel(m.ke
  if(socialMsg(c,m))return;
  if(liveMsg(c,m))return;
  switch(m.t){
+ case'pd':{const k=m.k==='mp'?'mp':m.k==='hp'?'hp':null;const now=Date.now();if(!k||!c.area||typeof m.id!=='string'||m.id.length>40||now-(c.pdT||0)<120)break;c.pdT=now;const out={t:'pd',id:m.id,k,x:num(m.x),y:num(m.y),from:c.id};for(const o of C.values()){if(o===c||!o.hi||o.area!==c.area||blocked(c,o))continue;if(c.party&&o.party!==c.party)continue;o.send(out)}break}
+ case'pt':{if(typeof m.id!=='string'||m.id.length>40||!c.area)break;const out={t:'pt',id:m.id};for(const o of C.values()){if(o===c||!o.hi||o.area!==c.area)continue;o.send(out)}break}
  case'gone':c.dead=1;break;
  case'pos':c.dead=0;c.posAt=Date.now();c.x=num(m.x);c.y=num(m.y);c.f=m.f<0?-1:1;c.area=String(m.a||'').slice(0,40);c.d=['up','down','side'].includes(m.d)?m.d:'down';c.k=m.k?1:0;c.st=Array.isArray(m.st)?m.st.slice(0,8).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<12).map(q=>[q[0],Math.max(0,Math.min(99,num(q[1])))]):[];c.hero=String(m.h||c.hero).slice(0,24);c.L=num(m.L)|0;c.hp=Math.max(0,Math.min(1,num(m.hp)));if(m.eq&&JSON.stringify(m.eq).length<400)c.eq=m.eq;break;
  case'blk':{const n=clean(m.n).toLowerCase();if(!n)break;if(m.on)c.blk.add(n);else c.blk.delete(n);break}
