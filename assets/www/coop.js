@@ -26,7 +26,7 @@ async function upload(){if(C.uploading||mode!=='realm')return;C.uploading=true;
   for(let i=0;i<n;i++){send({t:'rmap',i,n,gw,cg,gz:isGz,d:b64(data.subarray(i*part,(i+1)*part))});await new Promise(r=>setTimeout(r,15))}
  }catch(e){}finally{C.uploading=false}}
 // ---- server messages
-function defOf(id){if(!C.defs[id])C.defs[id]=EN.find(e=>e.id===id)||null;return C.defs[id]}
+function defOf(id){if(!C.defs[id])C.defs[id]=(String(id).startsWith('H:')?(globalThis.CHAMPDEF||{})[id]:EN.find(e=>e.id===id))||null;return C.defs[id]}
 function onSnapshot(list){if(!C.ready||mode!=='realm')return;
  C.mir.clear();for(const e of en)if(e.net)C.mir.set(e.net,e);
  const seen=new Set();

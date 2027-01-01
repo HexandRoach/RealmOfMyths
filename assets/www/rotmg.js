@@ -78,7 +78,7 @@ const dw0=drawWeapon;drawWeapon=function(){dw0();if(!P||scene!=='play')return;ct
  if(P.arm>0){ctx.strokeStyle='#d8b040';ctx.beginPath();ctx.arc(P.x,P.y-2,15,0,7);ctx.stroke()}
  if(P.insp>0){ctx.strokeStyle='#ffd06a';ctx.beginPath();ctx.arc(P.x,P.y-2,17+Math.sin(T*8),0,7);ctx.stroke()}
  ctx.restore()};
-const inv0=invUI;invUI=function(){inv0();if(!pan||!P)return;const a=AI[P.c.id]||null,i=INFO[P.c.id]||null,ab=P.c.ab,x=pan.x+10+4*68+10,y=pan.y+254;
+const inv0=invUI;invUI=function(){inv0();if(true)return;const a=AI[P.c.id]||null,i=INFO[P.c.id]||null,ab=P.c.ab,x=pan.x+10+4*68+10,y=pan.y+254;
  txt('Ability: '+ab.n+'   '+cost()+' MP',x,y,9,'#8af');
  const r=a?a.rng:i?i.rng:null,q=a?a.rad:i?i.rad:null;
  if(r!==null)txt((r?'Range '+r+' tiles   ':'Self   ')+(q?'Area '+q+' tiles':''),x,y+12,9,'#8af');
