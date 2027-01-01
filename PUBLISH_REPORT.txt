@@ -1,8 +1,3 @@
-OK server/server.js [server cache helpers]
-OK server/server.js [server loads saved realm]
-OK server/server.js [server saves the map]
-OK server/server.js [server saves the monster table]
-OK server/server.js [server checks the monster table]
-OK assets/www/index.html [scripts added]
-OK desktop/package.json [version 1.0.50 -> 1.0.51]
-OK CHANGELOG_1.0.51.md
+OK assets/www/index.html [slots.js added]
+OK desktop/package.json [version 1.0.51 -> 1.0.52]
+OK CHANGELOG_1.0.52.md
