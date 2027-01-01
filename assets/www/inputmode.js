@@ -21,7 +21,7 @@ function poll(now){requestAnimationFrame(poll);const p=padOf(),dt=Math.min(.05,(
  if(M.v==='pad'&&!(p.buttons.some(x=>x.pressed)||p.axes.some(a=>Math.abs(a)>.3))){}
  if(scene==='play'){
   if(!ui){if(dn(1)&&globalThis.POTSLOTS)POTSLOTS.useMana()}
-  else if(ui==='inv'&&globalThis.INVLAYOUT){if(dn(6))INVLAYOUT.nextTab(-1);if(dn(7))INVLAYOUT.nextTab(1);const ry=p.axes[3]||0,dz=((save.set&&save.set.dz)||20)/100;if(Math.abs(ry)>Math.max(.3,dz))INVLAYOUT.scrollBy(ry*dt*320)}}
+  else if(ui==='inv'&&globalThis.INVLAYOUT){if(dn(6))INVLAYOUT.nextTab(-1);if(dn(7))INVLAYOUT.nextTab(1);const ry=p.axes[3]||0,dz=((save.set&&save.set.dz)||20)/100;if(!globalThis.PADCURSOR&&Math.abs(ry)>Math.max(.3,dz))INVLAYOUT.scrollBy(ry*dt*320)}}
  Pd.prev=p.buttons.map((_,i)=>b(i))}
 requestAnimationFrame(poll);
 // ---------- on-screen hints for keyboard and controller (replace the touch buttons)
