@@ -1,4 +1,4 @@
-// profilename.js (1.0.48): the player's profile name is asked on the character screen and remembered; the Nexus ONLINE button only shows while online.
+// profilename.js (1.0.52): the player's profile name is asked on the character screen and remembered; the Nexus ONLINE button only shows while online.
 (function(){'use strict';
 if(typeof menu!=='function'||typeof button!=='function'||typeof hud!=='function'||typeof save==='undefined')return;
 const SN=()=>{save.net=save.net||{};return save.net};
@@ -11,8 +11,8 @@ function askName(){if(document.getElementById('pn'))return;const i=document.crea
  i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)});i.addEventListener('keyup',e=>e.stopPropagation());
  i.addEventListener('blur',()=>setTimeout(()=>done(true),150));document.body.appendChild(i);i.focus()}
 let asked=false;
-const m0=menu;menu=function(){m0.apply(this,arguments);ctx.setTransform(1,0,0,1,0,0);
- const nm=save.profileName;button(8,6,Math.min(170,Math.floor(W/3)),18,('NAME: '+(nm||'tap to set')).slice(0,24),askName,'#2a4a7a');
+const m0=menu;menu=function(){m0.apply(this,arguments);if(globalThis.MENUX&&MENUX.title)return;ctx.setTransform(1,0,0,1,0,0);
+ const nm=save.profileName;button(8,34,Math.min(170,Math.floor(W/3)),18,('NAME: '+(nm||'tap to set')).slice(0,24),askName,'#2a4a7a');
  if(!nm&&!asked){asked=true;setTimeout(askName,300)}};
 const u0=upd;upd=function(dt){u0(dt);if(save.profileName&&typeof NET!=='undefined'&&NET.st!=='on'&&NET.st!=='connecting'&&SN().name!==save.profileName)SN().name=save.profileName};
 const h0=hud;hud=function(){const on=typeof NET!=='undefined'&&(NET.st==='on'||NET.st==='connecting'||ui==='online');
