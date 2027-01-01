@@ -1,4 +1,4 @@
-// discord.js (1.0.76): shows what you are playing on your Discord profile (Rich Presence). It talks to the Discord desktop app on the same computer through its local connection, so nothing is sent anywhere else and no login is needed. If Discord is not running, it quietly keeps trying in the background.
+// discord.js (1.0.77): shows "Playing Realm of Myths" and how long you have been playing on your Discord profile (Rich Presence). It talks to the Discord desktop app on the same computer through its local connection, so nothing is sent anywhere else and no login is needed. If Discord is not running, it quietly keeps trying in the background.
 const net = require('net'), os = require('os'), path = require('path'), fs = require('fs');
 let cfg = { id: '', image: 'logo' }, sock = null, ready = false, buf = Buffer.alloc(0), timer = null, want = null, lastSent = 0, sentKey = '', flushT = null, started = 0, stopped = false;
 function frame(op, obj) {
@@ -55,9 +55,9 @@ function parse() {
   }
 }
 function activity(o) {
-  const a = { details: String(o.d).slice(0, 120), assets: { large_image: cfg.image || 'logo', large_text: 'Realm of Myths' }, timestamps: { start: started } };
+  const a = { timestamps: { start: started } };
+  if (o.d) a.details = String(o.d).slice(0, 120);
   if (o.s) a.state = String(o.s).slice(0, 120);
-  if (cfg.smallImage) { a.assets.small_image = cfg.smallImage; a.assets.small_text = 'Realm of Myths'; }
   return a;
 }
 function flush() {
@@ -67,7 +67,7 @@ function flush() {
   const wait = 15500 - (Date.now() - lastSent);
   if (wait > 0) { if (!flushT) flushT = setTimeout(() => { flushT = null; flush(); }, wait); return; }
   try {
-    sock.write(frame(1, { cmd: 'SET_ACTIVITY', args: { pid: process.pid, activity: want && want.d && String(want.d).length >= 2 ? activity(want) : undefined }, nonce: String(Date.now()) + Math.random().toString(16).slice(2) }));
+    sock.write(frame(1, { cmd: 'SET_ACTIVITY', args: { pid: process.pid, activity: want ? activity(want) : undefined }, nonce: String(Date.now()) + Math.random().toString(16).slice(2) }));
     sentKey = key; lastSent = Date.now();
   } catch (e) {}
 }
@@ -81,7 +81,8 @@ module.exports = {
   },
   update(o) {
     if (o && !cfg.id && /^\d{15,25}$/.test(String(o.id || ''))) { cfg.id = String(o.id); if (/^[a-z0-9_-]{1,32}$/.test(String(o.img || ''))) cfg.image = String(o.img); connect(); }
-    want = o && o.d ? { d: String(o.d), s: String(o.s || '') } : null; flush();
+    if (o && !want) started = Math.floor(Date.now() / 1000);
+    want = o ? { d: String(o.d || ''), s: String(o.s || '') } : null; flush();
   },
   resend() { sentKey = ''; flush(); },
   stop() {
