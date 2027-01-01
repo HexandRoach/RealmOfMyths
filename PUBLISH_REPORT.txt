@@ -1,3 +1,4 @@
-OK assets/www/index.html [register the Nexus courtyard]
-OK desktop/package.json [version 1.0.77 -> 1.0.78]
-OK CHANGELOG_1.0.78.md
+OK assets/www/index.html [swap the courtyard patch for the full Nexus rebuild]
+OK removed assets/www/nexus3.js [old courtyard patch]
+OK desktop/package.json [version 1.0.78 -> 1.0.79]
+OK CHANGELOG_1.0.79.md
