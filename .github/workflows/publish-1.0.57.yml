@@ -1,0 +1,59 @@
+name: Publish 1.0.57 game update (content only)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/publish-1.0.57.cjs'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: publish-1.0.57
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Apply edits and check syntax
+        id: apply
+        run: |
+          node tools/publish-1.0.57.cjs
+          ok=1
+          for f in assets/www/bosses.js assets/www/coop.js server/server.js; do
+            node --check "$f" || { echo "SYNTAX FAIL $f" >> PUBLISH_REPORT.txt; ok=0; }
+          done
+          if grep -q -E "^(NOT FOUND|AMBIGUOUS|MISSING|NO VERSION)" PUBLISH_REPORT.txt; then echo "EDIT PROBLEM - nothing was published" >> PUBLISH_REPORT.txt; ok=0; fi
+          if [ "$ok" = 0 ]; then
+            git checkout -- assets desktop server
+            rm -f CHANGELOG_1.0.57.md
+          fi
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m "Publish 1.0.57 (see PUBLISH_REPORT.txt)"
+          git push origin HEAD:main
+      - name: Build and publish the game bundle
+        if: steps.apply.outputs.ok == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          gh workflow run game-bundle.yml --ref main
+          run_id=''
+          for i in $(seq 1 30); do
+            run_id=$(gh run list --workflow game-bundle.yml --branch main --event workflow_dispatch --json databaseId,headSha --jq '.[] | [.databaseId, .headSha] | @tsv' | awk -v sha="$sha" '$2 == sha {print $1; exit}')
+            if [ -n "$run_id" ]; then break; fi
+            sleep 3
+          done
+          test -n "$run_id"
+          gh run watch "$run_id" --exit-status --interval 10
