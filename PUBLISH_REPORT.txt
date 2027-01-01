@@ -1,6 +1,3 @@
-OK assets/www/index.html [tiers13.js is loaded last]
-OK assets/www/net.js [soulbound items cannot be offered in a trade]
-OK server/server.js [the server drops soulbound items from trade offers]
-OK assets/www/fame.js [Well Equipped Legend bonus]
-OK desktop/package.json [version 1.0.58 -> 1.0.59]
-OK CHANGELOG_1.0.59.md
+OK assets/www/index.html [new weapon art, ring effects, ability visuals and dungeon sets load before tiers13.js]
+OK desktop/package.json [version 1.0.59 -> 1.0.60]
+OK CHANGELOG_1.0.60.md
