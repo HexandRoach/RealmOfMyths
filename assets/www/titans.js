@@ -90,5 +90,5 @@ drawWeapon=function(){dw20();const t=TT.cur;if(t&&!t.dead&&mode=='realm'){ctx.sa
   ctx.restore()}};
 const hud20=hud;
 hud=function(){hud20();const t=TT.cur;if(!t||t.dead||mode!='realm')return;const dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);
- if(d>480){const ar=['\u2192','\u2198','\u2193','\u2199','\u2190','\u2196','\u2191','\u2197'][((Math.atan2(dy,dx)/6.2832*8+8.5)|0)%8];txt('TITAN '+ar+' '+Math.round(d/TS)+' tiles - '+t.n,W/2,40,10,'#ff7a6a','center')}
- else{const w=Math.min(W*.6,360),x=W/2-w/2,y=34,f=Math.max(0,t.hp/t.mx);ctx.fillStyle='#000';ctx.fillRect(x-2,y-2,w+4,12);ctx.fillStyle='#401';ctx.fillRect(x,y,w,8);ctx.fillStyle=t.inv>0?'#8899aa':'#e03a4a';ctx.fillRect(x,y,w*f,8);ctx.fillStyle='#000';ctx.fillRect(x+w*.33-1,y,2,8);ctx.fillRect(x+w*.66-1,y,2,8);txt(t.n.toUpperCase()+(t.inv>0?'  [SHIELDED]':''),W/2,y-5,10,'#ffd23a','center')}};
+ if(d>480){const ar=['\u2192','\u2198','\u2193','\u2199','\u2190','\u2196','\u2191','\u2197'][((Math.atan2(dy,dx)/6.2832*8+8.5)|0)%8];txt('TITAN '+ar+' '+Math.round(d/TS)+' tiles - '+t.n,W/2,58,10,'#ff7a6a','center')}
+ else{const w=Math.min(W*.6,360),x=W/2-w/2,y=64,f=Math.max(0,t.hp/t.mx);ctx.fillStyle='#000';ctx.fillRect(x-2,y-2,w+4,12);ctx.fillStyle='#401';ctx.fillRect(x,y,w,8);ctx.fillStyle=t.inv>0?'#8899aa':'#e03a4a';ctx.fillRect(x,y,w*f,8);ctx.fillStyle='#000';ctx.fillRect(x+w*.33-1,y,2,8);ctx.fillRect(x+w*.66-1,y,2,8);txt(t.n.toUpperCase()+(t.inv>0?'  [SHIELDED]':''),W/2,y-5,10,'#ffd23a','center')}};

@@ -22,7 +22,8 @@ function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){const lab=keyLabel(m.ke
  if(socialMsg(c,m))return;
  if(liveMsg(c,m))return;
  switch(m.t){
- case'pos':c.x=num(m.x);c.y=num(m.y);c.f=m.f<0?-1:1;c.area=String(m.a||'').slice(0,40);c.d=['up','down','side'].includes(m.d)?m.d:'down';c.k=m.k?1:0;c.st=Array.isArray(m.st)?m.st.slice(0,8).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<12).map(q=>[q[0],Math.max(0,Math.min(99,num(q[1])))]):[];c.hero=String(m.h||c.hero).slice(0,24);c.L=num(m.L)|0;c.hp=Math.max(0,Math.min(1,num(m.hp)));if(m.eq&&JSON.stringify(m.eq).length<400)c.eq=m.eq;break;
+ case'gone':c.dead=1;break;
+ case'pos':c.dead=0;c.posAt=Date.now();c.x=num(m.x);c.y=num(m.y);c.f=m.f<0?-1:1;c.area=String(m.a||'').slice(0,40);c.d=['up','down','side'].includes(m.d)?m.d:'down';c.k=m.k?1:0;c.st=Array.isArray(m.st)?m.st.slice(0,8).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<12).map(q=>[q[0],Math.max(0,Math.min(99,num(q[1])))]):[];c.hero=String(m.h||c.hero).slice(0,24);c.L=num(m.L)|0;c.hp=Math.max(0,Math.min(1,num(m.hp)));if(m.eq&&JSON.stringify(m.eq).length<400)c.eq=m.eq;break;
  case'blk':{const n=clean(m.n).toLowerCase();if(!n)break;if(m.on)c.blk.add(n);else c.blk.delete(n);break}
  case'ol':{const names=Array.isArray(m.names)?m.names.slice(0,60).map(x=>clean(x).toLowerCase()):[],on=[];for(const o of C.values())if(o.hi&&o!==c&&names.includes(o.name.toLowerCase())&&!blocked(c,o))on.push({n:o.name,a:o.area,i:o.id,h:o.hero,L:o.L,q:(c.party&&o.party===c.party)?1:0});c.send({t:'ol',on});break}
  case'req':{const o=C.get(+m.to);if(!o||o===c||!o.hi||blocked(c,o))break;const k=m.k;if(!['fr','pi','tr'].includes(k))break;
@@ -141,7 +142,7 @@ srv.on('upgrade',(req,sock)=>{const key=req.headers['sec-websocket-key'];if(!key
  sock.on('close',()=>{C.delete(c.id);if(c.hi)console.log('-',c.name,'('+[...C.values()].filter(x=>x.hi).length+' online)');if(c.party)leaveParty(c);if(c.tr)endTrade(c,c.name+' disconnected');dunLeave(c)})});
 setInterval(()=>{for(const c of C.values())c.msgs=0},1000);
 setInterval(()=>{const by=new Map();for(const c of C.values())if(c.hi&&c.area){if(!by.has(c.area))by.set(c.area,[]);by.get(c.area).push(c)}
- for(const g of by.values())for(const c of g){const l=[];for(const o of g){if(o===c||blocked(c,o))continue;l.push({i:o.id,n:o.name,h:o.hero,s:o.eq,L:o.L,hp:+o.hp.toFixed(2),x:Math.round(o.x),y:Math.round(o.y),f:o.f,p:o.party,d:o.d||'down',k:o.k||0,st:(o.party&&o.party===c.party)?(o.st||[]):[]})}
+ for(const g of by.values())for(const c of g){const l=[];for(const o of g){if(o===c||blocked(c,o)||o.dead||(o.posAt&&Date.now()-o.posAt>5000))continue;l.push({i:o.id,n:o.name,h:o.hero,s:o.eq,L:o.L,hp:+o.hp.toFixed(2),x:Math.round(o.x),y:Math.round(o.y),f:o.f,p:o.party,d:o.d||'down',k:o.k||0,st:(o.party&&o.party===c.party)?(o.st||[]):[]})}
   l.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y));c.send({t:'ps',l:l.slice(0,40)})}
  for(const c of C.values())if(c.hi&&!c.area)c.send({t:'ps',l:[]})},50);
 srv.listen(PORT,()=>console.log('Realm of Myths server listening on port '+PORT+'\nPlayers connect with  ws://<this-computer-ip>:'+PORT));

@@ -84,7 +84,7 @@ upd=function(dt){if(dt>0){PV.x=(P.x-ppx)/dt*.5+PV.x*.5;PV.y=(P.y-ppy)/dt*.5+PV.y
   if(RM.sealed&&RM.ct&&T>RM.ct){RM.ct=0;enterCastle();ppx=P.x;ppy=P.y;return}}
  upd3(dt);ppx=P.x;ppy=P.y};
 const rb0=realmBar;
-realmBar=function(){const w=Math.min(160,W/3),x=W/2-w/2,y=6,f=RM.hn?RM.hd/RM.hn:0;ctx.fillStyle='#000';ctx.fillRect(x-2,y-2,w+4,12);ctx.fillStyle='#222';ctx.fillRect(x,y,w,8);ctx.fillStyle='#c33';ctx.fillRect(x,y,w*f,8);txt('CHAMPIONS '+RM.hd+'/'+RM.hn,W/2,y+7.5,8,'#fff','center');
+realmBar=function(){const w=Math.min(160,W/3),x=W/2-w/2,y=22,f=RM.hn?RM.hd/RM.hn:0;ctx.fillStyle='#000';ctx.fillRect(x-2,y-2,w+4,12);ctx.fillStyle='#222';ctx.fillRect(x,y,w,8);ctx.fillStyle='#c33';ctx.fillRect(x,y,w*f,8);txt('CHAMPIONS '+RM.hd+'/'+RM.hn,W/2,y+7.5,8,'#fff','center');
  if(RM.sealed)txt('REALM SEALED',W/2,y+24,10,'#fd3','center');else if(P.qt&&!P.qt.dead)txt('Quest: '+P.qt.n,W/2,y+22,9,'#f88','center')};
 const mini0=mini;
 mini=function(){mini0();const q=P.qt;if(q&&!q.dead){const s=84,x0=W-s-10,y0=34,k=s/WS;ctx.fillStyle='#f22';ctx.fillRect(x0+q.x*k-3,y0+q.y*k-3,6,6);ctx.strokeStyle='#fff';ctx.strokeRect(x0+q.x*k-3,y0+q.y*k-3,6,6)}};

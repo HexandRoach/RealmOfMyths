@@ -8,7 +8,7 @@ function draw(){btns.length=0;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0b2a
   else{shadow(d.x,d.y,10);spr(d.t=='pot'?'bag_pink':'bag_'+d.col,d.x,d.y,1.2,0,b)}});
  en.forEach(e=>list.push(e));NP.forEach(n=>list.push(n));if(mode=='nexus')NXD.forEach(d=>list.push(d));list.push(P);list.sort((a,b)=>a.y-b.y);
  list.forEach(o=>{if(o.ob)spr(o.ob,o.x,o.y-3,o.ob=='fountain'?2:1);
-  else if(o==P){const bob=P.mv&&Math.sin(T*16)>0?-1:0;shadow(P.x,P.y+3,18);spr(P.c.id,P.x,P.y-2,1,P.face<0,bob,P.hf>0||P.dash>0)}
+  else if(o==P){if(scene=='dead')return;const bob=P.mv&&Math.sin(T*16)>0?-1:0;shadow(P.x,P.y+3,18);spr(P.c.id,P.x,P.y-2,1,P.face<0,bob,P.hf>0||P.dash>0)}
   else if(o.dc)drawDeco(o);
   else if(o.ui){const hy=o.hid?-22:-41;if(!o.hid){shadow(o.x,o.y+3,18);spr(o.id,o.x,o.y-2,1.15,0,Math.sin(T*3+o.x)>0?-1:0)}ctx.font='bold 7px monospace';ctx.textAlign='center';ctx.fillStyle='#000';ctx.fillText(o.n,o.x+.5,o.y+hy+.5);ctx.fillStyle='#fd3';ctx.fillText(o.n,o.x,o.y+hy);if(o.ui=='quest'&&QS.some(q=>save.st[q.s]>=q.g&&!save.qd[q.id])){ctx.font='bold 12px monospace';ctx.fillStyle='#ff0';ctx.fillText('!',o.x,o.y-50+Math.sin(T*5)*2)}}
   else{const e=o,bob=Math.sin(T*8+e.ph)>0?-1:0,w=18*e.k;shadow(e.x,e.y+3,w);spr(e.id,e.x,e.y-2,e.k,P.x<e.x,bob,e.hf>0||(e.st>0&&Math.sin(T*30)>0)||e.cs==1);
@@ -89,7 +89,7 @@ function hud(){bar(10,10,W/3,14,P.hp/mhp(),'#e33',Math.ceil(P.hp)+'/'+Math.ceil(
  const bi=bioAt(P.x,P.y),zn=mode=='nexus'?'NEXUS':mode=='dungeon'?DG.d.n:bi==6?'Godlands':bi==4?'Forest':bi==5?'Mountains':bi<2?'Shallows':zoneAt(P.x,P.y)==0?'Beach':zoneAt(P.x,P.y)==1?'Plains':'Highlands';
  txt(zn,W-10,24,13,'#fff','right');
  if(mode=='realm'){mini();arrow();realmBar();nexusBtn(globalThis.HUDX?HUDX.nexusY(124):124)}else if(mode=='dungeon'){arrow();nexusBtn(34)}
- if(msg)txt(msg,W/2,70,18,'#fd3','center');
+ if(msg)txt(msg,W/2,96,18,'#fd3','center');
  globalThis.HUDX&&HUDX.begin();for(let i=0;i<4;i++){const x=W/2-66+i*34,y=H-40,it=P.eq[SLOT[i]];ctx.fillStyle='#000';ctx.fillRect(x-1,y-1,32,32);ctx.fillStyle='#2a2438';ctx.fillRect(x,y,30,30);
   if(globalThis.PACKUI)PACKUI.hotbarSlot(it,x,y,SLOT[i]);else{txt(SL[i],x+3,y+11,9,'#778');if(it){ctx.fillStyle=TC[it.tier];ctx.fillRect(x+7,y+8,16,14);ctx.strokeStyle='#000';ctx.strokeRect(x+7,y+8,16,14);txt('T'+it.tier,x+15,y+28,9,TC[it.tier],'center')}}btn(x,y,30,30,()=>{ui=ui=='inv'?null:'inv'})}
  globalThis.HUDX&&HUDX.end();

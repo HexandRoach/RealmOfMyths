@@ -68,8 +68,8 @@ launcher.onState(s=>{phase=s.phase;$('ver').textContent='Version '+s.version;con
  if(s.phase==='checking'){go.disabled=true;go.textContent='CHECKING';msg.textContent='Looking for a new patch...'}
  else if(s.phase==='available'){go.disabled=true;go.textContent='UPDATING';msg.textContent='New patch '+s.newVersion+' found. The game opens after it updates.';nt.textContent='NEW PATCH '+s.newVersion+'\n\n'+(s.notes||'No patch notes yet.');tab(1)}
  else if(s.phase==='failed'){go.disabled=true;go.textContent='UPDATE NEEDED';msg.textContent=s.note||'The update failed.';$('retry').style.display='block'}
- else if(s.phase==='downloading'){go.disabled=true;go.textContent='UPDATING';bar.style.display='block';$('fill').style.width=(s.pct||0)+'%';msg.textContent='Downloading... '+(s.pct||0)+'%'}
- else if(s.phase==='installing'){go.disabled=true;go.textContent='INSTALLING';bar.style.display='block';$('fill').style.width='100%';msg.textContent='Installing. The launcher will reopen.'}
+ else if(s.phase==='downloading'){go.disabled=true;go.textContent='UPDATING';bar.style.display='block';$('fill').style.width=(s.pct||0)+'%';msg.textContent=(s.msg||'Downloading...')+' '+(s.pct||0)+'%'}
+ else if(s.phase==='installing'){go.disabled=true;go.textContent='INSTALLING';bar.style.display='block';$('fill').style.width='100%';msg.textContent=s.msg||'Installing. The launcher will reopen.'}
  else if(s.phase==='repairing'){go.disabled=true;go.textContent='REPAIRING';bar.style.display='block';bar.className='bar ind';msg.textContent='Clearing caches...'}
  else if(s.phase==='launching'){go.disabled=true;go.textContent='LAUNCHING';bar.style.display='block';bar.className='bar ind';msg.textContent='Starting the game...'}
  else if(s.phase==='ready'){go.disabled=false;go.textContent='PLAY';msg.textContent=s.note||'You are up to date.';if(s.retry)$('retry').style.display='block';nt.textContent='WHAT IS NEW IN '+s.version+'\n\n'+(s.notes||'No patch notes for this version.')}});
