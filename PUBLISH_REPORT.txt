@@ -1,3 +1,8 @@
-OK assets/www/index.html [playercard.js added last]
-OK desktop/package.json [version 1.0.54 -> 1.0.55]
-OK CHANGELOG_1.0.55.md
+OK server/server.js [server runs bandit camps]
+OK server/server.js [server learns camp positions]
+OK server/server.js [camp positions saved]
+OK server/server.js [camp positions reload]
+OK server/server.js [camps checked each tick]
+OK assets/www/index.html [camps.js added last]
+OK desktop/package.json [version 1.0.55 -> 1.0.56]
+OK CHANGELOG_1.0.56.md

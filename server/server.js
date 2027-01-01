@@ -66,7 +66,7 @@ module.exports=function(getClients){
  function preload(R){try{const h=/^realm:([a-z0-9]+)/.exec(R.a),dc=loadDefsCache();if(!h||!dc)return;const f=pth.join(MAPDIR,h[1]+'.bin');if(!fsx.existsSync(f))return;const b=fsx.readFileSync(f),gw=b.readUInt16LE(0),cg=b.readUInt16LE(2),raw=b.subarray(4),bl=Math.ceil(gw*gw/8);
   if(!(gw>=64&&gw<=4096&&cg>=8&&cg<=1024)||raw.length!==bl+2*cg*cg)return;
   R.defs=dc.defs.map(d=>Object.assign({},d));R.byId={};R.defs.forEach((d,i)=>{d.i=i;R.byId[d.id]=d});R.bmon=dc.bmon;R.sum=dc.sum;R.fromDisk=true;
-  R.GW=gw;R.cg=cg;R.blk=raw.subarray(0,bl);R.bio=raw.subarray(bl,bl+cg*cg);R.zone=raw.subarray(bl+cg*cg);try{const sp=fsx.readFileSync(pth.join(MAPDIR,h[1]+'.sp'),'utf8').split(',');if(isFinite(+sp[0])&&isFinite(+sp[1])){R.SX=+sp[0];R.SY=+sp[1]}}catch(e){}R.ready=true;console.log('realm loaded from disk',R.a)}catch(e){console.log('preload failed:',e.message)}}
+  R.GW=gw;R.cg=cg;R.blk=raw.subarray(0,bl);R.bio=raw.subarray(bl,bl+cg*cg);R.zone=raw.subarray(bl+cg*cg);try{const sp=fsx.readFileSync(pth.join(MAPDIR,h[1]+'.sp'),'utf8').split(',');if(isFinite(+sp[0])&&isFinite(+sp[1])){R.SX=+sp[0];R.SY=+sp[1]}}catch(e){}try{const cp=JSON.parse(fsx.readFileSync(pth.join(MAPDIR,h[1]+'.camps'),'utf8'));if(Array.isArray(cp))R.camps=cp.map(q=>({x:+q[0],y:+q[1],done:0}))}catch(e){}R.ready=true;console.log('realm loaded from disk',R.a)}catch(e){console.log('preload failed:',e.message)}}
  const CHERO=[
  {lv:[8,20],z0:3,m:'draugr',nm:6,b:{id:'lich',n:'Lich of the Barrow',hp:1700,spd:36,dmg:24,xp:420,mvt:'orbit',atk:'ring2'}},
  {lv:[8,20],z0:2,m:'spider',nm:6,b:{id:'treant',n:'Ent Ancient',hp:2300,spd:0,dmg:22,xp:430,mvt:'still',atk:'spiral'}},
@@ -100,7 +100,11 @@ module.exports=function(getClients){
   if(e.tx===undefined)return;const dx=e.tx-e.x,dy=e.ty-e.y,l=Math.hypot(dx,dy);if(l<3)return;const s=e.def.spd*.35*dt,nx=e.x+dx/l*s,ny=e.y+dy/l*s;if(canMove(R,nx,ny,e.def.r*.6)){e.x=nx;e.y=ny}}
  function beacon(R,ps){if(!ps.length||R.chFor!==R.defs)return;const l=[];for(const e of R.en.values())if(e.ch)l.push([e.id,e.hi,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);const m={t:'rch',n:R.hn|0,d:R.hd|0,s:R.sealed?1:0,l};for(const p of ps)p.send(m)}
  function champDone(R){R.hd=(R.hd||0)+1;if(R.hn>0&&R.hd>=R.hn&&!R.sealed){R.sealed=1;console.log('realm sealed',R.a)}beacon(R,players(R.a))}
- function saveSpawn(R){try{const h=/^realm:([a-z0-9]+)/.exec(R.a);if(!h||R.SX===undefined)return;fsx.mkdirSync(MAPDIR,{recursive:true});fsx.writeFileSync(pth.join(MAPDIR,h[1]+'.sp'),Math.round(R.SX)+','+Math.round(R.SY))}catch(e){}}
+ function saveSpawn(R){try{const h=/^realm:([a-z0-9]+)/.exec(R.a);if(!h||R.SX===undefined)return;fsx.mkdirSync(MAPDIR,{recursive:true});fsx.writeFileSync(pth.join(MAPDIR,h[1]+'.sp'),Math.round(R.SX)+','+Math.round(R.SY));if(R.camps)fsx.writeFileSync(pth.join(MAPDIR,h[1]+'.camps'),JSON.stringify(R.camps.map(c=>[c.x,c.y])))}catch(e){}}
+ function campTick(R,ps){if(!R.camps||!R.ready||R.sealed)return;const n=Date.now();if(n-(R.cpn||0)<250)return;R.cpn=n;const o=R.byId.orc,ch=R.byId.banditchief;if(!o||!ch)return;
+  for(const cp of R.camps){if(cp.done)continue;let hit=false;for(const p of ps)if(Math.abs(cp.x-p.x)<420&&Math.abs(cp.y-p.y)<420&&Math.hypot(cp.x-p.x,cp.y-p.y)<420){hit=true;break}
+   if(!hit)continue;cp.done=1;const mk=(d,x,y)=>{if(!canMove(R,x,y,d.r*.6))return;const e={id:R.nid++,def:d,x,y,hp:d.hp,cd:rnd()*2,ph:rnd()*6.28,wa:rnd()*6.28,wt:rnd()*2,by:new Set(),ang:rnd()*6.28};R.en.set(e.id,e)};
+   for(let i=0;i<6;i++)mk(o,cp.x+Math.cos(i)*34,cp.y+Math.sin(i)*34);mk(ch,cp.x,cp.y+8);console.log('bandit camp sprung',R.a)}}
  function getRealm(a){let R=realms.get(a);if(!R){R={a,ready:false,parts:{},need:0,defs:[],byId:{},bmon:{},en:new Map(),nid:1,last:Date.now(),spawnT:{},blk:null,GW:0,cg:0,bio:null,zone:null};realms.set(a,R);preload(R)}return R}
  const solid=(R,x,y)=>{const tx=x/TS|0,ty=y/TS|0;if(x<0||y<0||tx>=R.GW||ty>=R.GW)return true;const i=ty*R.GW+tx;return (R.blk[i>>3]>>(i&7)&1)===1};
  const canMove=(R,x,y,r)=>!solid(R,x-r,y-r)&&!solid(R,x+r,y-r)&&!solid(R,x-r,y+r)&&!solid(R,x+r,y+r);
@@ -115,7 +119,7 @@ module.exports=function(getClients){
  function announce(R){champs(R);for(const c of players(R.a)){c.rrA=R.a;c.send({t:'rready',ids:R.defs.map(d=>d.id)})}}
  function msg(c,m){
   if(m.t==='rpos'){const R=(typeof c.area==='string'&&c.area.startsWith('realm:'))?getRealm(c.area):null;
-   if(R&&isFinite(+m.sx)&&isFinite(+m.sy)&&+m.sx>=0&&+m.sy>=0){R.SX=+m.sx;R.SY=+m.sy;saveSpawn(R);champs(R)}
+   if(R&&isFinite(+m.sx)&&isFinite(+m.sy)&&+m.sx>=0&&+m.sy>=0){R.SX=+m.sx;R.SY=+m.sy;if(Array.isArray(m.cp)&&!R.camps)R.camps=m.cp.slice(0,400).filter(q=>Array.isArray(q)&&isFinite(+q[0])&&isFinite(+q[1])).map(q=>({x:+q[0],y:+q[1],done:0}));saveSpawn(R);champs(R)}
    return true}
   if(m.t==='rsum'){const R=(typeof c.area==='string'&&c.area.startsWith('realm:'))?getRealm(c.area):null,s=String(m.s||'').slice(0,40);
    if(R&&s){if(R.fromDisk&&R.sum&&s!==R.sum){console.log('monster table changed, asking for a new upload',R.a);R.ready=false;R.fromDisk=false;R.defs=[];R.byId={};R.en.clear();R.blk=null;R.need=0;R.sum=s}else if(!R.sum)R.sum=s}
@@ -174,7 +178,7 @@ module.exports=function(getClients){
   for(const p of ps){R.spawnT[p.id]=(R.spawnT[p.id]||0)-dt;if(R.spawnT[p.id]<=0){R.spawnT[p.id]=.5;let near=0;for(const e of R.en.values())if(Math.abs(e.x-p.x)<1000&&Math.abs(e.y-p.y)<1000)near++;if(near<28&&!R.sealed)spawnAt(R,p.x,p.y)}}
   const bul=[];for(const e of R.en.values()){const [,d]=nearest(ps,e.x,e.y);if(d>KEEP&&!e.home){R.en.delete(e.id);continue}if(e.home){homeStep(R,e,ps,dt,bul,d);continue}step(R,e,ps,dt,bul)}
   if(bul.length)for(const p of ps){const mine=bul.filter(b=>Math.abs(b[0]-p.x)<VIEW+100&&Math.abs(b[1]-p.y)<VIEW+100);if(mine.length)p.send({t:'rb',b:mine.slice(0,200)})}
-  R.ct=(R.ct||0)+dt;if(R.ct>=1){R.ct=0;beacon(R,ps)}R.bt=(R.bt||0)+dt;if(R.bt>=.1){R.bt=0;for(const p of ps){const l=[];for(const e of R.en.values()){if(Math.abs(e.x-p.x)>VIEW||Math.abs(e.y-p.y)>VIEW)continue;l.push([e.id,e.def.i,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);if(l.length>300)break}p.send({t:'rs',e:l})}}}
+  campTick(R,ps);R.ct=(R.ct||0)+dt;if(R.ct>=1){R.ct=0;beacon(R,ps)}R.bt=(R.bt||0)+dt;if(R.bt>=.1){R.bt=0;for(const p of ps){const l=[];for(const e of R.en.values()){if(Math.abs(e.x-p.x)>VIEW||Math.abs(e.y-p.y)>VIEW)continue;l.push([e.id,e.def.i,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);if(l.length>300)break}p.send({t:'rs',e:l})}}}
  setInterval(()=>{const now=Date.now();for(const c of getClients().values())if(c.hi&&typeof c.area==='string'&&c.area.startsWith('realm:'))getRealm(c.area);for(const [a,R] of realms){
    if(!R.ready){const ps=players(a);if(R.parts&&R.parts.data&&now-R.need>15000)R.parts={};if(ps.length&&now-R.need>5000&&!(R.parts&&R.parts.data)){R.need=now;R.tries=(R.tries||0)+1;const up=ps[R.tries%ps.length];console.log('realm asks for map:',a,'from',up.name,'try',R.tries);up.send({t:'rneed',a});}continue}
    champs(R);for(const c of players(a))if(c.rrA!==a){c.rrA=a;c.send({t:'rready',ids:R.defs.map(d=>d.id)})}
