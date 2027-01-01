@@ -7,7 +7,7 @@ const send=o=>{if(online())NET.ws.send(JSON.stringify(o))};
 const mpn=()=>(P&&P.b&&P.b.q)|0,setMp=v=>{P.b.q=Math.max(0,Math.min(MAXP,v|0))};
 const NAMEOF={hp:'Health',mp:'Mana'},COLOF={hp:['#e83a3a','#ff9a9a'],mp:['#3a7aff','#9ac8ff']};
 const newId=()=>(typeof NET!=='undefined'&&NET.me?NET.me.id:0)+'-p'+(++seq)+'-'+(Date.now()%1e6);
-function useMana(){if(!P||scene!=='play')return;if(mpn()<=0){note('No Mana Potions');return}if(P.mp>=mmp()-1){note('Mana is full');return}
+function useMana(){if(!P||scene!=='play')return;if(globalThis.STATUS&&STATUS.has&&STATUS.has('sick')){note('Too sick to drink!');return}if(mpn()<=0){note('No Mana Potions');return}if(P.mp>=mmp()-1){note('Mana is full');return}
  setMp(mpn()-1);const v=Math.max(50,Math.round(mmp()*.6));P.mp=Math.min(mmp(),P.mp+v);ft.push({x:P.x,y:P.y-14,s:'+'+v+' MP',c:'#6af',l:.9});try{burst(P.x,P.y,'#6aa8ff',10,60,2)}catch(e){}}
 function usePotion(k){if(k==='hp')usePot();else useMana()}
 function dropPotion(k){if(!P||scene!=='play')return;const have=k==='hp'?P.pots:mpn();if(have<=0){note('No '+NAMEOF[k]+' Potions to drop');return}

@@ -94,5 +94,5 @@ function pad(b,down){if(scene!=='play'||ui!=='inv'||!P||drag.on)return;
  else if(down(2)){if(globalThis.NET&&NET.trade){note('Finish your trade first');return}
   prune();if(picked.size){dropPicked();return}
   const c=focusCell();if(c&&get(c.ref)){const ok=c.ref.kind==='inv'?PCX.dropInv(c.ref.index):PCX.dropEq(c.ref.slot);if(ok)changed(null)}else note('Move the cursor onto an item, or pick items with Y')}}
-globalThis.PACKUI={hotbarSlot,cells,state:drag,cancel,point,pad,setMode,selectAll,dropPicked,picked,get selecting(){return selMode},get dragging(){return !!drag.on}};
+globalThis.PACKUI={setBox:b=>{panelBox=b},hotbarSlot,cells,state:drag,cancel,point,pad,setMode,selectAll,dropPicked,picked,get selecting(){return selMode},get dragging(){return !!drag.on}};
 })();

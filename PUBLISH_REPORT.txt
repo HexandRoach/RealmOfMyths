@@ -1,4 +1,5 @@
-OK assets/www/index.html [class sigils and potion slots load after the gear art]
-OK server/server.js [the server relays potion drops to teammates in the same area]
-OK desktop/package.json [version 1.0.61 -> 1.0.62]
-OK CHANGELOG_1.0.62.md
+OK assets/www/index.html [new buffs and debuffs, then the redesigned inventory]
+OK assets/www/inventory.js [the drag and drop code lets the new inventory tell it where the panel is]
+OK assets/www/potionslots.js [sickness blocks mana potions too]
+OK desktop/package.json [version 1.0.62 -> 1.0.63]
+OK CHANGELOG_1.0.63.md
