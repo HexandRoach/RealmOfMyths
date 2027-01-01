@@ -1,7 +1,3 @@
-OK assets/www/index.html [register the performance readout]
-OK server/server.js [start the server health log]
-OK server/server.js [monsters cannot walk through walls unless ghost-like (helper)]
-OK server/server.js [monsters cannot walk through walls (chasing monsters)]
-OK server/server.js [monsters cannot walk through walls (bosses)]
-OK desktop/package.json [version 1.0.72 -> 1.0.73]
-OK CHANGELOG_1.0.73.md
+OK assets/www/index.html [register the Nexus update]
+OK desktop/package.json [version 1.0.73 -> 1.0.74]
+OK CHANGELOG_1.0.74.md
