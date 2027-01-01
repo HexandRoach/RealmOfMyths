@@ -54,7 +54,7 @@ function statLines(maxw){const L=[],bo=typeof bonusOf==='function'?bonusOf():{a:
  C2(['Damage x'+(dmgP()/P.c.dmg).toFixed(2),'#fc6'],['Defense '+defP().toFixed(1),'#fc6']);
  C2(['Range '+(P.c.sh.rg/16).toFixed(1)+' tiles','#fc6'],['Fire '+rateP().toFixed(1)+'/s','#fc6']);
  C2(['Speed '+(spdP()/16).toFixed(1)+' t/s','#fc6'],['HP regen '+regenP().toFixed(1)+'/s','#fc6']);
- C2(['MP regen '+mregP().toFixed(1)+'/s','#fc6'],['Potions '+P.pots+'/6','#f88']);G(4);
+ C2(['MP regen '+mregP().toFixed(1)+'/s','#fc6'],['Potions '+P.pots+'/8','#f88']);G(4);
  T('Stat potions used',9,'#8cf');C2([STATS.slice(0,4).map(q=>q[0].toUpperCase()+P.b[q[0]]).join(' '),'#8cf'],[STATS.slice(4).map(q=>q[0].toUpperCase()+P.b[q[0]]).join(' '),'#8cf'],9);
  if(globalThis.T13&&T13.legendPct){const lp=T13.legendPct();if(lp>0){G(4);T('Legend bonus at death: +'+lp.toFixed(1)+'%',9,'#ffd27f')}}return L}
 function effectLines(maxw){const L=[],T=(s,sz,col,ind)=>{for(const ln of wrap(s,maxw-(ind||0),sz))L.push({s:ln,sz,col,ind:ind||0,h:sz+4})},G=n=>L.push({h:n});
@@ -135,7 +135,7 @@ invUI=function(){if(!P)return;
   txt(fit(rw>=260?'POTIONS  (DROP leaves one for a teammate)':'POTIONS',rw-12,8),rx+6,trayY+10,8,'#fc6');
   for(let i=0;i<2;i++){const k=i?'mp':'hp',cnt=k==='hp'?P.pots:P2.mpn(),yy=trayY+14+i*22;
    ctx.save();ctx.fillStyle='#1c1628';ctx.fillRect(rx+4,yy,rw-8,20);ctx.strokeStyle=k==='hp'?'#a33':'#36a';ctx.strokeRect(rx+4.5,yy+.5,rw-9,19);ctx.restore();
-   const lab2=fit((k==='hp'?'Health':'Spirit')+'  '+cnt+'/6',rw-8-10-84,10);txt(lab2,rx+10,yy+14,10,cnt>0?'#fff':'#889');
+   const lab2=fit((k==='hp'?'Health':'Spirit')+'  '+cnt+'/8',rw-8-10-84,10);txt(lab2,rx+10,yy+14,10,cnt>0?'#fff':'#889');
    button(rx+rw-4-78,yy+2,36,16,'USE',()=>P2.usePotion(k),cnt>0?'#2a6a3a':'#2a2438');button(rx+rw-4-38,yy+2,36,16,'DROP',()=>P2.dropPotion(k),cnt>0?'#6a4a1a':'#2a2438')}}
 };
 // ---------- moving the menu, scrolling

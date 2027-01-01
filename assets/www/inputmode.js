@@ -28,7 +28,7 @@ requestAnimationFrame(poll);
 const hd0=hud;
 hud=function(){hd0.apply(this,arguments);if(!P||scene!=='play'||ui||TOUCHUI())return;
  const pad=M.v==='pad',ab=P.c&&P.c.ab,cost=ab?Math.round(ab.mp*(1-.025*P.b.w)):0,ready=!!ab&&P.mp>=cost,mp=globalThis.POTSLOTS?POTSLOTS.mpn():0;
- const rows=[[(pad?'A':'SPACE')+'  '+(ab?ab.n:'Ability'),()=>{if(mode!=='nexus')ability()},ready?'#2a4a9a':'#3a3a4a'],[(pad?'X':'H')+'  Health x'+P.pots,()=>usePot(),'#7a2a2a'],[(pad?'B':'J')+'  Mana x'+mp,()=>{if(globalThis.POTSLOTS)POTSLOTS.useMana()},'#2a4a8a'],[(pad?'Y':'I')+'  Inventory',()=>{ui='inv'},'#3a2a52']];
+ const rows=[[(pad?'A':'SPACE')+'  '+(ab?ab.n:'Ability'),()=>{if(mode!=='nexus')ability()},ready?'#2a4a9a':'#3a3a4a'],[(pad?'X':'H')+'  Health x'+P.pots,()=>usePot(),'#7a2a2a'],[(pad?'B':'G')+'  Mana x'+mp,()=>{if(globalThis.POTSLOTS)POTSLOTS.useMana()},'#2a4a8a'],[(pad?'Y':'I')+'  Inventory',()=>{ui='inv'},'#3a2a52']];
  const w=Math.min(132,Math.floor(W/3)),hh=16,gap=3,x=W-8-w;let y=H-8-rows.length*(hh+gap)+gap-(globalThis.HUDX?Math.min(30,HUDX.lift()):0);
  for(const r of rows){ctx.save();ctx.globalAlpha=.9;button(x,y,w,hh,r[0].length*6>w-6?r[0].slice(0,Math.floor((w-6)/6)):r[0],r[1],r[2]);ctx.restore();y+=hh+gap}};
 globalThis.INPUTMODE={M,poll};
