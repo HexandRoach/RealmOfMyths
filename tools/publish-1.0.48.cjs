@@ -1,0 +1,8 @@
+const fs=require('fs');
+const edits=[["desktop/package.json", "\"version\": \"1.0.47\"", "\"version\": \"1.0.48\""], ["assets/www/index.html", "<script src='netsync.js'></script></body>", "<script src='netsync.js'></script><script src='profilename.js'></script><script src='newver.js'></script></body>"], ["desktop/launcher.html", "msg.textContent='Installing. The launcher will reopen.'", "msg.textContent=s.msg||'Installing. The launcher will reopen.'"], ["desktop/launcher.html", "msg.textContent='Downloading... '+(s.pct||0)+'%'", "msg.textContent=(s.msg||'Downloading...')+' '+(s.pct||0)+'%'"]];
+const cache={};
+for(const [f,a,b] of edits){const t=cache[f]!==undefined?cache[f]:fs.readFileSync(f,'utf8');if(t.split(a).length!==2)throw Error('Expected text not found exactly once in '+f+': '+a.slice(0,50));cache[f]=t.replace(a,()=>b)}
+JSON.parse(cache['desktop/package.json']);
+for(const f of Object.keys(cache))fs.writeFileSync(f,cache[f]);
+fs.writeFileSync('CHANGELOG_1.0.48.md',"# Desktop 1.0.48\n\n- The launcher is now the only thing you download. It fetches the game files itself, replaces the older game version with the new one, and keeps only the newest. Later game updates no longer need a new installer.\n- PLAY stays locked until the game files are updated.\n- While you play, the game tells you when a newer version is available.\n- Your player name is asked on the character screen and remembered.\n- The ONLINE button in the Nexus only shows while you are online. You can still connect from the pause menu.\n- REPAIR now also removes the downloaded game files so they are fetched again.\n");
+console.log('Applied '+(Object.keys(cache).length+1)+' files for desktop 1.0.48');

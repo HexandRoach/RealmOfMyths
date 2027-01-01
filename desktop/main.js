@@ -2,6 +2,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, net } = require('electron');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
+const zlib = require('zlib'), crypto = require('crypto');
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 function readCfg() { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')) || {}; } catch (e) { return {}; } }
 function saveCfg(p) { try { fs.mkdirSync(path.dirname(cfgFile()), { recursive: true }); fs.writeFileSync(cfgFile(), JSON.stringify(Object.assign(readCfg(), p))); } catch (e) {} }
@@ -12,6 +13,106 @@ function settings() {
   return { fullscreen: c.fullscreen !== false, res: RES.some(r => r[0] === c.resW && r[1] === c.resH) ? [c.resW, c.resH] : RES[0], fps: FPS.includes(c.fps) ? c.fps : 0, sound: c.sound !== false };
 }
 function takeNote(d) { const n = afterNote || d; afterNote = ''; return n; }
+const MANIFEST_URL = 'https://github.com/HexandRoach/RealmOfMyths/releases/download/game-latest/game-manifest.json';
+const CONTENT = () => path.join(app.getPath('userData'), 'game-content');
+let afterBusy = false, watchT = null, seenNew = '';
+function contentInfo() {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(CONTENT(), 'current.json'), 'utf8'));
+    if (!j || !/^[A-Za-z0-9._+-]+$/.test(String(j.dir))) return null;
+    const d = path.join(CONTENT(), j.dir);
+    if (fs.existsSync(path.join(d, 'index.html'))) return { v: String(j.v), label: String(j.label || ''), notes: String(j.notes || ''), dir: d };
+  } catch (e) {}
+  return null;
+}
+function gameRoot() { const c = contentInfo(); return c ? c.dir : path.join(__dirname, 'game'); }
+async function getJson(url, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await net.fetch(url + '?t=' + Date.now(), { signal: ctl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return JSON.parse(await r.text());
+  } finally { clearTimeout(t); }
+}
+function okManifest(j) {
+  return !!j && typeof j.v === 'string' && /^[A-Za-z0-9._+-]{1,60}$/.test(j.v) && typeof j.url === 'string' && j.url.startsWith('https://github.com/HexandRoach/RealmOfMyths/releases/download/')
+    && typeof j.sha256 === 'string' && /^[0-9a-f]{64}$/.test(j.sha256);
+}
+async function downloadBuf(url, size, onp) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 15 * 60 * 1000);
+  try {
+    const r = await net.fetch(url, { signal: ctl.signal });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const total = +r.headers.get('content-length') || size || 0, chunks = [], rd = r.body.getReader();
+    let got = 0;
+    for (;;) {
+      const x = await rd.read();
+      if (x.done) break;
+      chunks.push(Buffer.from(x.value)); got += x.value.length;
+      onp(total ? Math.min(99, Math.round(got / total * 100)) : 0);
+    }
+    return Buffer.concat(chunks);
+  } finally { clearTimeout(t); }
+}
+async function installContent(man, onp) {
+  const buf = await downloadBuf(man.url, man.size, onp);
+  if (crypto.createHash('sha256').update(buf).digest('hex') !== man.sha256) throw new Error('checksum mismatch');
+  const j = JSON.parse(zlib.gunzipSync(buf).toString('utf8'));
+  if (!j || typeof j.files !== 'object' || !j.files['index.html']) throw new Error('bad bundle');
+  const base = CONTENT(), name = man.v, tmp = path.join(base, 'tmp-' + name), fin = path.join(base, name);
+  fs.mkdirSync(base, { recursive: true });
+  fs.rmSync(tmp, { recursive: true, force: true });
+  for (const rel of Object.keys(j.files)) {
+    if (/[\\:\x00-\x1f]/.test(rel) || rel.startsWith('/') || rel.split('/').some(s => s === '' || s === '.' || s === '..')) throw new Error('bad path');
+    const f = path.join(tmp, rel);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, Buffer.from(String(j.files[rel]), 'base64'));
+  }
+  fs.rmSync(fin, { recursive: true, force: true });
+  fs.renameSync(tmp, fin);
+  const cj = path.join(base, 'current.json');
+  fs.writeFileSync(cj + '.tmp', JSON.stringify({ v: man.v, label: String(man.label || ''), notes: String(man.notes || '').slice(0, 1600), dir: name }));
+  fs.renameSync(cj + '.tmp', cj);
+  for (const n of fs.readdirSync(base)) if (n !== name && n !== 'current.json') fs.rmSync(path.join(base, n), { recursive: true, force: true });
+}
+async function afterLauncher(cur, note, retry) {
+  if (afterBusy) return;
+  afterBusy = true;
+  try {
+    mustUpdate = false;
+    let man = null;
+    try { man = await getJson(MANIFEST_URL, 8000); } catch (e) {}
+    const inst = contentInfo();
+    const shown = inst && inst.label ? { version: inst.label, notes: inst.notes || cur } : { notes: cur };
+    if (!okManifest(man)) { send(Object.assign({ phase: 'ready', note: note || 'Could not check for game updates. You can still play.', retry: true }, shown)); return; }
+    if (inst && inst.v === man.v) { send(Object.assign({ phase: 'ready', note, retry: !!retry }, shown)); return; }
+    mustUpdate = true;
+    const mn = String(man.notes || '').slice(0, 1600);
+    send({ phase: 'available', newVersion: String(man.label || man.v), notes: mn || cur });
+    try {
+      await installContent(man, pct => send({ phase: 'downloading', pct, msg: 'Downloading game files...' }));
+      send({ phase: 'installing', msg: 'Installing game files...' });
+      mustUpdate = false;
+      send({ phase: 'ready', version: String(man.label || man.v), notes: mn || cur, note: 'Game updated.' });
+    } catch (e) {
+      send({ phase: 'failed', note: 'The game update could not be installed (' + String(e && e.message || e).slice(0, 60) + '). Check your connection and press RETRY.' });
+    }
+  } finally { afterBusy = false; checking = false; }
+}
+function startWatch(runV) {
+  stopWatch();
+  const tick = async () => {
+    try {
+      const man = await getJson(MANIFEST_URL, 8000);
+      if (okManifest(man) && man.v !== runV && man.v !== seenNew && win && !win.isDestroyed()) { seenNew = man.v; win.webContents.send('new-version', { label: String(man.label || man.v) }); }
+    } catch (e) {}
+  };
+  setTimeout(tick, 60000);
+  watchT = setInterval(tick, 10 * 60 * 1000);
+}
+function stopWatch() { if (watchT) clearInterval(watchT); watchT = null; }
 let win = null, launcher = null, hosting = false, updater = null, checking = false, latest = null, mustUpdate = false;
 
 function lanIps() {
@@ -62,12 +163,13 @@ function createGame() {
   win.on('enter-full-screen', () => fsChanged(true));
   win.on('leave-full-screen', () => fsChanged(false));
   try { win.webContents.setAudioMuted(!S.sound); } catch (e) {}
-  win.loadFile(path.join(__dirname, 'game', 'index.html'));
+  startWatch((contentInfo() || {}).v || '');
+  win.loadFile(path.join(gameRoot(), 'index.html'));
   win.once('ready-to-show', () => {
     win.show();
     if (launcher && !launcher.isDestroyed()) launcher.close();
   });
-  win.on('closed', () => { win = null; });
+  win.on('closed', () => { win = null; stopWatch(); });
   buildMenu();
 }
 
@@ -105,8 +207,8 @@ async function checkForUpdates() {
   checking = true;
   send({ phase: 'checking' });
   const cur = await notes(app.getVersion());
-  if (!updater) { send({ phase: 'ready', notes: cur, note: takeNote('') }); checking = false; return; }
-  const timer = setTimeout(() => { send({ phase: 'ready', notes: cur, note: 'Could not reach the update server.', retry: true }); checking = false; }, 12000);
+  if (!updater) { await afterLauncher(cur, takeNote(''), false); return; }
+  const timer = setTimeout(() => { afterLauncher(cur, 'Could not reach the update server.', true); }, 12000);
   updater.removeAllListeners();
   updater.on('update-available', async info => {
     clearTimeout(timer);
@@ -116,14 +218,14 @@ async function checkForUpdates() {
     checking = false;
     startDownload();
   });
-  updater.on('update-not-available', () => { clearTimeout(timer); send({ phase: 'ready', notes: cur, note: takeNote('') }); checking = false; });
-  updater.on('error', e => { clearTimeout(timer); checking = false; if (mustUpdate) send({ phase: 'failed', note: 'The update could not be downloaded. Check your connection and press RETRY. The game opens after it updates.' }); else send({ phase: 'ready', notes: cur, note: 'Update check failed. You can still play.', retry: true }); });
+  updater.on('update-not-available', () => { clearTimeout(timer); afterLauncher(cur, takeNote(''), false); });
+  updater.on('error', e => { clearTimeout(timer); checking = false; if (mustUpdate) send({ phase: 'failed', note: 'The update could not be downloaded. Check your connection and press RETRY. The game opens after it updates.' }); else afterLauncher(cur, 'Update check failed. You can still play.', true); });
   updater.on('download-progress', p => send({ phase: 'downloading', pct: Math.round(p.percent || 0) }));
   updater.on('update-downloaded', () => {
     send({ phase: 'installing' });
     setTimeout(() => { try { updater.quitAndInstall(true, true); } catch (e) { send({ phase: 'failed', note: 'Could not install the update. Press RETRY.' }); } }, 800);
   });
-  try { await updater.checkForUpdates(); } catch (e) { clearTimeout(timer); send({ phase: 'ready', notes: cur, note: 'Update check failed. You can still play.', retry: true }); checking = false; }
+  try { await updater.checkForUpdates(); } catch (e) { clearTimeout(timer); await afterLauncher(cur, 'Update check failed. You can still play.', true); }
 }
 
 function createLauncher() {
@@ -161,6 +263,7 @@ async function fetchNews() {
   } catch (e) {}
 }
 ipcMain.on('settings-get', e => { e.returnValue = settings(); });
+ipcMain.on('app-version', e => { e.returnValue = { app: app.getVersion(), content: (contentInfo() || {}).label || '' }; });
 ipcMain.on('settings-request', () => sendSettings());
 ipcMain.on('settings-set', (_e, p) => {
   if (!p || typeof p !== 'object') return;
@@ -178,6 +281,7 @@ ipcMain.on('repair', async () => {
   send({ phase: 'repairing' });
   try { const { session } = require('electron'); await session.defaultSession.clearCache(); await session.defaultSession.clearCodeCaches({}); } catch (e) {}
   try { const base = app.getPath('cache'); for (const n of fs.readdirSync(base)) if (/updater$/i.test(n) && /realm/i.test(n)) fs.rmSync(path.join(base, n), { recursive: true, force: true }); } catch (e) {}
+  try { fs.rmSync(CONTENT(), { recursive: true, force: true }); } catch (e) {}
   try { const c = readCfg(); for (const k of ['fullscreen', 'resW', 'resH', 'fps', 'sound', 'integrated']) delete c[k]; fs.writeFileSync(cfgFile(), JSON.stringify(c)); } catch (e) {}
   try { integrateLinux(); } catch (e) {}
   sendSettings();
