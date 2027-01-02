@@ -1,0 +1,31 @@
+name: All-dungeon readiness checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/check-all-dungeons.cjs'
+      - '.github/workflows/dungeon-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Check every runtime dungeon and grade
+        run: node tools/check-all-dungeons.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: all-dungeon-readiness-${{ github.sha }}
+          path: dungeon-readiness-report.json
+          if-no-files-found: warn
