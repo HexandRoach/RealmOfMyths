@@ -1,0 +1,61 @@
+name: Integrate shared dungeons without publishing
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/shared-dungeons/**'
+      - 'tools/integrate-shared-dungeons.cjs'
+      - '.github/workflows/shared-dungeons-integration.yml'
+permissions:
+  contents: write
+concurrency:
+  group: shared-dungeons-integration
+  cancel-in-progress: false
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare matching game and server code
+        run: node tools/integrate-shared-dungeons.cjs
+      - name: Syntax check modified game and server
+        run: |
+          node --check server/server.js
+          node --check server/dungeons-v2.js
+          node --check assets/www/dshare.js
+          node --check assets/www/dungeon-sync-guard.js
+          node --check assets/www/dungeons2.js
+      - name: Install runtime-check dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Run every dungeon and grade using the modified full game
+        run: node tools/dungeon-batch-checks.cjs run
+      - name: Validate results and regenerate catalog
+        if: always()
+        run: node tools/dungeon-batch-checks.cjs collect
+      - name: Commit matched code and results only after passing
+        if: success()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/www/dshare.js assets/www/dungeon-sync-guard.js assets/www/dungeons2.js assets/www/index.html server/server.js server/dungeons-v2.js server/dungeon-catalog.json reports/dungeon-readiness.json reports/dungeon-readiness.md
+          git commit -m "Batch 2B: integrate validated shared dungeon client and server"
+          git push origin HEAD:main
+      - name: Save failure report without activating prepared code
+        if: failure()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ -f reports/dungeon-readiness.md ]; then
+            git reset
+            git add reports/dungeon-readiness.json reports/dungeon-readiness.md
+            if ! git diff --cached --quiet; then
+              git commit -m "Record failed shared dungeon integration checks"
+              git push origin HEAD:main
+            fi
+          fi

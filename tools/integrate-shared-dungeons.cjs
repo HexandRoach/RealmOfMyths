@@ -1,0 +1,16 @@
+// Prepare the matched dungeon client/server in the CI workspace; publishing remains disabled.
+'use strict';
+const fs=require('fs');
+function edit(p,a,b){const s=fs.readFileSync(p,'utf8');if(s.split(a).length!==2)throw Error('Source changed: '+p);fs.writeFileSync(p,s.replace(a,b))}
+const report=JSON.parse(fs.readFileSync('reports/dungeon-readiness.json','utf8')),catalog=JSON.parse(fs.readFileSync('server/dungeon-catalog.json','utf8'));
+if(!report.catalogGenerated||report.summary.failed||report.summary.startupErrors||catalog.entries.length!==report.summary.dungeons||catalog.checkedCommit!==report.checkedCommit)throw Error('Validated complete catalog required');
+for(const name of ['dshare.js','dungeon-sync-guard.js'])fs.copyFileSync('tools/shared-dungeons/'+name,'assets/www/'+name);
+const edits=[[")o.send({t:'tabort',m:msg})}}c.tr=null}\nfunction onMsg(c,m){if(++c.msgs>200)retu",")o.send({t:'tabort',m:msg})}}c.tr=null}\nconst DUNV2=require('./dungeons-v2.js')(()=>C,{damageOK:dmgOK});\nsetInterval(()=>DUNV2.tick(),250);\nfunction onMsg(c,m){if(++c.msgs>200)retu"],["er',ok:+m.p===PROTO,proto:PROTO});return}\n if(REALM.msg(c,m))return;\n if(PLUS&&P","er',ok:+m.p===PROTO,proto:PROTO});return}\n if(DUNV2.msg(c,m))return;\n if(m.t==='pos'&&!c.d2&&String(m.a||'').startsWith('dun:v2_'))m.a='';\n if(m.t==='pos'&&c.d2){const I=DUNV2.instances.get(c.d2);if(I&&I.ready.has(c.id))m.a='dun:'+I.id;}\n if(REALM.msg(c,m))return;\n if(PLUS&&P"],["ue}\n  return false}\n function kill(R,e){R.score=(R.score||0)+(e.def.xp||0);R.evs","ue}\n  return false}\n function kill(R,e){if(e.def.fin)DUNV2.spawnPortal(R.a,e.x,e.y,z5of(R,e.x,e.y)+1,'final');else if(e.ch||e.bt||Math.random()<.003*((e.def.t||0)+1))DUNV2.spawnPortal(R.a,e.x,e.y,z5of(R,e.x,e.y)+1);R.score=(R.score||0)+(e.def.xp||0);R.evs"],["('error',()=>{});\n sock.on('close',()=>{C.delete(c.id);if(c.hi)console.log('-',c","('error',()=>{});\n sock.on('close',()=>{DUNV2.leave(c);C.delete(c.id);if(c.hi)console.log('-',c"]];
+for(const [a,b] of edits.reverse())edit('server/server.js',a,b);
+edit('server/dungeons-v2.js','const random=options.random||Math.random;',"const random=options.random||Math.random;\n const runtime=Array.isArray(trusted)?[]:JSON.parse(trusted.clientCatalog||'[]');");
+edit('server/dungeons-v2.js','function spawnPortal(area,x,y,zone){','function spawnPortal(area,x,y,zone,reason){');
+edit('server/dungeons-v2.js','const choices=catalog.filter(d=>d.z<=Math.max(1,Math.min(4,zone|0)));',"const choices=reason==='final'?catalog.filter(d=>runtime[d.k]&&runtime[d.k].boss&&runtime[d.k].boss.fin):catalog.filter(d=>d.z<=Math.max(1,Math.min(4,zone|0)));");
+edit('server/dungeons-v2.js','if(nearby)return publicDoor(nearby);',"if(nearby){if(reason!=='final'||nearby.special)return publicDoor(nearby);doors.delete(key(area,nearby.portal))}");
+edit('server/dungeons-v2.js','d={area,portal,k:pick.k,kind:',"d={area,portal,special:reason==='final',k:pick.k,kind:");
+const p='assets/www/dungeons2.js',s=fs.readFileSync(p,'utf8'),i=s.lastIndexOf('})();');if(i<0)throw Error('Missing dungeon hazard export marker');fs.writeFileSync(p,s.slice(0,i)+'globalThis.DUNGEONS2_SYNC={hz:HZ,tl:TL};\n'+s.slice(i));
+edit('assets/www/index.html','</body>',"<script src='dungeon-sync-guard.js'></script></body>");
