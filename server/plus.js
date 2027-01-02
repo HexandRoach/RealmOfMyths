@@ -17,6 +17,7 @@ module.exports=function(getClients,opt){
   else if(!out.items.length)M.delete(out.id);else{const b=M.get(out.id);if(b){b.items=out.items;b.at=now()}}}
  function areaSync(c,m){
   if(m.t==='pos'){const a=String(m.a||'').slice(0,40);if(a!==c._xa){c._xa=a;const M=AB.get(a);if(M)for(const [id,b] of M)c.send({t:'bd',id,from:0,x:b.x,y:b.y,col:b.col,items:b.items});const x=XB.get(a);if(x&&x.alive&&x.by!==c.id)c.send(x.msg)}return false}
+  if(m.t==='ab'){if(!c.area||!okRate(c,'_ab',120))return true;const k=String(m.k||'').replace(/[^a-z]/g,'').slice(0,12);if(!k)return true;const col=/^#[0-9a-fA-F]{3,8}$/.test(String(m.c))?String(m.c):'#ffffff';const out={t:'ab',from:c.id,k,h:String(m.h||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,24),x:int(m.x,-1e5,1e5),y:int(m.y,-1e5,1e5),a:Math.round(num(m.a)*100)/100,c:col};inArea(c.area,c,o=>o.send(out));return true}
   if(m.t==='xq'){const x=c.area&&XB.get(c.area);if(x&&x.alive&&x.by!==c.id)c.send(x.msg);return true}
   if(m.t==='xb'||m.t==='xk'){if(!c.area||!okRate(c,'_xb',200))return true;const a=c.area,t=now();let x=XB.get(a);
    if(m.t==='xb'){const bs=(Array.isArray(m.b)?m.b:[]).slice(0,6).filter(q=>Array.isArray(q)&&q.length>=5).map(q=>[int(q[0],0,99999),String(q[1]).replace(/[^A-Za-z0-9_]/g,'').slice(0,24),int(q[2],-1e5,1e5),int(q[3],-1e5,1e5),int(q[4],0,100)]);
