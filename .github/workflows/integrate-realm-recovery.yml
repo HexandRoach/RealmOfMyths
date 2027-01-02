@@ -1,0 +1,64 @@
+name: Integrate validated realm recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/integrate-realm-recovery.yml']
+permissions:
+  contents: write
+concurrency:
+  group: realm-recovery-validation
+  cancel-in-progress: false
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require the successful reviewed candidate
+        run: |
+          node <<'NODE'
+          const r=require('./reports/realm-recovery-validation.json');
+          if(r.sourceCommit!=='e817a4f12a9429275b82a152382a1f8188c9c06f'||r.status!=='candidate-checks-passed'||r.unitOutcome!=='success'||r.browserOutcome!=='success'||r.unitTests.passed!==24||r.unitTests.failed!==0||r.dungeonSummary.dungeons!==34||r.dungeonSummary.passed!==510||r.dungeonSummary.failed!==0||r.dungeonSummary.startupErrors!==0)throw Error('Reviewed candidate has not passed');
+          NODE
+          git diff --exit-code e817a4f12a9429275b82a152382a1f8188c9c06f HEAD -- server assets/www tools/reliability tools/integrate-realm-recovery.cjs tools/test-realm-recovery.cjs tools/check-all-dungeons.cjs
+          node tools/integrate-realm-recovery.cjs
+          node --check server/server.js
+          node --check assets/www/coop.js
+          node --check assets/www/coopfix.js
+          node tools/test-realm-recovery.cjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Repeat every dungeon check before integration
+        run: node tools/check-all-dungeons.cjs
+      - name: Commit only the tested integration and its proof
+        run: |
+          node <<'NODE'
+          const r=require('./dungeon-readiness-report.json');
+          if(!r.summary||r.summary.dungeons!==34||r.summary.cases!==510||r.summary.passed!==510||r.summary.failed!==0||r.summary.startupErrors!==0)throw Error('Full-game integration checks failed');
+          NODE
+          git add server/server.js assets/www/coop.js assets/www/coopfix.js
+          node <<'NODE'
+          const fs=require('fs'),cp=require('child_process');
+          const tree=cp.execFileSync('git',['write-tree'],{encoding:'utf8'}).trim();
+          const subtree=p=>cp.execFileSync('git',['rev-parse',tree+':'+p],{encoding:'utf8'}).trim();
+          fs.writeFileSync('reports/realm-recovery-integration.json',JSON.stringify({status:'integrated-candidate-checks-passed',candidateCommit:'e817a4f12a9429275b82a152382a1f8188c9c06f',integrationRunCommit:process.env.GITHUB_SHA,serverTree:subtree('server'),clientTree:subtree('assets/www'),unitTests:require('./reports/realm-recovery-unit-tests.json'),dungeonSummary:require('./dungeon-readiness-report.json').summary,gameplayFilesIntegrated:true,gamePublished:false,serverDeployed:false,liveMultiplayerVerified:false,hostMigrationImplemented:false,lootValidationImplemented:false},null,2));
+          NODE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reports/realm-recovery-integration.json reports/realm-recovery-unit-tests.json
+          git commit -m "Integrate tested realm recovery client and server"
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: realm-recovery-integration-${{ github.sha }}
+          path: |
+            reports/realm-recovery-integration.json
+            reports/realm-recovery-unit-tests.json
+            dungeon-readiness-report.json
+          if-no-files-found: warn
