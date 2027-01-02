@@ -12,18 +12,19 @@ module.exports=function(getClients,options={}){
  const catalog=Array.isArray(trusted)?trusted:trusted.entries,content=Array.isArray(trusted)?null:trusted.clientCatalog;
  if(!Array.isArray(catalog)||!catalog.length)throw Error('Missing generated dungeon catalog');
  const random=options.random||Math.random;
+ const runtime=Array.isArray(trusted)?[]:JSON.parse(trusted.clientCatalog||'[]');
  function listDoors(c){if(!/^realm:[a-z0-9]+(?:\.\d+)?$/.test(c.area||''))return;
   if(now()-(c.d2listAt||0)<1000)return;c.d2listAt=now();
   send(c,{t:'d2portals',area:c.area,doors:[...doors.values()].filter(d=>d.area===c.area&&d.expires>now()).map(publicDoor)});
  }
  function publicDoor(d){return{portal:d.portal,k:d.k,kind:d.kind,name:d.name,grade:d.grade,x:d.x,y:d.y,ttl:Math.max(0,d.expires-now())/1000}}
- function spawnPortal(area,x,y,zone){
+ function spawnPortal(area,x,y,zone,reason){
   if(!/^realm:[a-z0-9]+(?:\.\d+)?$/.test(area)||!Number.isFinite(x)||!Number.isFinite(y))return null;
-  const nearby=[...doors.values()].find(d=>d.area===area&&d.expires>now()&&Math.hypot(d.x-x,d.y-y)<40);if(nearby)return publicDoor(nearby);
-  const choices=catalog.filter(d=>d.z<=Math.max(1,Math.min(4,zone|0)));if(!choices.length)return null;
+  const nearby=[...doors.values()].find(d=>d.area===area&&d.expires>now()&&Math.hypot(d.x-x,d.y-y)<40);if(nearby){if(reason!=='final'||nearby.special)return publicDoor(nearby);doors.delete(key(area,nearby.portal))}
+  const choices=reason==='final'?catalog.filter(d=>runtime[d.k]&&runtime[d.k].boss&&runtime[d.k].boss.fin):catalog.filter(d=>d.z<=Math.max(1,Math.min(4,zone|0)));if(!choices.length)return null;
   const pick=choices[Math.min(choices.length-1,Math.floor(random()*choices.length))];
   const weights=[[70,25,5,0,0],[45,35,15,5,0],[20,35,30,12,3],[8,22,35,25,10],[0,10,30,35,25]][Math.max(0,Math.min(4,zone|0))];let roll=random()*100,grade=1;for(let i=0;i<weights.length;i++){roll-=weights[i];if(roll<0){grade=i+1;break}}
-  const portal='sp_'+now().toString(36)+'_'+(++sequence).toString(36),d={area,portal,k:pick.k,kind:JSON.stringify([pick.boss,pick.name]),grade,name:pick.name,boss:pick.boss,x,y,seed:Math.floor(random()*4294967296)>>>0,expires:now()+120000};
+  const portal='sp_'+now().toString(36)+'_'+(++sequence).toString(36),d={area,portal,special:reason==='final',k:pick.k,kind:JSON.stringify([pick.boss,pick.name]),grade,name:pick.name,boss:pick.boss,x,y,seed:Math.floor(random()*4294967296)>>>0,expires:now()+120000};
   doors.set(key(area,portal),d);for(const c of clients().values())if(c.hi&&c.area===area)send(c,{t:'d2portal',area,door:publicDoor(d)});return publicDoor(d);
  }
  function relay(I,c,m){for(const id of I.ready)if(id!==c.id)send(clients().get(id),m)}

@@ -1,6 +1,6 @@
 # Dungeon readiness
 
-Checked commit: `5066d6cfe0b75e931e9eda05096a02643293fef9`
+Checked commit: `fa7297709f6dddfccffa0e025b222aa6d21f80ce`
 
 Result: PASS
 

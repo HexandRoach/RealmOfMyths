@@ -18,9 +18,14 @@ let PLUS=null;try{PLUS=require('./plus.js')(()=>C)}catch(e){console.log('plus no
 function partyUpdate(p){const m=[...p.m].map(i=>C.get(i)).filter(Boolean);for(const c of m)c.send({t:'party',leader:p.leader,members:m.map(x=>({id:x.id,n:x.name}))})}
 function leaveParty(c){const p=pty.get(c.party);c.party=0;if(c.s&&!c.s.destroyed)c.send({t:'party',leader:0,members:[]});if(!p)return;p.m.delete(c.id);if(p.m.size<2){for(const i of p.m){const o=C.get(i);if(o){o.party=0;o.send({t:'party',leader:0,members:[]})}}pty.delete(c.party||p.id)}else{if(p.leader==c.id)p.leader=[...p.m][0];partyUpdate(p)}}
 function endTrade(c,msg){const s=c.tr;if(!s)return;for(const id of [s.a,s.b]){const o=C.get(id);if(o){o.tr=null;if(msg&&o!==c)o.send({t:'tabort',m:msg})}}c.tr=null}
+const DUNV2=require('./dungeons-v2.js')(()=>C,{damageOK:dmgOK});
+setInterval(()=>DUNV2.tick(),250);
 function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){const lab=keyLabel(m.key);if(lab===null){c.send({t:'deny',m:'Tester key needed'});setTimeout(()=>{try{c.s.destroy()}catch(e){}},300);return}for(const o of C.values())if(o!==c&&o.key&&o.key===String(m.key)){o.hi=false;o.key='';try{o.s.destroy()}catch(e){}}c.key=String(m.key||'');if(lab)console.log('tester key:',lab);let n=clean(m.name)||'Hero';let k=n,i=1;const used=new Set([...C.values()].filter(x=>x!==c&&x.hi).map(x=>x.name.toLowerCase()));while(used.has(k.toLowerCase()))k=n.slice(0,12)+'#'+(++i);c.name=k;c.hero=String(m.hero||'').slice(0,24);c.hi=true;c.send({t:'hi',id:c.id,name:c.name});c.send({t:'rsrv',v:1});console.log('+',c.name,'('+C.size+' online)');return}
  if(!c.hi)return;
  if(m.t==='ver'){c.ver=String(m.v||'').slice(0,16);c.send({t:'ver',ok:+m.p===PROTO,proto:PROTO});return}
+ if(DUNV2.msg(c,m))return;
+ if(m.t==='pos'&&!c.d2&&String(m.a||'').startsWith('dun:v2_'))m.a='';
+ if(m.t==='pos'&&c.d2){const I=DUNV2.instances.get(c.d2);if(I&&I.ready.has(c.id))m.a='dun:'+I.id;}
  if(REALM.msg(c,m))return;
  if(PLUS&&PLUS.msg(c,m))return;
  if(socialMsg(c,m))return;
@@ -234,7 +239,7 @@ const GHOSTY=/wraith|ghost|phantom|spectre|specter|spirit|banshee|wisp|shade|hau
    const e=R.en.get(+m.i),d=+m.d;if(!e||!(d>0))return true;if(e.inv>0)return true;if(Math.hypot(e.x-c.x,e.y-c.y)>1000||!dmgOK(c,Math.min(d,3000)))return true;
    e.hp-=Math.min(d,3000);e.by.add(c.id);e.last=c.id;if(e.home)wakeG(R,e);if(e.hp<=0)kill(R,e);return true}
   return false}
- function kill(R,e){R.score=(R.score||0)+(e.def.xp||0);R.evs=(R.evs||0)+(e.def.xp||0);R.en.delete(e.id);if(e.ch)champDone(R);const kid=e.last&&e.by.has(e.last)?e.last:[...e.by][0],kc=getClients().get(kid);for(const c of players(R.a)){const d=Math.hypot(e.x-c.x,e.y-c.y),w=c.id===kid?1:(e.by.has(c.id)?(e.ch||e.bt?1:3):(kc&&kc.party&&c.party===kc.party&&d<=600?3:0));if(d<VIEW+250||w>0)c.send({t:'rk',i:e.id,x:Math.round(e.x),y:Math.round(e.y),w,xp:e.def.xp,ch:e.ch?1:0})}}
+ function kill(R,e){if(e.def.fin)DUNV2.spawnPortal(R.a,e.x,e.y,z5of(R,e.x,e.y)+1,'final');else if(e.ch||e.bt||Math.random()<.003*((e.def.t||0)+1))DUNV2.spawnPortal(R.a,e.x,e.y,z5of(R,e.x,e.y)+1);R.score=(R.score||0)+(e.def.xp||0);R.evs=(R.evs||0)+(e.def.xp||0);R.en.delete(e.id);if(e.ch)champDone(R);const kid=e.last&&e.by.has(e.last)?e.last:[...e.by][0],kc=getClients().get(kid);for(const c of players(R.a)){const d=Math.hypot(e.x-c.x,e.y-c.y),w=c.id===kid?1:(e.by.has(c.id)?(e.ch||e.bt?1:3):(kc&&kc.party&&c.party===kc.party&&d<=600?3:0));if(d<VIEW+250||w>0)c.send({t:'rk',i:e.id,x:Math.round(e.x),y:Math.round(e.y),w,xp:e.def.xp,ch:e.ch?1:0})}}
  function spawnAt(R,px,py){
   const a=rnd()*6.283,r=650+rnd()*300,x=px+Math.cos(a)*r,y=py+Math.sin(a)*r;if(x<30||y<30||x>R.GW*TS-30||y>R.GW*TS-30)return 0;
   const bio=coarse(R,R.bio,x,y),zn=coarse(R,R.zone,x,y);let def=null;const L=R.bmon[bio];
@@ -292,7 +297,7 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/plain'
 srv.on('upgrade',(req,sock)=>{const key=req.headers['sec-websocket-key'];if(!key){sock.destroy();return}
  sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+crypto.createHash('sha1').update(key+GUID).digest('base64')+'\r\n\r\n');
  const c=new Cl(sock);C.set(c.id,c);sock.on('data',d=>onData(c,d));sock.on('error',()=>{});
- sock.on('close',()=>{C.delete(c.id);if(c.hi)console.log('-',c.name,'('+[...C.values()].filter(x=>x.hi).length+' online)');if(c.party)leaveParty(c);if(c.tr)endTrade(c,c.name+' disconnected');dunLeave(c)})});
+ sock.on('close',()=>{DUNV2.leave(c);C.delete(c.id);if(c.hi)console.log('-',c.name,'('+[...C.values()].filter(x=>x.hi).length+' online)');if(c.party)leaveParty(c);if(c.tr)endTrade(c,c.name+' disconnected');dunLeave(c)})});
 setInterval(()=>{for(const c of C.values())c.msgs=0},1000);
 setInterval(()=>{const by=new Map();for(const c of C.values())if(c.hi&&c.area){if(!by.has(c.area))by.set(c.area,[]);by.get(c.area).push(c)}
  for(const g of by.values())for(const c of g){const l=[];for(const o of g){if(o===c||blocked(c,o)||o.dead||(o.posAt&&Date.now()-o.posAt>5000))continue;l.push({i:o.id,n:o.name,h:o.hero,s:o.eq,L:o.L,hp:+o.hp.toFixed(2),x:Math.round(o.x),y:Math.round(o.y),f:o.f,p:o.party,d:o.d||'down',k:o.k||0,st:(o.party&&o.party===c.party)?(o.st||[]):[]})}

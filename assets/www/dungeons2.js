@@ -101,5 +101,6 @@ drawWeapon=function(){dw50();if(!P||mode!='dungeon'||!DG||!DG.d)return;ctx.save(
  ctx.restore()};
 const df50=dunFx;
 dunFx=function(){df50();if(DG&&DG.d&&DG.d.dark){ctx.save();ctx.setTransform(1,0,0,1,0,0);const r=Math.min(W,H)*.26,g=ctx.createRadialGradient(W/2,H/2,r*.5,W/2,H/2,r*1.4);g.addColorStop(0,'rgba(0,0,6,0)');g.addColorStop(1,'rgba(0,0,6,.97)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}};
+globalThis.DUNGEONS2_SYNC={hz:HZ,tl:TL};
 })();
 
