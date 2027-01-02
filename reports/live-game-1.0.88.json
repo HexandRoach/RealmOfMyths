@@ -1,0 +1,14 @@
+{
+  "version": "1.0.88",
+  "status": "published-and-read-back",
+  "sourceCommit": "600803b78aa8cec949c360df0a0cc8fed1ca9c99",
+  "serverRevision": "0ae94452dda8ab50fa9e18333d2a666ad9b2244f",
+  "serverVerification": "Operator-provided successful deployment and active service output; not live multiplayer verification",
+  "rollbackRelease": "game-rollback-before-1.0.88",
+  "bundleRelease": "game-v1.0.88",
+  "liveManifest": "game-latest/game-manifest.json",
+  "liveMultiplayerVerified": false,
+  "hostMigrationImplemented": false,
+  "lootValidationImplemented": false,
+  "installersPublished": false
+}
