@@ -1,3 +1,5 @@
-OK assets/www/index.html [register boss art, new dungeons and controller helpers]
-OK desktop/package.json [version 1.0.82 -> 1.0.83]
-OK CHANGELOG_1.0.83.md
+OK assets/www/index.html [register fixes]
+OK server/plus.js [server: relay dropped bags]
+OK server/plus.js [server: hook bag relay]
+OK desktop/package.json [version 1.0.83 -> 1.0.84]
+OK CHANGELOG_1.0.84.md
