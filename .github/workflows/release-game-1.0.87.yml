@@ -1,0 +1,94 @@
+name: Release game content 1.0.87
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-game-1.0.87.yml'
+permissions:
+  contents: write
+concurrency:
+  group: game-bundle
+  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: HexandRoach/RealmOfMyths
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require the exact gameplay code installed on the official server
+        run: |
+          git diff --exit-code 61acc37759703393941ef11b7e562a2401254d7d HEAD -- assets/www server tools/make-game-bundle.cjs desktop/main.js
+          node -e "const p=require('./desktop/package.json'),r=require('./reports/dungeon-readiness.json');if(p.version!=='1.0.87'||!r.catalogGenerated||r.summary.dungeons!==34||r.summary.passed!==510||r.summary.failed!==0||r.summary.startupErrors!==0)throw Error('Release prerequisites do not match')"
+      - name: Download and identify the current live game for rollback
+        run: |
+          mkdir previous
+          gh release download game-latest -p game.bundle -p game-manifest.json -D previous
+          node <<'NODE'
+          const fs=require('fs'),crypto=require('crypto');
+          for(const [name,want] of [['game.bundle','5b48a52379aedd2cb911dc98b00c31c528713632805d41d41a4c48be0d3a171e'],['game-manifest.json','0a26e1aff3ba8ada27647df3d91edb8e36c13ba00864b434bcae0bea0862ebae']]){
+            const got=crypto.createHash('sha256').update(fs.readFileSync('previous/'+name)).digest('hex');if(got!==want)throw Error('Live assets changed; refusing to overwrite an unreviewed release');
+          }
+          NODE
+      - name: Preserve the previous live files in a rollback release
+        run: |
+          if gh release view game-rollback-before-1.0.87 >/dev/null 2>&1; then
+            mkdir saved
+            gh release download game-rollback-before-1.0.87 -p game.bundle -p game-manifest.json -D saved
+            cmp previous/game.bundle saved/game.bundle
+            cmp previous/game-manifest.json saved/game-manifest.json
+          else
+            gh release create game-rollback-before-1.0.87 previous/game.bundle previous/game-manifest.json --target 61acc37759703393941ef11b7e562a2401254d7d --title "Rollback game files before 1.0.87" --notes "Exact live bundle and manifest preserved before the early shared-dungeon rollout. Restore both files to game-latest to roll back client content." --prerelease
+          fi
+      - name: Build and verify the versioned game bundle
+        run: |
+          node tools/make-game-bundle.cjs out
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),crypto=require('crypto');
+          const p='out/game-manifest.json',m=JSON.parse(fs.readFileSync(p)),b=fs.readFileSync('out/game.bundle'),j=JSON.parse(zlib.gunzipSync(b));
+          if(m.label!=='1.0.87'||j.v!==m.v||m.size!==b.length||crypto.createHash('sha256').update(b).digest('hex')!==m.sha256||!j.files['index.html']||!j.files['dungeon-sync-guard.js'])throw Error('Bundle verification failed');
+          m.url='https://github.com/HexandRoach/RealmOfMyths/releases/download/game-v1.0.87/game.bundle';
+          fs.writeFileSync(p,JSON.stringify(m));
+          NODE
+      - name: Stage versioned files before changing the live launcher feed
+        run: |
+          gh release create game-v1.0.87 out/game.bundle out/game-manifest.json --target "$GITHUB_SHA" --title "Game 1.0.87 - early shared-dungeon rollout" --notes-file CHANGELOG_1.0.87.md --prerelease
+          mkdir staged
+          gh release download game-v1.0.87 -p game.bundle -p game-manifest.json -D staged
+          cmp out/game.bundle staged/game.bundle
+          cmp out/game-manifest.json staged/game-manifest.json
+      - name: Publish the live manifest pointing to the versioned bundle
+        id: promote
+        run: gh release upload game-latest out/game-manifest.json --clobber
+      - name: Read back and verify the live launcher manifest
+        id: verify
+        run: |
+          mkdir live
+          gh release download game-latest -p game-manifest.json -D live
+          cmp out/game-manifest.json live/game-manifest.json
+      - name: Record the actual publication result in the repository
+        if: always()
+        env:
+          PROMOTED: ${{ steps.promote.outcome }}
+          VERIFIED: ${{ steps.verify.outcome }}
+        run: |
+          mkdir -p reports
+          node <<'NODE'
+          const fs=require('fs');
+          const status=process.env.VERIFIED==='success'?'published-and-read-back':process.env.PROMOTED==='success'?'published-not-verified':'publication-not-confirmed';
+          fs.writeFileSync('reports/live-game-1.0.87.json',JSON.stringify({version:'1.0.87',status,sourceCommit:process.env.GITHUB_SHA,serverRevision:'61acc37759703393941ef11b7e562a2401254d7d',serverVerification:'Operator-provided successful deployment and startup output; not live multiplayer verification',rollbackRelease:'game-rollback-before-1.0.87',bundleRelease:'game-v1.0.87',liveManifest:'game-latest/game-manifest.json',liveMultiplayerVerified:false,installersPublished:false},null,2));
+          NODE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reports/live-game-1.0.87.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record game 1.0.87 publication result"
+            git push origin HEAD:main
+          fi
