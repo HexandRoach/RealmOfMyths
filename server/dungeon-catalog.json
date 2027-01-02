@@ -1,0 +1,244 @@
+{
+  "entries": [
+    {
+      "k": 0,
+      "name": "Redcap Warren",
+      "z": 1,
+      "boss": "redcap",
+      "layout": "rooms"
+    },
+    {
+      "k": 1,
+      "name": "Duat Catacombs",
+      "z": 1,
+      "boss": "warden",
+      "layout": "rooms"
+    },
+    {
+      "k": 2,
+      "name": "Muspel Forge",
+      "z": 2,
+      "boss": "jarl",
+      "layout": "rooms"
+    },
+    {
+      "k": 3,
+      "name": "Drowned Atlantis",
+      "z": 2,
+      "boss": "leviathan",
+      "layout": "rooms"
+    },
+    {
+      "k": 4,
+      "name": "Yomi Hollow",
+      "z": 2,
+      "boss": "oni",
+      "layout": "maze"
+    },
+    {
+      "k": 5,
+      "name": "Tartarus Pits",
+      "z": 3,
+      "boss": "hydra",
+      "layout": "cave"
+    },
+    {
+      "k": 6,
+      "name": "Frostgrave",
+      "z": 2,
+      "boss": "jotun",
+      "layout": "cave"
+    },
+    {
+      "k": 7,
+      "name": "Xibalba Depths",
+      "z": 3,
+      "boss": "camazotz",
+      "layout": "cave"
+    },
+    {
+      "k": 8,
+      "name": "Knossos Labyrinth",
+      "z": 3,
+      "boss": "minoking",
+      "layout": "maze"
+    },
+    {
+      "k": 9,
+      "name": "Hecate's Crossroads",
+      "z": 2,
+      "boss": "hecate",
+      "layout": "maze"
+    },
+    {
+      "k": 10,
+      "name": "Sphinx Sanctum",
+      "z": 2,
+      "boss": "sphinx",
+      "layout": "rooms"
+    },
+    {
+      "k": 11,
+      "name": "Kraken's Maw",
+      "z": 3,
+      "boss": "kraken",
+      "layout": "cave"
+    },
+    {
+      "k": 12,
+      "name": "Fenrir's Den",
+      "z": 3,
+      "boss": "fenrir",
+      "layout": "cave"
+    },
+    {
+      "k": 13,
+      "name": "Baba Yaga's Grove",
+      "z": 2,
+      "boss": "yaga",
+      "layout": "maze"
+    },
+    {
+      "k": 14,
+      "name": "Anansi's Loom",
+      "z": 3,
+      "boss": "anansi",
+      "layout": "rooms"
+    },
+    {
+      "k": 15,
+      "name": "Quetzal Spire",
+      "z": 3,
+      "boss": "quetz",
+      "layout": "rooms"
+    },
+    {
+      "k": 16,
+      "name": "Talos Foundry",
+      "z": 3,
+      "boss": "talos",
+      "layout": "maze"
+    },
+    {
+      "k": 17,
+      "name": "Castle of the Unmade King",
+      "z": 9,
+      "boss": "lich",
+      "layout": "rooms"
+    },
+    {
+      "k": 18,
+      "name": "Spiral Sanctum",
+      "z": 1,
+      "boss": "helix",
+      "layout": "spiral"
+    },
+    {
+      "k": 19,
+      "name": "Skybridge Archipelago",
+      "z": 2,
+      "boss": "roc",
+      "layout": "islands"
+    },
+    {
+      "k": 20,
+      "name": "Colosseum of Echoes",
+      "z": 2,
+      "boss": "gladiator",
+      "layout": "pillars"
+    },
+    {
+      "k": 21,
+      "name": "Conclave of Gates",
+      "z": 3,
+      "boss": "archon",
+      "layout": "hub"
+    },
+    {
+      "k": 22,
+      "name": "Wyrm's Run",
+      "z": 2,
+      "boss": "wyrm",
+      "layout": "serpent"
+    },
+    {
+      "k": 23,
+      "name": "Pit of Trials",
+      "z": 3,
+      "boss": "champ",
+      "layout": "arena"
+    },
+    {
+      "k": 24,
+      "name": "Cinder Crossroads",
+      "z": 3,
+      "boss": "regent",
+      "layout": "cross"
+    },
+    {
+      "k": 25,
+      "name": "The Blind Deep",
+      "z": 2,
+      "boss": "horror",
+      "layout": "cave"
+    },
+    {
+      "k": 26,
+      "name": "Gearwright Gantry",
+      "z": 3,
+      "boss": "gearwright",
+      "layout": "belts"
+    },
+    {
+      "k": 27,
+      "name": "Heavenly Court",
+      "z": 3,
+      "boss": "erlang",
+      "layout": "islands"
+    },
+    {
+      "k": 28,
+      "name": "Anansi's Web",
+      "z": 3,
+      "boss": "silk",
+      "layout": "spiral"
+    },
+    {
+      "k": 29,
+      "name": "Mictlan Temple",
+      "z": 3,
+      "boss": "mictlan",
+      "layout": "pillars"
+    },
+    {
+      "k": 30,
+      "name": "Patala Palace",
+      "z": 3,
+      "boss": "vasuki",
+      "layout": "serpent"
+    },
+    {
+      "k": 31,
+      "name": "Thorn Court",
+      "z": 2,
+      "boss": "thornqueen",
+      "layout": "maze"
+    },
+    {
+      "k": 32,
+      "name": "Obsidian Observatory",
+      "z": 3,
+      "boss": "stargazer",
+      "layout": "pillars"
+    },
+    {
+      "k": 33,
+      "name": "Rakshasa Palace",
+      "z": 3,
+      "boss": "ravana",
+      "layout": "rooms"
+    }
+  ],
+  "clientCatalog": "[{\"n\":\"Redcap Warren\",\"z\":1,\"lay\":\"rooms\",\"pool\":[\"dm0_0\",\"dm0_1\",\"dm0_2\"],\"f\":[\"#4a5a2a\",\"#44542a\",\"#505f30\"],\"w\":[\"#2a3318\",\"#2a3318\",\"#2a3318\"],\"fx\":\"8,16,4\",\"pc\":\"140,255,90\",\"props\":[\"p_crate\",\"p_bones\",\"mush\",\"torchst\",\"chestp\"],\"pots\":[\"x\",\"s\"],\"boss\":{\"id\":\"redcap\",\"n\":\"Redcap Warlord\",\"hp\":2400,\"spd\":34,\"dmg\":22,\"xp\":300,\"mvt\":\"chase\",\"atk\":\"cross\",\"t\":2,\"r\":12,\"k\":2.3,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Duat Catacombs\",\"z\":1,\"lay\":\"rooms\",\"pool\":[\"dm1_0\",\"dm1_1\",\"dm1_2\"],\"f\":[\"#7a7058\",\"#74694f\",\"#80765f\"],\"w\":[\"#3a3326\",\"#3a3326\",\"#3a3326\"],\"fx\":\"20,14,2\",\"pc\":\"255,220,120\",\"props\":[\"p_coffin\",\"p_urn\",\"p_bones\",\"p_pillar\",\"statue\",\"tomb2\",\"torchst\"],\"pots\":[\"w\",\"m\"],\"boss\":{\"id\":\"warden\",\"n\":\"Tomb Warden\",\"hp\":3000,\"spd\":30,\"dmg\":26,\"xp\":400,\"mvt\":\"chase\",\"atk\":\"gapring\",\"t\":2,\"r\":12,\"k\":2.4,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Muspel Forge\",\"z\":2,\"lay\":\"rooms\",\"pool\":[\"dm2_0\",\"dm2_1\",\"dm2_2\"],\"f\":[\"#6a3a2a\",\"#643426\",\"#704030\"],\"w\":[\"#2e1a14\",\"#2e1a14\",\"#2e1a14\"],\"fx\":\"30,6,0\",\"pc\":\"255,110,40\",\"props\":[\"p_cauldron\",\"p_pillar\",\"p_crate\",\"torchst\",\"boulder\"],\"pots\":[\"a\",\"d\"],\"boss\":{\"id\":\"jarl\",\"n\":\"Ember Jarl\",\"hp\":4200,\"spd\":34,\"dmg\":30,\"xp\":500,\"mvt\":\"chase\",\"atk\":\"boss\",\"t\":3,\"r\":12,\"k\":2.5,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Drowned Atlantis\",\"z\":2,\"lay\":\"rooms\",\"pool\":[\"dm3_0\",\"dm3_1\",\"dm3_2\"],\"f\":[\"#2a5a6a\",\"#265464\",\"#2e6070\"],\"w\":[\"#12262e\",\"#12262e\",\"#12262e\"],\"fx\":\"0,14,24\",\"pc\":\"90,200,255\",\"props\":[\"p_coral\",\"p_urn\",\"p_pillar\",\"statue\",\"boulder\"],\"pots\":[\"h\",\"l\"],\"boss\":{\"id\":\"leviathan\",\"n\":\"Abyss Leviathan\",\"hp\":5000,\"spd\":28,\"dmg\":30,\"xp\":600,\"mvt\":\"chase\",\"atk\":\"wave\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Yomi Hollow\",\"z\":2,\"lay\":\"maze\",\"pool\":[\"dm4_0\",\"dm4_1\",\"dm4_2\"],\"f\":[\"#2c2a44\",\"#292740\",\"#302e4a\"],\"w\":[\"#100e20\",\"#100e20\",\"#100e20\"],\"fx\":\"8,0,20\",\"pc\":\"170,120,255\",\"props\":[\"p_urn\",\"p_bones\",\"p_coffin\",\"torchst\",\"tomb2\",\"banner\"],\"pots\":[\"x\",\"w\"],\"boss\":{\"id\":\"oni\",\"n\":\"Oni Warlord\",\"hp\":4600,\"spd\":34,\"dmg\":30,\"xp\":550,\"mvt\":\"chase\",\"atk\":\"summon\",\"mn\":\"imp\",\"t\":3,\"r\":12,\"k\":2.5,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Tartarus Pits\",\"z\":3,\"lay\":\"cave\",\"pool\":[\"dm5_0\",\"dm5_1\",\"dm5_2\"],\"f\":[\"#5a2a2a\",\"#542626\",\"#602e2e\"],\"w\":[\"#240e0e\",\"#240e0e\",\"#240e0e\"],\"fx\":\"26,0,6\",\"pc\":\"255,70,70\",\"props\":[\"p_pillar\",\"p_bones\",\"p_cauldron\",\"boulder\",\"torchst\"],\"pots\":[\"a\",\"x\"],\"boss\":{\"id\":\"hydra\",\"n\":\"Lernaean Hydra\",\"hp\":6000,\"spd\":26,\"dmg\":34,\"xp\":700,\"mvt\":\"chase\",\"atk\":\"boss2\",\"t\":3,\"r\":13,\"k\":2.8,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Frostgrave\",\"z\":2,\"lay\":\"cave\",\"pool\":[\"dm6_0\",\"dm6_1\",\"dm6_2\"],\"f\":[\"#7a98b0\",\"#7390a8\",\"#82a0b8\"],\"w\":[\"#3a5068\",\"#3a5068\",\"#3a5068\"],\"fx\":\"4,16,28\",\"pc\":\"180,230,255\",\"props\":[\"p_icecryst\",\"p_pillar\",\"p_bones\",\"boulder\",\"statue\"],\"pots\":[\"d\",\"w\"],\"boss\":{\"id\":\"jotun\",\"n\":\"Frost Jotun\",\"hp\":5200,\"spd\":28,\"dmg\":32,\"xp\":650,\"mvt\":\"chase\",\"atk\":\"wave\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Xibalba Depths\",\"z\":3,\"lay\":\"cave\",\"pool\":[\"dm7_0\",\"dm7_1\",\"dm7_2\"],\"f\":[\"#3a5a3a\",\"#365636\",\"#3e603e\"],\"w\":[\"#13241a\",\"#13241a\",\"#13241a\"],\"fx\":\"0,18,6\",\"pc\":\"120,255,160\",\"props\":[\"p_urn\",\"p_pillar\",\"mush\",\"stump\",\"boulder\"],\"pots\":[\"s\",\"h\"],\"boss\":{\"id\":\"camazotz\",\"n\":\"Camazotz\",\"hp\":5600,\"spd\":36,\"dmg\":30,\"xp\":650,\"mvt\":\"chase\",\"atk\":\"summon\",\"mn\":\"bat\",\"t\":3,\"r\":12,\"k\":2.6,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Knossos Labyrinth\",\"z\":3,\"lay\":\"maze\",\"pool\":[\"dm8_0\",\"dm8_1\",\"dm8_2\"],\"f\":[\"#8a7a58\",\"#847452\",\"#90805e\"],\"w\":[\"#40382a\",\"#40382a\",\"#40382a\"],\"fx\":\"22,14,0\",\"pc\":\"255,200,90\",\"props\":[\"p_pillar\",\"p_urn\",\"statue\",\"banner\",\"torchst\",\"chestp\"],\"pots\":[\"m\",\"l\"],\"boss\":{\"id\":\"minoking\",\"n\":\"Minotaur King\",\"hp\":6400,\"spd\":32,\"dmg\":36,\"xp\":750,\"mvt\":\"chase\",\"atk\":\"boss3\",\"t\":3,\"r\":13,\"k\":2.8,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Hecate's Crossroads\",\"z\":2,\"lay\":\"maze\",\"pool\":[\"dm9_0\",\"dm9_1\",\"dm9_2\"],\"f\":[\"#3a2a5a\",\"#352650\",\"#40305f\"],\"w\":[\"#150f26\",\"#150f26\",\"#150f26\"],\"fx\":\"20,0,36\",\"pc\":\"180,120,255\",\"props\":[\"p_urn\",\"p_pillar\",\"p_bones\"],\"pots\":[\"w\",\"x\"],\"boss\":{\"id\":\"hecate\",\"n\":\"Hecate, Triple Moon\",\"hp\":4800,\"spd\":30,\"dmg\":28,\"xp\":600,\"mvt\":\"orbit\",\"atk\":\"hecate\",\"t\":3,\"r\":12,\"k\":2.5,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Sphinx Sanctum\",\"z\":2,\"lay\":\"rooms\",\"pool\":[\"dm10_0\",\"dm10_1\",\"dm10_2\"],\"f\":[\"#8a7a48\",\"#84743f\",\"#908050\"],\"w\":[\"#40371a\",\"#40371a\",\"#40371a\"],\"fx\":\"30,22,0\",\"pc\":\"255,210,90\",\"props\":[\"p_pillar\",\"p_urn\",\"p_coffin\"],\"pots\":[\"w\",\"d\"],\"boss\":{\"id\":\"sphinx\",\"n\":\"The Riddling Sphinx\",\"hp\":5200,\"spd\":28,\"dmg\":30,\"xp\":650,\"mvt\":\"keep\",\"atk\":\"sphinx\",\"t\":3,\"r\":13,\"k\":2.4,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Kraken's Maw\",\"z\":3,\"lay\":\"cave\",\"pool\":[\"dm11_0\",\"dm11_1\",\"dm11_2\"],\"f\":[\"#1c4a5a\",\"#194454\",\"#20505f\"],\"w\":[\"#0a1e26\",\"#0a1e26\",\"#0a1e26\"],\"fx\":\"0,10,24\",\"pc\":\"60,200,220\",\"props\":[\"p_coral\",\"p_urn\",\"p_pillar\"],\"pots\":[\"h\",\"l\"],\"boss\":{\"id\":\"kraken\",\"n\":\"The Great Kraken\",\"hp\":7000,\"spd\":0,\"dmg\":32,\"xp\":800,\"mvt\":\"still\",\"atk\":\"kraken\",\"t\":3,\"r\":15,\"k\":2.6,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Fenrir's Den\",\"z\":3,\"lay\":\"cave\",\"pool\":[\"dm12_0\",\"dm12_1\",\"dm12_2\"],\"f\":[\"#5a6a7a\",\"#556574\",\"#607080\"],\"w\":[\"#262e38\",\"#262e38\",\"#262e38\"],\"fx\":\"6,14,26\",\"pc\":\"170,210,255\",\"props\":[\"p_icecryst\",\"p_bones\",\"p_pillar\"],\"pots\":[\"a\",\"s\"],\"boss\":{\"id\":\"fenrir\",\"n\":\"Fenrir, Chain-Breaker\",\"hp\":6500,\"spd\":50,\"dmg\":34,\"xp\":780,\"mvt\":\"chase\",\"atk\":\"fenrir\",\"t\":3,\"r\":13,\"k\":2.4,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Baba Yaga's Grove\",\"z\":2,\"lay\":\"maze\",\"pool\":[\"dm13_0\",\"dm13_1\",\"dm13_2\"],\"f\":[\"#3a5a2a\",\"#365426\",\"#3e602e\"],\"w\":[\"#1a2a12\",\"#1a2a12\",\"#1a2a12\"],\"fx\":\"4,18,2\",\"pc\":\"120,255,140\",\"props\":[\"mush\",\"p_bones\",\"p_urn\"],\"pots\":[\"x\",\"h\"],\"boss\":{\"id\":\"yaga\",\"n\":\"Baba Yaga's Hut\",\"hp\":5000,\"spd\":22,\"dmg\":28,\"xp\":620,\"mvt\":\"wander\",\"atk\":\"yaga\",\"mn\":\"imp\",\"t\":3,\"r\":14,\"k\":2.5,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Anansi's Loom\",\"z\":3,\"lay\":\"rooms\",\"pool\":[\"dm14_0\",\"dm14_1\",\"dm14_2\"],\"f\":[\"#4a4a5a\",\"#454554\",\"#505060\"],\"w\":[\"#1e1e28\",\"#1e1e28\",\"#1e1e28\"],\"fx\":\"14,14,22\",\"pc\":\"230,230,255\",\"props\":[\"p_bones\",\"p_pillar\",\"p_urn\"],\"pots\":[\"x\",\"d\"],\"boss\":{\"id\":\"anansi\",\"n\":\"Anansi, the Weaver\",\"hp\":6000,\"spd\":32,\"dmg\":32,\"xp\":760,\"mvt\":\"keep\",\"atk\":\"anansi\",\"t\":3,\"r\":13,\"k\":2.5,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Quetzal Spire\",\"z\":3,\"lay\":\"rooms\",\"pool\":[\"dm15_0\",\"dm15_1\",\"dm15_2\"],\"f\":[\"#3a6a4a\",\"#366444\",\"#3e7050\"],\"w\":[\"#12301e\",\"#12301e\",\"#12301e\"],\"fx\":\"0,22,10\",\"pc\":\"80,255,160\",\"props\":[\"p_pillar\",\"mush\",\"p_urn\"],\"pots\":[\"s\",\"w\"],\"boss\":{\"id\":\"quetz\",\"n\":\"Quetzalcoatl\",\"hp\":7200,\"spd\":36,\"dmg\":34,\"xp\":850,\"mvt\":\"orbit\",\"atk\":\"quetz\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Talos Foundry\",\"z\":3,\"lay\":\"maze\",\"pool\":[\"dm16_0\",\"dm16_1\",\"dm16_2\"],\"f\":[\"#7a5a3a\",\"#725236\",\"#80623e\"],\"w\":[\"#341f10\",\"#341f10\",\"#341f10\"],\"fx\":\"34,12,0\",\"pc\":\"255,140,50\",\"props\":[\"p_cauldron\",\"p_pillar\",\"p_crate\"],\"pots\":[\"a\",\"h\"],\"boss\":{\"id\":\"talos\",\"n\":\"Talos, Bronze Colossus\",\"hp\":8000,\"spd\":30,\"dmg\":36,\"xp\":900,\"mvt\":\"chase\",\"atk\":\"talos\",\"t\":3,\"r\":14,\"k\":2.8,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Castle of the Unmade King\",\"z\":9,\"lay\":\"rooms\",\"pool\":[\"dm17_0\",\"dm17_1\",\"dm17_2\"],\"f\":[\"#3a2a4a\",\"#352644\",\"#40304f\"],\"w\":[\"#150f1c\",\"#150f1c\",\"#150f1c\"],\"fx\":\"18,0,26\",\"pc\":\"200,100,255\",\"props\":[\"p_pillar\",\"p_urn\",\"p_coffin\"],\"pots\":[\"a\",\"d\",\"x\",\"w\"],\"boss\":{\"id\":\"lich\",\"n\":\"The Unmade King\",\"hp\":12000,\"spd\":26,\"dmg\":36,\"xp\":2000,\"mvt\":\"chase\",\"atk\":\"gapring\",\"fin\":1,\"fin2\":1,\"t\":3,\"r\":14,\"k\":3.2,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Spiral Sanctum\",\"z\":1,\"lay\":\"spiral\",\"pool\":[\"dm18_0\",\"dm18_1\",\"dm18_2\"],\"f\":[\"#8a7a4a\",\"#847444\",\"#907f50\"],\"w\":[\"#3a3018\",\"#3a3018\",\"#3a3018\"],\"fx\":\"24,18,0\",\"pc\":\"255,226,122\",\"props\":[\"p_pillar\",\"p_urn\"],\"pots\":[\"x\",\"w\"],\"boss\":{\"id\":\"helix\",\"n\":\"Helix Seraph\",\"hp\":2600,\"spd\":28,\"dmg\":22,\"xp\":320,\"mvt\":\"chase\",\"atk\":\"helix\",\"t\":2,\"r\":12,\"k\":2.4,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Skybridge Archipelago\",\"z\":2,\"lay\":\"islands\",\"pool\":[\"dm19_0\",\"dm19_1\",\"dm19_2\"],\"f\":[\"#5a7aa0\",\"#547299\",\"#6080a8\"],\"w\":[\"#141c2e\",\"#141c2e\",\"#141c2e\"],\"fx\":\"6,10,30\",\"pc\":\"255,238,102\",\"props\":[\"p_pillar\",\"p_crate\"],\"pots\":[\"s\",\"x\"],\"boss\":{\"id\":\"roc\",\"n\":\"Storm Roc\",\"hp\":4400,\"spd\":34,\"dmg\":28,\"xp\":560,\"mvt\":\"orbit\",\"atk\":\"roc\",\"t\":3,\"r\":13,\"k\":2.6,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Colosseum of Echoes\",\"z\":2,\"lay\":\"pillars\",\"pool\":[\"dm20_0\",\"dm20_1\",\"dm20_2\"],\"f\":[\"#9a8a68\",\"#928262\",\"#a09070\"],\"w\":[\"#3a3020\",\"#3a3020\",\"#3a3020\"],\"fx\":\"20,10,6\",\"pc\":\"200,60,60\",\"props\":[\"p_pillar\",\"p_bones\",\"p_crate\"],\"pots\":[\"a\",\"d\"],\"boss\":{\"id\":\"gladiator\",\"n\":\"Colossus Gladiator\",\"hp\":4800,\"spd\":30,\"dmg\":30,\"xp\":600,\"mvt\":\"chase\",\"atk\":\"charge\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Conclave of Gates\",\"z\":3,\"lay\":\"hub\",\"pool\":[\"dm21_0\",\"dm21_1\",\"dm21_2\"],\"f\":[\"#4a3a6a\",\"#443464\",\"#50406f\"],\"w\":[\"#14102a\",\"#14102a\",\"#14102a\"],\"fx\":\"14,0,28\",\"pc\":\"210,170,255\",\"props\":[\"p_urn\",\"p_pillar\"],\"pots\":[\"w\",\"m\"],\"boss\":{\"id\":\"archon\",\"n\":\"Gate Archon\",\"hp\":7000,\"spd\":26,\"dmg\":32,\"xp\":880,\"mvt\":\"keep\",\"atk\":\"archon\",\"t\":3,\"r\":13,\"k\":2.6,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Wyrm's Run\",\"z\":2,\"lay\":\"serpent\",\"pool\":[\"dm22_0\",\"dm22_1\",\"dm22_2\"],\"f\":[\"#3a5a3a\",\"#365434\",\"#406040\"],\"w\":[\"#102010\",\"#102010\",\"#102010\"],\"fx\":\"4,18,2\",\"pc\":\"160,255,80\",\"props\":[\"mush\",\"p_bones\"],\"pots\":[\"h\",\"l\"],\"boss\":{\"id\":\"wyrm\",\"n\":\"Venom Wyrm\",\"hp\":4600,\"spd\":44,\"dmg\":28,\"xp\":580,\"mvt\":\"chase\",\"atk\":\"wyrm\",\"t\":3,\"r\":12,\"k\":2.6,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Pit of Trials\",\"z\":3,\"lay\":\"arena\",\"pool\":[\"dm23_0\",\"dm23_1\",\"dm23_2\"],\"f\":[\"#7a5a4a\",\"#745244\",\"#80604f\"],\"w\":[\"#2a1a14\",\"#2a1a14\",\"#2a1a14\"],\"fx\":\"26,8,4\",\"pc\":\"255,200,60\",\"props\":[],\"pots\":[\"a\",\"x\"],\"boss\":{\"id\":\"champ\",\"n\":\"Pit Champion\",\"hp\":6400,\"spd\":34,\"dmg\":34,\"xp\":800,\"mvt\":\"chase\",\"atk\":\"champ\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Cinder Crossroads\",\"z\":3,\"lay\":\"cross\",\"pool\":[\"dm24_0\",\"dm24_1\",\"dm24_2\"],\"f\":[\"#5a3a32\",\"#54342c\",\"#604038\"],\"w\":[\"#1e0e0a\",\"#1e0e0a\",\"#1e0e0a\"],\"fx\":\"34,8,0\",\"pc\":\"255,120,30\",\"props\":[\"p_cauldron\",\"p_pillar\"],\"pots\":[\"a\",\"h\"],\"boss\":{\"id\":\"regent\",\"n\":\"Cinder Regent\",\"hp\":6800,\"spd\":30,\"dmg\":34,\"xp\":860,\"mvt\":\"keep\",\"atk\":\"regent\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"The Blind Deep\",\"z\":2,\"lay\":\"cave\",\"dark\":1,\"pool\":[\"dm25_0\",\"dm25_1\",\"dm25_2\"],\"f\":[\"#1e2438\",\"#1a2034\",\"#222a40\"],\"w\":[\"#06080e\",\"#06080e\",\"#06080e\"],\"fx\":\"0,0,6\",\"pc\":\"150,150,255\",\"props\":[\"p_bones\",\"p_coral\"],\"pots\":[\"w\",\"l\"],\"boss\":{\"id\":\"horror\",\"n\":\"Lampless Horror\",\"hp\":5200,\"spd\":32,\"dmg\":30,\"xp\":640,\"mvt\":\"keep\",\"atk\":\"horror\",\"t\":3,\"r\":13,\"k\":2.6,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Gearwright Gantry\",\"z\":3,\"lay\":\"belts\",\"pool\":[\"dm26_0\",\"dm26_1\",\"dm26_2\"],\"f\":[\"#6a6258\",\"#645c52\",\"#70685e\"],\"w\":[\"#221e18\",\"#221e18\",\"#221e18\"],\"fx\":\"22,16,4\",\"pc\":\"255,180,70\",\"props\":[\"p_crate\",\"p_cauldron\"],\"pots\":[\"d\",\"x\"],\"boss\":{\"id\":\"gearwright\",\"n\":\"Master Gearwright\",\"hp\":7400,\"spd\":30,\"dmg\":36,\"xp\":920,\"mvt\":\"keep\",\"atk\":\"gear\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Heavenly Court\",\"z\":3,\"lay\":\"islands\",\"f\":[\"#c8d8f0\",\"#c0d0e8\",\"#d0e0f8\"],\"w\":[\"#3a4a7a\",\"#3a4a7a\",\"#3a4a7a\"],\"fx\":\"30,18,0\",\"pc\":\"255,226,122\",\"props\":[\"p_pillar\",\"p_urn\"],\"pots\":[\"a\",\"s\"],\"boss\":{\"id\":\"erlang\",\"n\":\"Erlang Shen\",\"hp\":7800,\"spd\":32,\"dmg\":34,\"xp\":950,\"mvt\":\"keep\",\"atk\":\"erlang\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1},\"pool\":[\"pm27_0\",\"pm27_1\",\"pm27_2\"]},{\"n\":\"Anansi's Web\",\"z\":3,\"lay\":\"spiral\",\"f\":[\"#4a3a22\",\"#443420\",\"#50402a\"],\"w\":[\"#14281a\",\"#14281a\",\"#14281a\"],\"fx\":\"18,14,0\",\"pc\":\"232,184,48\",\"props\":[\"mush\",\"p_bones\",\"p_urn\"],\"pots\":[\"x\",\"w\"],\"boss\":{\"id\":\"silk\",\"n\":\"The Silk Mother\",\"hp\":7400,\"spd\":36,\"dmg\":33,\"xp\":920,\"mvt\":\"chase\",\"atk\":\"silk\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1},\"pool\":[\"pm28_0\",\"pm28_1\",\"pm28_2\"]},{\"n\":\"Mictlan Temple\",\"z\":3,\"lay\":\"pillars\",\"f\":[\"#3a3a48\",\"#34343e\",\"#40404e\"],\"w\":[\"#0e0e18\",\"#0e0e18\",\"#0e0e18\"],\"fx\":\"0,16,12\",\"pc\":\"63,224,176\",\"props\":[\"p_pillar\",\"p_bones\",\"p_coffin\"],\"pots\":[\"d\",\"h\"],\"boss\":{\"id\":\"mictlan\",\"n\":\"Mictlantecuhtli\",\"hp\":8200,\"spd\":30,\"dmg\":36,\"xp\":1000,\"mvt\":\"keep\",\"atk\":\"mictlan\",\"t\":3,\"r\":13,\"k\":2.8,\"boss\":1,\"dun\":1,\"lc\":1},\"pool\":[\"pm29_0\",\"pm29_1\",\"pm29_2\"]},{\"n\":\"Patala Palace\",\"z\":3,\"lay\":\"serpent\",\"f\":[\"#4a2a50\",\"#442648\",\"#503058\"],\"w\":[\"#1a0a24\",\"#1a0a24\",\"#1a0a24\"],\"fx\":\"20,0,20\",\"pc\":\"200,54,154\",\"props\":[\"p_coral\",\"p_urn\",\"p_pillar\"],\"pots\":[\"w\",\"m\"],\"boss\":{\"id\":\"vasuki\",\"n\":\"Vasuki, Serpent King\",\"hp\":7900,\"spd\":34,\"dmg\":35,\"xp\":980,\"mvt\":\"orbit\",\"atk\":\"vasuki\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1},\"pool\":[\"pm30_0\",\"pm30_1\",\"pm30_2\"]},{\"n\":\"Thorn Court\",\"z\":2,\"lay\":\"maze\",\"pool\":[\"spider\",\"bogwitch\",\"wolf\",\"harpy\"],\"f\":[\"#4a6a4a\",\"#446444\",\"#507050\"],\"w\":[\"#1c2a22\",\"#1c2a22\",\"#1c2a22\"],\"fx\":\"20,4,22\",\"pc\":\"255,140,200\",\"props\":[\"bush\",\"flowers\",\"mush\",\"p_bones\"],\"pots\":[\"h\",\"x\"],\"boss\":{\"id\":\"thornqueen\",\"n\":\"Thorn Queen Mab\",\"hp\":5200,\"spd\":30,\"dmg\":30,\"xp\":650,\"mvt\":\"keep\",\"atk\":\"thorn\",\"t\":3,\"r\":12,\"k\":2.6,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Obsidian Observatory\",\"z\":3,\"lay\":\"pillars\",\"pool\":[\"lich\",\"wraith\",\"golem\",\"wisp\"],\"f\":[\"#2a2f4a\",\"#262b44\",\"#2e3452\"],\"w\":[\"#0e1020\",\"#0e1020\",\"#0e1020\"],\"fx\":\"8,6,30\",\"pc\":\"160,190,255\",\"props\":[\"obelisk\",\"p_pillar\",\"p_urn\"],\"pots\":[\"w\",\"m\"],\"boss\":{\"id\":\"stargazer\",\"n\":\"Astral Stargazer\",\"hp\":6800,\"spd\":26,\"dmg\":34,\"xp\":880,\"mvt\":\"keep\",\"atk\":\"star\",\"t\":3,\"r\":12,\"k\":2.6,\"boss\":1,\"dun\":1,\"lc\":1}},{\"n\":\"Rakshasa Palace\",\"z\":3,\"lay\":\"rooms\",\"pool\":[\"demon\",\"imp\",\"cyclops\",\"lich\"],\"f\":[\"#6a3a2a\",\"#643426\",\"#704030\"],\"w\":[\"#2a1014\",\"#2a1014\",\"#2a1014\"],\"fx\":\"32,6,10\",\"pc\":\"255,90,120\",\"props\":[\"p_pillar\",\"p_cauldron\",\"p_coffin\",\"p_urn\"],\"pots\":[\"a\",\"d\"],\"boss\":{\"id\":\"ravana\",\"n\":\"Ravana, the Ten-Crowned\",\"hp\":7400,\"spd\":32,\"dmg\":36,\"xp\":930,\"mvt\":\"chase\",\"atk\":\"ten\",\"t\":3,\"r\":13,\"k\":2.7,\"boss\":1,\"dun\":1,\"lc\":1}}]",
+  "checkedCommit": "5066d6cfe0b75e931e9eda05096a02643293fef9"
+}
