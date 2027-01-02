@@ -2,6 +2,12 @@ name: Godot builds
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish release files only after client/server verification'
+        type: boolean
+        required: false
+        default: false
   push:
     paths:
       - 'godot/**'
@@ -62,6 +68,7 @@ jobs:
           tar -C build/linux -czf RealmOfMyths-Linux.tar.gz .
           (cd build/windows && zip -qr ../../RealmOfMyths-Windows.zip .)
       - name: Publish to the godot-latest release
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish == true }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: godot-latest
@@ -140,6 +147,7 @@ jobs:
           godot --headless --path godot --export-debug "Android" ../build/android/RealmOfMyths-debug.apk 2>&1 | tee logs/export_android.log || true
           test -f build/android/RealmOfMyths-debug.apk
       - name: Publish APK to the godot-latest release
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish == true }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: godot-latest

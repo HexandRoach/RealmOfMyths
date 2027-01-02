@@ -1,5 +1,12 @@
 name: Build game bundle
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish release files only after client/server verification'
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -11,14 +18,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Build bundle and manifest
         run: node tools/make-game-bundle.cjs out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-bundle-${{ github.sha }}
+          path: out/
+          if-no-files-found: error
       - name: Publish to the game-latest release
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish == true }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
