@@ -1,0 +1,72 @@
+name: Validate realm recovery candidate
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/reliability/**'
+      - 'tools/integrate-realm-recovery.cjs'
+      - 'tools/test-realm-recovery.cjs'
+      - '.github/workflows/realm-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: realm-recovery-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Stage candidate only in the temporary runner workspace
+        run: |
+          rm -f reports/realm-recovery-unit-tests.json dungeon-readiness-report.json
+          node tools/integrate-realm-recovery.cjs
+          node --check server/server.js
+          node --check assets/www/coop.js
+          node --check assets/www/coopfix.js
+      - name: Run recovery regression tests
+        id: unit
+        run: node tools/test-realm-recovery.cjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Check every dungeon in the full modified game
+        id: browser
+        run: node tools/check-all-dungeons.cjs
+      - name: Record actual validation outcomes without integrating gameplay files
+        if: always()
+        env:
+          UNIT_OUTCOME: ${{ steps.unit.outcome }}
+          BROWSER_OUTCOME: ${{ steps.browser.outcome }}
+        run: |
+          node <<'NODE'
+          const fs=require('fs');
+          const read=p=>fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8')):null;
+          const u=read('reports/realm-recovery-unit-tests.json'),d=read('dungeon-readiness-report.json');
+          const passed=process.env.UNIT_OUTCOME==='success'&&process.env.BROWSER_OUTCOME==='success'&&u&&u.failed===0&&d&&d.summary&&d.summary.dungeons===34&&d.summary.cases===510&&d.summary.failed===0&&d.summary.startupErrors===0;
+          fs.mkdirSync('reports',{recursive:true});
+          fs.writeFileSync('reports/realm-recovery-validation.json',JSON.stringify({sourceCommit:process.env.GITHUB_SHA,status:passed?'candidate-checks-passed':'candidate-checks-not-passed',unitOutcome:process.env.UNIT_OUTCOME,browserOutcome:process.env.BROWSER_OUTCOME,unitTests:u,dungeonSummary:d&&d.summary||null,liveMultiplayerVerified:false,hostMigrationImplemented:false,lootValidationImplemented:false,gameplayFilesIntegrated:false,gamePublished:false,serverDeployed:false},null,2));
+          NODE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reports/realm-recovery-validation.json
+          if [ -f reports/realm-recovery-unit-tests.json ]; then git add reports/realm-recovery-unit-tests.json; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Record realm recovery candidate validation"
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: realm-recovery-validation-${{ github.sha }}
+          path: |
+            reports/realm-recovery-validation.json
+            reports/realm-recovery-unit-tests.json
+            dungeon-readiness-report.json
+          if-no-files-found: warn
