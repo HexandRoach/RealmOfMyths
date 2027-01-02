@@ -1,0 +1,8 @@
+{
+  "checks": 24,
+  "passed": 24,
+  "failed": 0,
+  "scope": "In-process realm recovery regression tests; not a real multiplayer or loot test",
+  "hostMigrationImplemented": false,
+  "lootValidationImplemented": false
+}
