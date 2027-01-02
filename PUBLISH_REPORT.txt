@@ -1,5 +1,8 @@
 OK assets/www/index.html [register fixes]
-OK server/plus.js [server: relay dropped bags]
-OK server/plus.js [server: hook bag relay]
-OK desktop/package.json [version 1.0.83 -> 1.0.84]
-OK CHANGELOG_1.0.84.md
+OK server/plus.js [server: dungeon hits are no longer swallowed by the duel handler]
+OK server/plus.js [server: remember bags for late arrivals]
+OK server/plus.js [server: boss flag on bags]
+OK server/plus.js [server: area sync (boss beacon, bag replay)]
+OK server/plus.js [server: hook area sync]
+OK desktop/package.json [version 1.0.84 -> 1.0.85]
+OK CHANGELOG_1.0.85.md

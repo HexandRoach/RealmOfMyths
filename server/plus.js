@@ -10,12 +10,30 @@ module.exports=function(getClients,opt){
  const mail=load('mail.json',{}),lb=load('leaderboard.json',[]),lfg=new Map(),duels=new Set();
  const WEEK=7*86400e3;
  const byId=id=>getClients().get(+id);
+ const AB=new Map(),XB=new Map();
+ function inArea(a,skip,fn){for(const o of getClients().values()){if(o===skip||!o.hi||o.area!==a)continue;fn(o)}}
+ function cacheBag(a,out){if(!a)return;let M=AB.get(a);if(!M){M=new Map();AB.set(a,M)}
+  if(out.t==='bd')M.set(out.id,{x:out.x,y:out.y,col:out.col,items:out.items,at:now()});
+  else if(!out.items.length)M.delete(out.id);else{const b=M.get(out.id);if(b){b.items=out.items;b.at=now()}}}
+ function areaSync(c,m){
+  if(m.t==='pos'){const a=String(m.a||'').slice(0,40);if(a!==c._xa){c._xa=a;const M=AB.get(a);if(M)for(const [id,b] of M)c.send({t:'bd',id,from:0,x:b.x,y:b.y,col:b.col,items:b.items});const x=XB.get(a);if(x&&x.alive&&x.by!==c.id)c.send(x.msg)}return false}
+  if(m.t==='xq'){const x=c.area&&XB.get(c.area);if(x&&x.alive&&x.by!==c.id)c.send(x.msg);return true}
+  if(m.t==='xb'||m.t==='xk'){if(!c.area||!okRate(c,'_xb',200))return true;const a=c.area,t=now();let x=XB.get(a);
+   if(m.t==='xb'){const bs=(Array.isArray(m.b)?m.b:[]).slice(0,6).filter(q=>Array.isArray(q)&&q.length>=5).map(q=>[int(q[0],0,99999),String(q[1]).replace(/[^A-Za-z0-9_]/g,'').slice(0,24),int(q[2],-1e5,1e5),int(q[3],-1e5,1e5),int(q[4],0,100)]);
+    if(x&&x.by!==c.id&&t-x.at<6000)return true;
+    const msg={t:'xb',b:bs};XB.set(a,{by:c.id,at:t,alive:bs.length>0,msg});inArea(a,c,o=>o.send(msg))}
+   else{const i=int(m.i,0,99999);if(x){x.msg={t:'xb',b:x.msg.b.filter(q=>q[0]!==i)};x.alive=x.msg.b.length>0}inArea(a,c,o=>o.send({t:'xk',i}))}
+   return true}
+  return false}
+ const tS=opt.manual?null:setInterval(()=>{try{const t=now();
+  for(const [a,x] of XB){if(t-x.at>20000){XB.delete(a);continue}if(x.alive&&t-x.at<8000)inArea(a,null,o=>{if(o.id!==x.by)o.send(x.msg)})}
+  for(const [a,M] of AB){for(const [id,b] of M)if(t-b.at>130000)M.delete(id);if(!M.size)AB.delete(a)}}catch(e){}},3000);
  function bagMsg(c,m){if(m.t!=='bd'&&m.t!=='bu')return false;const t=now();if(t-(c._bt||0)>1000){c._bt=t;c._bn=0}if(++c._bn>30)return true;
   if(!c.area||typeof m.id!=='string'||m.id.length>40)return true;
   const items=(Array.isArray(m.items)?m.items:[]).slice(0,6).filter(x=>x&&typeof x==='object'&&!x.set&&!x.ub&&JSON.stringify(x).length<600);
   if(m.t==='bd'&&!items.length)return true;
-  const out={t:m.t,id:m.id,from:c.id,items};if(m.t==='bd'){out.x=num(m.x);out.y=num(m.y);out.col=String(m.col||'white').slice(0,12)}
-  for(const o of getClients().values()){if(o===c||!o.hi||o.area!==c.area)continue;o.send(out)}return true}
+  const out={t:m.t,id:m.id,from:c.id,items};if(m.t==='bd'){out.x=num(m.x);out.y=num(m.y);out.col=String(m.col||'white').slice(0,12);if(m.boss)out.boss=1}
+  cacheBag(c.area,out);for(const o of getClients().values()){if(o===c||!o.hi||o.area!==c.area)continue;o.send(out)}return true}
  const okRate=(c,k,ms)=>{const t=now();if(t-(c[k]||0)<ms)return false;c[k]=t;return true};
  const PRESET=['Want to party up?','Thanks for the help!','Meet me at the Nexus.','Good game!','Trade later?','Need help with a Titan.','Check the Party Board!','Happy hunting!'];
  function expire(){const t=now();for(const [id,p] of lfg){const c=byId(id);if(!c||!c.hi||t-p.at>30*60e3)lfg.delete(id)}
@@ -25,7 +43,7 @@ module.exports=function(getClients,opt){
  function dstate(d){for(const id of[d.a,d.b]){const c=byId(id);if(c)c.send({t:'dst',me:id===d.a?d.ha:d.hb,op:id===d.a?d.hb:d.ha})}}
  function lfgList(){expire();return[...lfg.entries()].sort((a,b)=>b[1].at-a[1].at).slice(0,20).map(([i,p])=>({i,n:p.n,h:p.h,L:p.L,g:p.g,a:Math.round((now()-p.at)/60000)}))}
  function msg(c,m){
-  if(bagMsg(c,m))return true;
+  if(areaSync(c,m)||bagMsg(c,m))return true;
   switch(m.t){
    case'lfg':{if(!okRate(c,'_lfg',300))return true;
     if(m.act==='post'){lfg.set(c.id,{n:c.name,h:String(c.hero||'').slice(0,24),L:c.L|0,g:int(m.g,0,3),at:now()});c.send({t:'lfgl',l:lfgList()})}
@@ -52,7 +70,7 @@ module.exports=function(getClients,opt){
     else if(m.act==='no'){const q=c.duq;c.duq=null;const o=q&&byId(q.from);if(o)o.send({t:'dend',w:0,m:c.name+' declined.'})}
     else if(m.act==='quit'){if(c.duel)endDuel(c.duel,c.duel.a===c.id?c.duel.b:c.duel.a,c.name+' left the duel.')}
     return true}
-   case'dh':{const d=c.duel;if(!d||!okRate(c,'_dh',120))return true;const oid=d.a===c.id?d.b:d.a,o=byId(oid);if(!o)return true;
+   case'dh':{const d=c.duel;if(!d)return false;if(!okRate(c,'_dh',120))return true;const oid=d.a===c.id?d.b:d.a,o=byId(oid);if(!o)return true;
     if(Math.hypot((c.x||0)-(o.x||0),(c.y||0)-(o.y||0))>700)return true;
     if(oid===d.a)d.ha=Math.max(0,d.ha-10);else d.hb=Math.max(0,d.hb-10);dstate(d);
     if(d.ha<=0||d.hb<=0){const w=d.ha<=0?d.b:d.a;endDuel(d,w,(byId(w)?byId(w).name:'Someone')+' wins the duel!')}return true}
