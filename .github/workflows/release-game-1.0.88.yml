@@ -1,0 +1,100 @@
+name: Release game content 1.0.88
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-game-1.0.88.yml']
+permissions:
+  contents: write
+concurrency:
+  group: game-bundle
+  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: HexandRoach/RealmOfMyths
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require the tested code installed on the official server
+        run: |
+          git diff --exit-code 0ae94452dda8ab50fa9e18333d2a666ad9b2244f HEAD -- server assets/www tools/make-game-bundle.cjs desktop/main.js
+          node <<'NODE'
+          const cp=require('child_process'),r=require('./reports/realm-recovery-integration.json');
+          const tree=p=>cp.execFileSync('git',['rev-parse','HEAD:'+p],{encoding:'utf8'}).trim();
+          if(require('./desktop/package.json').version!=='1.0.88'||r.status!=='integrated-candidate-checks-passed'||!r.gameplayFilesIntegrated||r.serverTree!==tree('server')||r.clientTree!==tree('assets/www')||r.unitTests.passed!==24||r.unitTests.failed!==0||r.dungeonSummary.passed!==510||r.dungeonSummary.dungeons!==34||r.dungeonSummary.failed!==0||r.dungeonSummary.startupErrors!==0)throw Error('Release prerequisites differ');
+          NODE
+      - name: Download and identify the actual previous live client
+        run: |
+          mkdir previous
+          gh release download game-latest -p game-manifest.json -D previous
+          gh release download game-v1.0.87 -p game.bundle -D previous
+          node <<'NODE'
+          const fs=require('fs'),crypto=require('crypto');
+          const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+          const raw=fs.readFileSync('previous/game-manifest.json'),m=JSON.parse(raw),b=fs.readFileSync('previous/game.bundle');
+          if(hash(raw)!=='76f0c24009f364d79c474736309f653770e228e5deaf422dbedd3d2cacc5d548'||m.label!=='1.0.87'||m.url!=='https://github.com/HexandRoach/RealmOfMyths/releases/download/game-v1.0.87/game.bundle'||hash(b)!==m.sha256||b.length!==m.size)throw Error('Previous live client changed or could not be verified');
+          NODE
+      - name: Preserve the previous client and its live manifest
+        run: |
+          if gh release view game-rollback-before-1.0.88 >/dev/null 2>&1; then
+            mkdir saved
+            gh release download game-rollback-before-1.0.88 -p game.bundle -p game-manifest.json -D saved
+            cmp previous/game.bundle saved/game.bundle
+            cmp previous/game-manifest.json saved/game-manifest.json
+          else
+            gh release create game-rollback-before-1.0.88 previous/game.bundle previous/game-manifest.json --target 1eb2934fd4d2f0e4d7af2cf8b0beb89f4fb119a4 --title "Rollback game files before 1.0.88" --notes "Verified 1.0.87 client and original launcher manifest. Client rollback also requires restoring the compatible 61acc37759703393941ef11b7e562a2401254d7d server; 1.0.87 does not support the new realm-recovery protocol." --prerelease
+          fi
+      - name: Build and verify the matching versioned bundle
+        run: |
+          node tools/make-game-bundle.cjs out
+          node <<'NODE'
+          const fs=require('fs'),zlib=require('zlib'),crypto=require('crypto');
+          const p='out/game-manifest.json',m=JSON.parse(fs.readFileSync(p)),b=fs.readFileSync('out/game.bundle'),j=JSON.parse(zlib.gunzipSync(b));
+          if(m.label!=='1.0.88'||m.v!==j.v||m.size!==b.length||crypto.createHash('sha256').update(b).digest('hex')!==m.sha256||!j.files['index.html']||!j.files['coop.js']||!j.files['coopfix.js']||!j.files['dungeon-sync-guard.js'])throw Error('New bundle verification failed');
+          m.url='https://github.com/HexandRoach/RealmOfMyths/releases/download/game-v1.0.88/game.bundle';
+          fs.writeFileSync(p,JSON.stringify(m));
+          NODE
+          gh release create game-v1.0.88 out/game.bundle out/game-manifest.json --target "$GITHUB_SHA" --title "Game 1.0.88 - realm recovery first increment" --notes-file CHANGELOG_1.0.88.md --prerelease
+          mkdir staged
+          gh release download game-v1.0.88 -p game.bundle -p game-manifest.json -D staged
+          cmp out/game.bundle staged/game.bundle
+          cmp out/game-manifest.json staged/game-manifest.json
+      - name: Publish the verified live launcher manifest
+        id: promote
+        run: |
+          mkdir before-promotion
+          gh release download game-latest -p game-manifest.json -D before-promotion
+          cmp previous/game-manifest.json before-promotion/game-manifest.json
+          gh release upload game-latest out/game-manifest.json --clobber
+      - name: Read back the live manifest
+        id: verify
+        run: |
+          mkdir live
+          gh release download game-latest -p game-manifest.json -D live
+          cmp out/game-manifest.json live/game-manifest.json
+      - name: Record actual publication status
+        if: always()
+        env:
+          PROMOTED: ${{ steps.promote.outcome }}
+          VERIFIED: ${{ steps.verify.outcome }}
+        run: |
+          mkdir -p reports
+          node <<'NODE'
+          const fs=require('fs');
+          const status=process.env.VERIFIED==='success'?'published-and-read-back':process.env.PROMOTED==='success'?'published-not-verified':'publication-not-confirmed';
+          fs.writeFileSync('reports/live-game-1.0.88.json',JSON.stringify({version:'1.0.88',status,sourceCommit:process.env.GITHUB_SHA,serverRevision:'0ae94452dda8ab50fa9e18333d2a666ad9b2244f',serverVerification:'Operator-provided successful deployment and active service output; not live multiplayer verification',rollbackRelease:'game-rollback-before-1.0.88',bundleRelease:'game-v1.0.88',liveManifest:'game-latest/game-manifest.json',liveMultiplayerVerified:false,hostMigrationImplemented:false,lootValidationImplemented:false,installersPublished:false},null,2));
+          NODE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reports/live-game-1.0.88.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record game 1.0.88 publication result"
+            git push origin HEAD:main
+          fi
