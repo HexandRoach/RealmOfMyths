@@ -1,4 +1,3 @@
-OK assets/www/index.html [register the Nexus seasons]
-OK assets/www/index.html [register the five new heroes]
-OK desktop/package.json [version 1.0.80 -> 1.0.81]
-OK CHANGELOG_1.0.81.md
+OK assets/www/index.html [register unique skins and gear]
+OK desktop/package.json [version 1.0.81 -> 1.0.82]
+OK CHANGELOG_1.0.82.md
