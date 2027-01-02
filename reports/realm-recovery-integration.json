@@ -1,0 +1,28 @@
+{
+  "status": "integrated-candidate-checks-passed",
+  "candidateCommit": "e817a4f12a9429275b82a152382a1f8188c9c06f",
+  "integrationRunCommit": "1e0d820fa80fd781663b654c869790dcfd8ac1a7",
+  "serverTree": "614be8e64b200eb82e9acc8551a3c3c8ebdea16c",
+  "clientTree": "039161dbe208301c306bb49a7a512c6f36d1b48c",
+  "unitTests": {
+    "checks": 24,
+    "passed": 24,
+    "failed": 0,
+    "scope": "In-process realm recovery regression tests; not a real multiplayer or loot test",
+    "hostMigrationImplemented": false,
+    "lootValidationImplemented": false
+  },
+  "dungeonSummary": {
+    "dungeons": 34,
+    "cases": 510,
+    "passed": 510,
+    "failed": 0,
+    "startupErrors": 0
+  },
+  "gameplayFilesIntegrated": true,
+  "gamePublished": false,
+  "serverDeployed": false,
+  "liveMultiplayerVerified": false,
+  "hostMigrationImplemented": false,
+  "lootValidationImplemented": false
+}

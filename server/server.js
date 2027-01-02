@@ -10,7 +10,7 @@ const frame=(s,op=1)=>{const b=Buffer.from(s),n=b.length;let h;if(n<126)h=Buffer
 const clean=s=>String(s||'').replace(/[^A-Za-z0-9 _\-]/g,'').trim().slice(0,16);
 const num=v=>Number.isFinite(+v)?+v:0;
 class Cl{constructor(sock){this.s=sock;this.buf=Buffer.alloc(0);this.id=nid++;this.name='';this.hero='';this.eq={};this.L=1;this.hp=1;this.x=0;this.y=0;this.f=1;this.area='';this.blk=new Set();this.out={};this.party=0;this.tr=null;this.hi=false;this.msgs=0;this.frag=''}
- send(o){if(this.s.destroyed)return;try{this.s.write(frame(JSON.stringify(o)))}catch(e){}}}
+ send(o){if(this.s.destroyed)return;if(['rready','rs','rb','rk','rch','rbt','rz','rnote'].includes(o.t)&&String(this.area).startsWith('realm:')){const R=REALM.realms.get(this.area);if(R)o=Object.assign({},o,{a:this.area,ep:R.ep})}try{this.s.write(frame(JSON.stringify(o)))}catch(e){}}}
 const blocked=(a,b)=>a.blk.has(b.name.toLowerCase())||b.blk.has(a.name.toLowerCase());
 try{require('./refresh.js')(()=>C)}catch(e){console.log('refresh scheduler not started:',e.message)}
 try{require('./stats.js')(()=>C)}catch(e){console.log('stats not started:',e.message)}
@@ -20,7 +20,7 @@ function leaveParty(c){const p=pty.get(c.party);c.party=0;if(c.s&&!c.s.destroyed
 function endTrade(c,msg){const s=c.tr;if(!s)return;for(const id of [s.a,s.b]){const o=C.get(id);if(o){o.tr=null;if(msg&&o!==c)o.send({t:'tabort',m:msg})}}c.tr=null}
 const DUNV2=require('./dungeons-v2.js')(()=>C,{damageOK:dmgOK});
 setInterval(()=>DUNV2.tick(),250);
-function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){const lab=keyLabel(m.key);if(lab===null){c.send({t:'deny',m:'Tester key needed'});setTimeout(()=>{try{c.s.destroy()}catch(e){}},300);return}for(const o of C.values())if(o!==c&&o.key&&o.key===String(m.key)){o.hi=false;o.key='';try{o.s.destroy()}catch(e){}}c.key=String(m.key||'');if(lab)console.log('tester key:',lab);let n=clean(m.name)||'Hero';let k=n,i=1;const used=new Set([...C.values()].filter(x=>x!==c&&x.hi).map(x=>x.name.toLowerCase()));while(used.has(k.toLowerCase()))k=n.slice(0,12)+'#'+(++i);c.name=k;c.hero=String(m.hero||'').slice(0,24);c.hi=true;c.send({t:'hi',id:c.id,name:c.name});c.send({t:'rsrv',v:1});console.log('+',c.name,'('+C.size+' online)');return}
+function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){const lab=keyLabel(m.key);if(lab===null){c.send({t:'deny',m:'Tester key needed'});setTimeout(()=>{try{c.s.destroy()}catch(e){}},300);return}for(const o of C.values())if(o!==c&&o.key&&o.key===String(m.key)){o.hi=false;o.key='';try{o.s.destroy()}catch(e){}}c.key=String(m.key||'');if(lab)console.log('tester key:',lab);let n=clean(m.name)||'Hero';let k=n,i=1;const used=new Set([...C.values()].filter(x=>x!==c&&x.hi).map(x=>x.name.toLowerCase()));while(used.has(k.toLowerCase()))k=n.slice(0,12)+'#'+(++i);c.name=k;c.hero=String(m.hero||'').slice(0,24);c.hi=true;c.send({t:'hi',id:c.id,name:c.name});c.send({t:'rsrv',v:1,realmProtocol:2});console.log('+',c.name,'('+C.size+' online)');return}
  if(!c.hi)return;
  if(m.t==='ver'){c.ver=String(m.v||'').slice(0,16);c.send({t:'ver',ok:+m.p===PROTO,proto:PROTO});return}
  if(DUNV2.msg(c,m))return;
@@ -34,7 +34,7 @@ function onMsg(c,m){if(++c.msgs>200)return;if(m.t=='hi'){const lab=keyLabel(m.ke
  case'pd':{const k=m.k==='mp'?'mp':m.k==='hp'?'hp':null;const now=Date.now();if(!k||!c.area||typeof m.id!=='string'||m.id.length>40||now-(c.pdT||0)<120)break;c.pdT=now;const out={t:'pd',id:m.id,k,x:num(m.x),y:num(m.y),from:c.id};for(const o of C.values()){if(o===c||!o.hi||o.area!==c.area||blocked(c,o))continue;if(c.party&&o.party!==c.party)continue;o.send(out)}break}
  case'pt':{if(typeof m.id!=='string'||m.id.length>40||!c.area)break;const out={t:'pt',id:m.id};for(const o of C.values()){if(o===c||!o.hi||o.area!==c.area)continue;o.send(out)}break}
  case'gone':c.dead=1;break;
- case'pos':c.dead=0;c.posAt=Date.now();c.x=num(m.x);c.y=num(m.y);c.f=m.f<0?-1:1;c.area=String(m.a||'').slice(0,40);c.d=['up','down','side'].includes(m.d)?m.d:'down';c.k=m.k?1:0;c.st=Array.isArray(m.st)?m.st.slice(0,8).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<12).map(q=>[q[0],Math.max(0,Math.min(99,num(q[1])))]):[];c.hero=String(m.h||c.hero).slice(0,24);c.L=num(m.L)|0;c.hp=Math.max(0,Math.min(1,num(m.hp)));if(m.eq&&JSON.stringify(m.eq).length<400)c.eq=m.eq;break;
+ case'pos':c.dead=0;c.posAt=Date.now();c.x=num(m.x);c.y=num(m.y);c.f=m.f<0?-1:1;{const a=String(m.a||'').slice(0,40);if(c.area!==a){c.rrA='';c.rAck='';c.rAckAt=0}c.area=a}c.d=['up','down','side'].includes(m.d)?m.d:'down';c.k=m.k?1:0;c.st=Array.isArray(m.st)?m.st.slice(0,8).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q[0].length<12).map(q=>[q[0],Math.max(0,Math.min(99,num(q[1])))]):[];c.hero=String(m.h||c.hero).slice(0,24);c.L=num(m.L)|0;c.hp=Math.max(0,Math.min(1,num(m.hp)));if(m.eq&&JSON.stringify(m.eq).length<400)c.eq=m.eq;break;
  case'blk':{const n=clean(m.n).toLowerCase();if(!n)break;if(m.on)c.blk.add(n);else c.blk.delete(n);break}
  case'ol':{const names=Array.isArray(m.names)?m.names.slice(0,60).map(x=>clean(x).toLowerCase()):[],on=[];for(const o of C.values())if(o.hi&&o!==c&&names.includes(o.name.toLowerCase())&&!blocked(c,o))on.push({n:o.name,a:o.area,i:o.id,h:o.hero,L:o.L,q:(c.party&&o.party===c.party)?1:0});c.send({t:'ol',on});break}
  case'req':{const o=C.get(+m.to);if(!o||o===c||!o.hi||blocked(c,o))break;const k=m.k;if(!['fr','pi','tr'].includes(k))break;
@@ -66,7 +66,7 @@ const REALM=(function(){const module={exports:null};
 const zlib=require('zlib');
 const TS=16,SIM=1/15,VIEW=1200,AGGRO=300,ATK_RANGE=280,KEEP=2000;
 module.exports=function(getClients){
- const realms=new Map();
+ const realms=new Map();let realmEpoch=0;
  const rnd=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const players=a=>{const o=[];for(const c of getClients().values())if(c.hi&&c.area===a&&!c.dead)o.push(c);return o};
  const fsx=require('fs'),pth=require('path'),MAPDIR=process.env.MAPS_DIR||pth.join(__dirname,'maps'),DEFF=pth.join(MAPDIR,'defs.json');
@@ -206,7 +206,7 @@ const GHOSTY=/wraith|ghost|phantom|spectre|specter|spirit|banshee|wisp|shade|hau
    for(let k=0;k<20;k++){const bx=p.x+Math.cos(k)*200,by=p.y+Math.sin(k)*200;if(canMove(R,bx,by,12)){const e=plainEnt(R,R.edefs[st],bx,by);e.bt='e';e.ev=1;R.en.set(e.id,e);R.evBoss=e;R.evS=st+1;notify(ps,R.edefs[st].n.toUpperCase()+' HAS AWAKENED!');console.log('event boss',R.edefs[st].n,R.a);break}}}}
  function bossBeacon(R,ps){if(!ps.length||!R.tit||R.chFor!==R.defs)return;const e=R.tit,m={t:'rbt',l:[['t',e.id,e.ti,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100)),e.inv>0?1:0,Math.round(e.cx),Math.round(e.cy),e.pull?1:0]]};for(const p of ps)p.send(m)}
  function z5of(R,x,y){const b=coarse(R,R.bio,x,y),zn=coarse(R,R.zone,x,y);return b<=2?0:zn===0?1:zn===1?2:zn===2?3:4}
- function getRealm(a){let R=realms.get(a);if(!R){R={a,ready:false,parts:{},need:0,defs:[],byId:{},bmon:{},en:new Map(),nid:1,last:Date.now(),spawnT:{},blk:null,GW:0,cg:0,bio:null,zone:null};realms.set(a,R);preload(R)}return R}
+ function getRealm(a){let R=realms.get(a);if(!R){R={a,ep:Date.now().toString(36)+'_'+(++realmEpoch),ready:false,parts:{},need:0,defs:[],byId:{},bmon:{},en:new Map(),nid:1,last:Date.now(),spawnT:{},blk:null,GW:0,cg:0,bio:null,zone:null};realms.set(a,R);preload(R)}return R}
  const solid=(R,x,y)=>{const tx=x/TS|0,ty=y/TS|0;if(x<0||y<0||tx>=R.GW||ty>=R.GW)return true;const i=ty*R.GW+tx;return (R.blk[i>>3]>>(i&7)&1)===1};
  const canMove=(R,x,y,r)=>!solid(R,x-r,y-r)&&!solid(R,x+r,y-r)&&!solid(R,x-r,y+r)&&!solid(R,x+r,y+r);
  const coarse=(R,arr,x,y)=>{const cx=clamp(x/TS/8|0,0,R.cg-1),cy=clamp(y/TS/8|0,0,R.cg-1);return arr[cy*R.cg+cx]};
@@ -219,12 +219,15 @@ const GHOSTY=/wraith|ghost|phantom|spectre|specter|spirit|banshee|wisp|shade|hau
   catch(e){console.log('realm map rejected:',e.message);R.parts={};R.need=0}}
  function announce(R){champs(R);for(const c of players(R.a)){c.rrA=R.a;c.send({t:'rready',ids:R.defs.map(d=>d.id)})}}
  function msg(c,m){
+  if(['rrefresh','rack','rpos','rsum','rdef','rmap','rhit'].includes(m.t)&&(!/^realm:[a-z0-9]+(?:\.\d+)?$/.test(c.area||'')||(m.a!==undefined&&m.a!==c.area)))return true;
+  if(m.t==='rrefresh'){const R=realms.get(c.area);if(R&&R.ready&&Date.now()-(c.refreshAt||0)>1000){c.refreshAt=Date.now();c.rrA=c.area;c.send({t:'rready',ids:R.defs.map(d=>d.id)})}return true}
+  if(m.t==='rack'){const R=realms.get(c.area);if(R&&R.ready&&m.a===c.area&&m.ep===R.ep&&!c.dead){c.rAck=R.ep;c.rAckAt=Date.now()}return true}
   if(m.t==='rpos'){const R=(typeof c.area==='string'&&c.area.startsWith('realm:'))?getRealm(c.area):null;
    if(R&&isFinite(+m.sx)&&isFinite(+m.sy)&&+m.sx>=0&&+m.sy>=0){R.SX=+m.sx;R.SY=+m.sy;if(Array.isArray(m.cp)&&!R.camps)R.camps=m.cp.slice(0,400).filter(q=>Array.isArray(q)&&isFinite(+q[0])&&isFinite(+q[1])).map(q=>({x:+q[0],y:+q[1],done:0}));if(Array.isArray(m.ev)&&!R.evb){const ev=m.ev.slice(0,4).filter(b=>b&&+b.hp>0&&+b.hp<1e6).map(b=>({id:String(b.id).slice(0,24),n:String(b.n||'Boss').slice(0,40),hp:+b.hp,spd:clamp(+b.spd||0,0,200),dmg:clamp(+b.dmg||0,0,500),xp:+b.xp||0,mvt:String(b.mvt||'chase').slice(0,12),atk:String(b.atk||'aim').slice(0,12),r:clamp(+b.r||12,4,40),fin:b.fin?1:0}));if(ev.length)R.evb=ev}
    saveSpawn(R);champs(R);if(R.chFor===R.defs&&bossDefs(R))resendReady(R)}
    return true}
   if(m.t==='rsum'){const R=(typeof c.area==='string'&&c.area.startsWith('realm:'))?getRealm(c.area):null,s=String(m.s||'').slice(0,40);
-   if(R&&s){if(R.fromDisk&&R.sum&&s!==R.sum){console.log('monster table changed, asking for a new upload',R.a);R.ready=false;R.fromDisk=false;R.defs=[];R.byId={};R.en.clear();R.blk=null;R.need=0;R.sum=s}else if(!R.sum)R.sum=s}
+   if(R&&s){if(R.fromDisk&&R.sum&&s!==R.sum){console.log('monster table changed, asking for a new upload',R.a);R.ep=Date.now().toString(36)+'_'+(++realmEpoch);R.ready=false;R.fromDisk=false;R.defs=[];R.byId={};R.en.clear();R.blk=null;R.need=0;R.sum=s}else if(!R.sum)R.sum=s}
    return true}
   if(m.t==='rdef'){const R=getRealm(c.area);if(!c.area.startsWith('realm:')||R.defs.length)return true;
    const defs=Array.isArray(m.en)?m.en.slice(0,200).filter(d=>d&&typeof d.id==='string'&&d.hp>0&&d.hp<1e6).map(d=>({id:String(d.id).slice(0,24),hp:+d.hp,spd:clamp(+d.spd||0,0,200),dmg:clamp(+d.dmg||0,0,500),xp:+d.xp||0,mvt:String(d.mvt||'still'),atk:String(d.atk||'none'),t:+d.t||0,r:clamp(+d.r||8,2,40),boss:d.boss?1:0,pk:Array.isArray(d.pk)?[+d.pk[0]||1,+d.pk[1]||1]:[1,1]})):[];
@@ -234,7 +237,7 @@ const GHOSTY=/wraith|ghost|phantom|spectre|specter|spirit|banshee|wisp|shade|hau
    if(!p.data||m.i===0){R.parts={data:{},order:[],GW:Math.floor(+m.gw),cg:Math.floor(+m.cg),gz:!!m.gz,n:Math.floor(+m.n)};if(!(R.parts.GW>=64&&R.parts.GW<=4096&&R.parts.cg>=8&&R.parts.cg<=1024&&R.parts.n>=1&&R.parts.n<=40)){R.parts={};return true}}
    const P=R.parts;if(!P.data||typeof m.d!=='string'||m.d.length>400000)return true;const buf=Buffer.from(m.d,'base64');P.data[m.i]=buf;if(!P.order.includes(m.i))P.order.push(m.i);P.order.sort((a,b)=>a-b);
    if(P.order.length===P.n)finishMap(R);return true}
-  if(m.t==='rhit'){const R=realms.get(c.area);if(!R||!R.ready)return true;
+  if(m.t==='rhit'){const R=realms.get(c.area);if(!R||!R.ready||c.dead||m.a!==c.area||m.ep!==R.ep||c.rAck!==R.ep||Date.now()-(c.rAckAt||0)>2000||Date.now()-(c.posAt||0)>2000)return true;
    const b=c.hitB||(c.hitB={n:60,at:Date.now()});const now=Date.now();b.n=Math.min(60,b.n+(now-b.at)/1000*50);b.at=now;if(b.n<1)return true;b.n--;
    const e=R.en.get(+m.i),d=+m.d;if(!e||!(d>0))return true;if(e.inv>0)return true;if(Math.hypot(e.x-c.x,e.y-c.y)>1000||!dmgOK(c,Math.min(d,3000)))return true;
    e.hp-=Math.min(d,3000);e.by.add(c.id);e.last=c.id;if(e.home)wakeG(R,e);if(e.hp<=0)kill(R,e);return true}
@@ -280,10 +283,11 @@ const GHOSTY=/wraith|ghost|phantom|spectre|specter|spirit|banshee|wisp|shade|hau
     default:e.cd=2}}}
  function tick(R,dt){
   const ps=players(R.a);if(!ps.length){if(Date.now()-R.last>600000)realms.delete(R.a);return}R.last=Date.now();
-  for(const p of ps){R.spawnT[p.id]=(R.spawnT[p.id]||0)-dt;if(R.spawnT[p.id]<=0){R.spawnT[p.id]=.5;let near=0;for(const e of R.en.values())if(Math.abs(e.x-p.x)<1000&&Math.abs(e.y-p.y)<1000)near++;if(near<28&&!R.sealed)spawnAt(R,p.x,p.y)}}
-  const bul=[];for(const e of R.en.values()){const [,d]=nearest(ps,e.x,e.y);if(d>KEEP&&!e.home&&!e.bt){R.en.delete(e.id);continue}if(e.home){homeStep(R,e,ps,dt,bul,d);continue}if(e.bt){bossStep(R,e,ps,dt,bul);continue}step(R,e,ps,dt,bul)}
-  if(bul.length)for(const p of ps){const mine=bul.filter(b=>Math.abs(b[0]-p.x)<VIEW+100&&Math.abs(b[1]-p.y)<VIEW+100);if(mine.length)p.send({t:'rb',b:mine.slice(0,200)})}
-  campTick(R,ps);bossTick(R,ps,dt);R.ct=(R.ct||0)+dt;if(R.ct>=1){R.ct=0;beacon(R,ps);bossBeacon(R,ps)}R.bt=(R.bt||0)+dt;if(R.bt>=.1){R.bt=0;for(const p of ps){const l=[];for(const e of R.en.values()){if(Math.abs(e.x-p.x)>VIEW||Math.abs(e.y-p.y)>VIEW)continue;l.push([e.id,e.def.i,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);if(l.length>300)break}p.send({t:'rs',e:l})}}}
+  const active=ps.filter(p=>p.rAck===R.ep&&Date.now()-(p.rAckAt||0)<2000&&Date.now()-(p.posAt||0)<2000);
+  for(const p of active){R.spawnT[p.id]=(R.spawnT[p.id]||0)-dt;if(R.spawnT[p.id]<=0){R.spawnT[p.id]=.5;let near=0;for(const e of R.en.values())if(Math.abs(e.x-p.x)<1000&&Math.abs(e.y-p.y)<1000)near++;if(near<28&&!R.sealed)spawnAt(R,p.x,p.y)}}
+  const bul=[];for(const e of R.en.values()){if(!active.length)break;const [,d]=nearest(active,e.x,e.y);if(d>KEEP&&!e.home&&!e.bt){R.en.delete(e.id);continue}if(e.home){homeStep(R,e,active,dt,bul,d);continue}if(e.bt){bossStep(R,e,active,dt,bul);continue}step(R,e,active,dt,bul)}
+  if(bul.length)for(const p of active){const mine=bul.filter(b=>Math.abs(b[0]-p.x)<VIEW+100&&Math.abs(b[1]-p.y)<VIEW+100);if(mine.length)p.send({t:'rb',b:mine.slice(0,200)})}
+  if(active.length){campTick(R,active);bossTick(R,active,dt)}R.ct=(R.ct||0)+dt;if(R.ct>=1){R.ct=0;beacon(R,ps);bossBeacon(R,ps)}R.bt=(R.bt||0)+dt;if(R.bt>=.1){R.bt=0;for(const p of ps){const l=[];for(const e of R.en.values()){if(Math.abs(e.x-p.x)>VIEW||Math.abs(e.y-p.y)>VIEW)continue;l.push([e.id,e.def.i,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp/e.def.hp*100))]);}p.send({t:'rs',e:l})}}}
  setInterval(()=>{const now=Date.now();for(const c of getClients().values())if(c.hi&&typeof c.area==='string'&&c.area.startsWith('realm:'))getRealm(c.area);for(const [a,R] of realms){
    if(!R.ready){const ps=players(a);if(R.parts&&R.parts.data&&now-R.need>15000)R.parts={};if(ps.length&&now-R.need>5000&&!(R.parts&&R.parts.data)){R.need=now;R.tries=(R.tries||0)+1;const up=ps[R.tries%ps.length];console.log('realm asks for map:',a,'from',up.name,'try',R.tries);up.send({t:'rneed',a});}continue}
    champs(R);for(const c of players(a))if(c.rrA!==a){c.rrA=a;c.send({t:'rready',ids:R.defs.map(d=>d.id)})}
